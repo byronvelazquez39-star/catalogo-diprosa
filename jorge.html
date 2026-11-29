@@ -131,12 +131,33 @@
   <div id="modal-menu-extra" class="modal-menu">
     <div class="menu-content">
       <div class="ticket-header"><h3>⚙️ MENÚ DE OPCIONES</h3></div>
+      <button class="btn-menu-opcion" style="background:#7c3aed;" onclick="document.getElementById('modal-menu-extra').style.display='none'; abrirModalAgregarProducto();">➕ Agregar Producto</button>
       <button class="btn-menu-opcion" style="background:#0284c7;" onclick="document.getElementById('modal-menu-extra').style.display='none'; abrirModalMetas();">📊 Ver Metas - Jorge</button>
       <button class="btn-menu-opcion" style="background:#059669;" onclick="document.getElementById('modal-menu-extra').style.display='none'; abrirModalSueldo();">💰 Sueldo y Día</button>
       <button class="btn-menu-opcion" style="background:#d97706;" onclick="document.getElementById('modal-menu-extra').style.display='none'; abrirModalComisiones();">📈 Estado Quincena / Cierre</button>
       <button class="btn-menu-opcion" style="background:#4b5563;" onclick="document.getElementById('modal-menu-extra').style.display='none'; abrirModalHistorial();">📂 Tiquetes y Reportes Mes</button>
       <button class="btn-menu-opcion" style="background:#25d366; color:#000; font-weight:bold;" onclick="document.getElementById('modal-menu-extra').style.display='none'; enviarReporteCierreWsp();">📤 Enviar Cierre a Don Byron</button>
       <button class="btn-close" onclick="document.getElementById('modal-menu-extra').style.display='none'">Cerrar Menú</button>
+    </div>
+  </div>
+
+  <!-- CASILLA PARA INGRESAR PRODUCTOS NUEVOS SIN PREOCUPARSE POR FORMATO JSON -->
+  <div id="modal-agregar-producto" class="modal">
+    <div class="modal-content">
+      <div class="ticket-header">
+        <h3 style="color:#a78bfa; font-size:13px;">➕ INGRESAR PRODUCTO NUEVO</h3>
+        <p style="font-size:10px; color:#9ca3af; margin:2px 0 0 0;">Escribe normal (tildes, comas o paréntesis no dan error)</p>
+      </div>
+      <label style="font-size:11px; color:#d1d5db; display:block; margin-bottom:3px;">Nombre o detalle del producto:</label>
+      <input type="text" id="nuevo-prod-nombre" class="client-input" placeholder="Ej: Cubata guaraná (24 latas) para dar Q.6.00">
+      
+      <label style="font-size:11px; color:#d1d5db; display:block; margin-bottom:3px;">Precio en Quetzales (Q):</label>
+      <input type="text" inputmode="decimal" id="nuevo-prod-precio" class="client-input" placeholder="Ej: 110 o 26.50">
+
+      <button class="btn-modal-wa" style="background:#7c3aed;" onclick="guardarProductoManual()">💾 Guardar Producto</button>
+      <button class="btn-modal-print" style="background:#374151;" onclick="copiarJsonProductos()">📋 Copiar JSON para GitHub</button>
+      <div id="estado-nuevo-prod" style="font-size:10px; color:#34d399; text-align:center; margin-top:6px;"></div>
+      <button class="btn-close" onclick="document.getElementById('modal-agregar-producto').style.display='none'">Cerrar</button>
     </div>
   </div>
 
@@ -256,6 +277,7 @@
   <script>
     const storageKey = "carrito_diprosa_jorge_36064204";
     const ticketsKey = "diprosa_tickets_jorge_36064204";
+    const customProductsKey = "diprosa_productos_extra_jorge_36064204";
     const telefonoCorporativo = "50248502382";
     const MES_ACTUAL_CLAVE = "11/2026"; // NOVIEMBRE 2026
     
@@ -288,17 +310,90 @@
       {nombre: "1 ciento bolsa para basura # 2 para dar Q.1.00", precio: 50.00}
     ];
 
+    function obtenerProductosManuales() {
+      try {
+        let extra = JSON.parse(localStorage.getItem(customProductsKey)) || [];
+        return Array.isArray(extra) ? extra : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function combinarProductos(baseLista) {
+      let listaBase = Array.isArray(baseLista) ? baseLista : [];
+      let manuales = obtenerProductosManuales();
+      // Los productos ingresados manualmente aparecen primero para ubicarlos rápido
+      return [...manuales, ...listaBase];
+    }
+
+    function abrirModalAgregarProducto() {
+      document.getElementById('estado-nuevo-prod').innerText = '';
+      document.getElementById('modal-agregar-producto').style.display = 'flex';
+      setTimeout(() => {
+        let inp = document.getElementById('nuevo-prod-nombre');
+        if (inp) inp.focus();
+      }, 50);
+    }
+
+    function guardarProductoManual() {
+      let nombreRaw = document.getElementById('nuevo-prod-nombre').value || '';
+      let precioRaw = document.getElementById('nuevo-prod-precio').value || '';
+      let estadoEl = document.getElementById('estado-nuevo-prod');
+
+      let nombreLimpio = nombreRaw.replace(/\s+/g, ' ').trim();
+      let precioLimpio = parseFloat(precioRaw.replace(/,/g, '.').replace(/[^0-9.]/g, ''));
+
+      if (!nombreLimpio) {
+        estadoEl.style.color = '#f87171';
+        estadoEl.innerText = 'Escribe el nombre del producto.';
+        return;
+      }
+      if (isNaN(precioLimpio) || precioLimpio <= 0) {
+        estadoEl.style.color = '#f87171';
+        estadoEl.innerText = 'Escribe un precio válido mayor a 0.';
+        return;
+      }
+
+      let manuales = obtenerProductosManuales();
+      manuales.unshift({ nombre: nombreLimpio, precio: precioLimpio });
+      localStorage.setItem(customProductsKey, JSON.stringify(manuales));
+
+      productos.unshift({ nombre: nombreLimpio, precio: precioLimpio });
+      filtrarDebounce();
+
+      document.getElementById('nuevo-prod-nombre').value = '';
+      document.getElementById('nuevo-prod-precio').value = '';
+      estadoEl.style.color = '#34d399';
+      estadoEl.innerText = `Agregado: ${nombreLimpio} (Q${precioLimpio.toFixed(2)})`;
+    }
+
+    function copiarJsonProductos() {
+      let estadoEl = document.getElementById('estado-nuevo-prod');
+      let jsonTexto = JSON.stringify(productos, null, 2);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(jsonTexto).then(() => {
+          estadoEl.style.color = '#38bdf8';
+          estadoEl.innerText = 'JSON copiado al portapapeles.';
+        }).catch(() => {
+          prompt('Copia este JSON:', jsonTexto);
+        });
+      } else {
+        prompt('Copia este JSON:', jsonTexto);
+      }
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       fetch('productos.json?v=' + new Date().getTime())
         .then(res => res.json())
-        .then(data => { productos = data; productosFiltrados = data; renderizarCatalogo(); actualizarUIResumen(); })
-        .catch(() => { productos = productosRespaldo; productosFiltrados = productos; renderizarCatalogo(); actualizarUIResumen(); });
+        .then(data => { productos = combinarProductos(data); productosFiltrados = productos; renderizarCatalogo(); actualizarUIResumen(); })
+        .catch(() => { productos = combinarProductos(productosRespaldo); productosFiltrados = productos; renderizarCatalogo(); actualizarUIResumen(); });
     });
 
     function renderizarCatalogo() {
       document.getElementById('catalogo').innerHTML = productosFiltrados.slice(0, limiteActual).map(p => {
-        let key = p.nombre + '_' + p.precio, cant = carrito[key] ? carrito[key].cantidad : 0, b64 = btoa(unescape(encodeURIComponent(p.nombre)));
-        return `<div class="card"><div class="nombre">${p.nombre}</div><div><div class="precio">Q ${p.precio.toFixed(2)}</div>${cant === 0 ? `<button class="btn-add" onclick="cambiarCant('${b64}',${p.precio},1)">+ Agregar</button>` : `<div class="qty-controls"><button class="btn-qty" onclick="cambiarCant('${b64}',${p.precio},-1)">-</button><span class="qty-num">${cant}</span><button class="btn-qty" onclick="cambiarCant('${b64}',${p.precio},1)">+</button></div>`}</div></div>`;
+        let precioNum = parseFloat(p.precio) || 0;
+        let key = p.nombre + '_' + precioNum, cant = carrito[key] ? carrito[key].cantidad : 0, b64 = btoa(unescape(encodeURIComponent(p.nombre)));
+        return `<div class="card"><div class="nombre">${p.nombre}</div><div><div class="precio">Q ${precioNum.toFixed(2)}</div>${cant === 0 ? `<button class="btn-add" onclick="cambiarCant('${b64}',${precioNum},1)">+ Agregar</button>` : `<div class="qty-controls"><button class="btn-qty" onclick="cambiarCant('${b64}',${precioNum},-1)">-</button><span class="qty-num">${cant}</span><button class="btn-qty" onclick="cambiarCant('${b64}',${precioNum},1)">+</button></div>`}</div></div>`;
       }).join('');
       document.getElementById('btn-mas').style.display = productosFiltrados.length > limiteActual ? 'block' : 'none';
     }
