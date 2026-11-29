@@ -296,8 +296,10 @@
     const hiddenProductsKey = "diprosa_productos_ocultos_jorge_36064204";
     const telefonoCorporativo = "50248502382";
     const MES_ACTUAL_CLAVE = "11/2026"; // NOVIEMBRE 2026
+    const VENDEDOR_ACTUAL = "Jorge";
     
-    const urlWebApp = "https://script.google.com/macros/s/AKfycbzHXAv5w9KhztBUutQGAIhXtTklV0XcuxJzBRB-YzAhx-dhZHfeox56zPF-HurlKyPt/exec";
+    // PEGA AQUÍ LA URL /exec DE TU PROYECTO NUEVO DE APPS SCRIPT
+    const urlWebApp = "https://script.google.com/macros/s/AKfycbxjU0jGE6Y1WR14l70Xne0kgbw02IqDi5yDwEdM4D5jzQ6fy7AKhkb5nMkOIFofM75c/exec";
     
     // NORMAS DE NOVIEMBRE 2026 (25 DÍAS HÁBILES)
     const SALDO_INICIAL_JORGE = 0.00; 
@@ -490,7 +492,6 @@
         return;
       }
 
-      // CANDADO: bloquea el ingreso si el producto ya está creado en el catálogo
       if (existeProductoEnCatalogo(nombreLimpio)) {
         estadoEl.style.color = '#f87171';
         estadoEl.innerText = `Candado activo: "${nombreLimpio}" ya existe y no se volvió a agregar.`;
@@ -525,11 +526,94 @@
       }
     }
 
+    function normalizarMesAnio(fechaTexto) {
+      const s = String(fechaTexto || "");
+      const m = s.match(/(\d{1,2})\/(\d{4})/);
+      if (m) return m[1].padStart(2, "0") + "/" + m[2];
+      return MES_ACTUAL_CLAVE;
+    }
+
+    function parsearItemsDesdeTexto(textoProductos) {
+      if (!textoProductos) return [];
+      return String(textoProductos)
+        .split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(Boolean)
+        .map(linea => {
+          const match = linea.match(/^\(x(\d+)\)\s*(.+)$/i);
+          if (match) {
+            return { nombre: match[2].trim(), cantidad: parseInt(match[1], 10) || 1, precio: 0 };
+          }
+          return { nombre: linea, cantidad: 1, precio: 0 };
+        });
+    }
+
+    function enviarVentaASheets(payload) {
+      if (!urlWebApp) return;
+      fetch(urlWebApp, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams(payload)
+      }).catch(err => console.error("Error sincronizando red:", err));
+    }
+
+    async function sincronizarDesdeNube(refrescarModalActivo = false) {
+      if (!urlWebApp) return;
+      try {
+        const url = `${urlWebApp}?vendedor=${encodeURIComponent(VENDEDOR_ACTUAL)}&t=${Date.now()}`;
+        const res = await fetch(url);
+        const json = await res.json();
+        if (!json || !json.ok || !Array.isArray(json.data)) return;
+
+        const locales = JSON.parse(localStorage.getItem(ticketsKey)) || [];
+        const mapaLocal = new Map(locales.map(t => [String(t.id), t]));
+
+        const combinados = json.data.map(reg => {
+          const idStr = String(reg.id);
+          const previo = mapaLocal.get(idStr);
+          const anulado = String(reg.estado || "").toUpperCase() === "ANULADO";
+          const totalNum = anulado ? 0 : (parseFloat(reg.total) || 0);
+
+          return {
+            id: isNaN(Number(reg.id)) ? reg.id : Number(reg.id),
+            fecha: reg.fecha || (previo ? previo.fecha : ""),
+            mesAnio: normalizarMesAnio(reg.fecha),
+            cliente: reg.cliente || (previo ? previo.cliente : "Cliente"),
+            items: (previo && Array.isArray(previo.items) && previo.items.length > 0)
+              ? previo.items
+              : parsearItemsDesdeTexto(reg.productos),
+            total: totalNum,
+            anulado: anulado
+          };
+        });
+
+        locales.forEach(loc => {
+          const existe = combinados.some(c => String(c.id) === String(loc.id));
+          if (!existe) combinados.push(loc);
+        });
+
+        localStorage.setItem(ticketsKey, JSON.stringify(combinados));
+
+        if (refrescarModalActivo) {
+          if (document.getElementById('modal-metas').style.display === 'flex') renderizarModalMetas();
+          if (document.getElementById('modal-sueldo').style.display === 'flex') renderizarModalSueldo();
+          if (document.getElementById('modal-comisiones').style.display === 'flex') renderizarModalComisiones();
+          if (document.getElementById('modal-historial').style.display === 'flex') renderizarModalHistorial();
+        }
+      } catch (e) {
+        console.warn("No se pudo sincronizar en tiempo real:", e);
+      }
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       fetch('productos.json?v=' + new Date().getTime())
         .then(res => res.json())
         .then(data => { productosBaseCargados = data; refrescarCatalogoCompleto(); actualizarUIResumen(); })
         .catch(() => { productosBaseCargados = productosRespaldo; refrescarCatalogoCompleto(); actualizarUIResumen(); });
+
+      sincronizarDesdeNube(true);
+      setInterval(() => sincronizarDesdeNube(true), 20000);
     });
 
     function renderizarCatalogo() {
@@ -622,6 +706,7 @@
       let mesNum = String(now.getMonth() + 1).padStart(2, '0');
       let anioNum = now.getFullYear();
       let mesAnioKey = mesNum + '/' + anioNum;
+      let nuevoId = Date.now();
       
       for(let k in carrito) { 
         let item = carrito[k];
@@ -631,23 +716,20 @@
         detalleTexto += `• (x${item.cantidad}) ${item.nombre} - Q${s.toFixed(2)}\n`;
       }
       
-      tks.push({ id: Date.now(), fecha: fechaHoraActual, mesAnio: mesAnioKey, cliente: r, items: arr, total: sub, anulado: false });
+      tks.push({ id: nuevoId, fecha: fechaHoraActual, mesAnio: mesAnioKey, cliente: r, items: arr, total: sub, anulado: false });
       localStorage.setItem(ticketsKey, JSON.stringify(tks));
 
       let productosTexto = arr.map(i => `(x${i.cantidad}) ${i.nombre}`).join('\n');
 
-      fetch(urlWebApp, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({ 
-          vendedor: 'Jorge', 
-          cliente: r, 
-          productos: productosTexto,
-          total: sub,
-          fecha: fechaHoraActual
-        })
-      }).catch(err => console.error("Error sincronizando red:", err));
+      enviarVentaASheets({
+        id: nuevoId,
+        vendedor: VENDEDOR_ACTUAL, 
+        cliente: r, 
+        productos: productosTexto,
+        total: sub,
+        fecha: fechaHoraActual,
+        estado: 'ACTIVO'
+      });
 
       let mensajeWsp = `*DISTRIBUIDORA DIPROSA*\n📦 *Vendedor:* Jorge\n👤 *Cliente:* ${r}\n📅 *Fecha/Hora:* ${fechaHoraActual}\n--------------------------------\n${detalleTexto}--------------------------------\n*Total a Pagar: Q${sub.toFixed(2)}*\n¡Hola! Confirmo este pedido para despacho.`;
 
@@ -687,6 +769,11 @@
     }
 
     function abrirModalMetas() {
+      renderizarModalMetas();
+      sincronizarDesdeNube(true);
+    }
+
+    function renderizarModalMetas() {
       let tks = JSON.parse(localStorage.getItem(ticketsKey)) || [];
       let totalVentas = SALDO_INICIAL_JORGE, totalTq = TIQUETES_BASE_JORGE;
       tks.forEach(t => { 
@@ -702,7 +789,7 @@
       let f = (num) => "Q " + num.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 
       document.getElementById('meta-ventas-real').innerText = f(totalVentas) + " / Q75k";
-      document.getElementById('meta-deficit').innerText = (difVentas >= 0 ? "+Q " : "-Q ") + f(Math.abs(difVentas));
+      document.getElementById('meta-deficit').innerText = (difVentas >= 0 ? "+" : "-") + f(Math.abs(difVentas));
       document.getElementById('meta-tiquetes-real').innerText = totalTq + " / 300 Tq";
       document.getElementById('meta-deficit-tq').innerText = difTq + " Tq";
       document.getElementById('meta-horas-real').innerText = HORAS_BASE_JORGE.toFixed(1) + " / 175 Hrs";
@@ -711,6 +798,11 @@
     }
 
     function abrirModalSueldo() {
+      renderizarModalSueldo();
+      sincronizarDesdeNube(true);
+    }
+
+    function renderizarModalSueldo() {
       let ventasHoy = 0, tks = JSON.parse(localStorage.getItem(ticketsKey)) || [], hoyStr = new Date().toLocaleDateString('es-GT');
       tks.forEach(t => { 
         if (!t.anulado && (t.mesAnio || MES_ACTUAL_CLAVE) === MES_ACTUAL_CLAVE && t.total && t.fecha && t.fecha.includes(hoyStr)) {
@@ -722,6 +814,11 @@
     }
 
     function abrirModalComisiones() {
+      renderizarModalComisiones();
+      sincronizarDesdeNube(true);
+    }
+
+    function renderizarModalComisiones() {
       let now = new Date();
       let diaDelMes = now.getDate();
       let tks = JSON.parse(localStorage.getItem(ticketsKey)) || [];
@@ -760,6 +857,11 @@
     }
 
     function abrirModalHistorial() {
+      renderizarModalHistorial();
+      sincronizarDesdeNube(true);
+    }
+
+    function renderizarModalHistorial() {
       let tks = JSON.parse(localStorage.getItem(ticketsKey)) || [];
       let mesFiltroSeleccionado = document.getElementById('filtro-mes').value;
       let contenedor = document.getElementById('lista-historial-tiquetes');
@@ -928,7 +1030,8 @@
       let tks = JSON.parse(localStorage.getItem(ticketsKey)) || [];
       tks = tks.map(t => { if (t.id === id) { t.anulado = true; t.total = 0; } return t; });
       localStorage.setItem(ticketsKey, JSON.stringify(tks));
-      abrirModalHistorial();
+      enviarVentaASheets({ accion: 'anular', id: id, vendedor: VENDEDOR_ACTUAL });
+      renderizarModalHistorial();
     }
   </script>
 </body>
