@@ -6633,5 +6633,58 @@
     "codigo": 1149,
     "nombre": "zorritone bote de 500 unidades para dar Q.2x1.00",
     "precio": 185
-  }
+  },
+{
+  "nombre": "Cubata guaraná de 24 latas",
+  "precio": 110
+},
+{
+  "nombre": "cubata fresa de 24 unidades",
+  "precio": 110
+},
+{
+  "nombre": "chiclin fardo de 12 bolsas 3 por sabor",
+  "precio": 225
+},
+{
+  "nombre": "chiclin fardo de 12 bolsas surtido",
+  "precio": 225
+},
+{
+  "nombre": "cubata toronja 24 unidades para dar Q.6.00",
+  "precio": 110
+},
+{
+  "nombre": "cubata mojito 24 unidades para dar Q.6.00",
+  "precio": 110
+},
+{
+  "nombre": "cubata piña colada de 24 latas para dar Q.6.00",
+  "precio": 110
+},
+{
+  "nombre": "cubata lima limon de 24 latas para dar Q.6.00",
+  "precio": 110
+},
+{
+  "nombre": "cubata citrus de 24 latas para dar Q.6.00",
+  "precio": 110
+},
+{
+  "nombre": "hit marinela fardo de 7 bolsas para dar Q.2.00",
+  "precio": 130
+},
+{
+  "nombre": "sponch galleta fardo de 6 paquetes para dar Q.3.00",
+  "precio": 140
+},
+{
+  "nombre": "cerveza corona pequeña de 24 unidades para dar Q.6.00",
+  "precio": 120
+},
+{
+  "nombre": "cerveza corona grande de 24 unidades para dar Q.7.00",
+  "precio": 178
+}
+
 ]
