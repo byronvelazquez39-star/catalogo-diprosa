@@ -298,8 +298,7 @@
     const MES_ACTUAL_CLAVE = "11/2026"; // NOVIEMBRE 2026
     const VENDEDOR_ACTUAL = "Jorge";
     
-    // PEGA AQUÍ LA URL /exec DE TU PROYECTO NUEVO DE APPS SCRIPT
-    const urlWebApp = "https://script.google.com/macros/s/AKfycbxjU0jGE6Y1WR14l70Xne0kgbw02IqDi5yDwEdM4D5jzQ6fy7AKhkb5nMkOIFofM75c/exec";
+    const urlWebApp = "https://script.google.com/macros/s/AKfycbymHwqcqi8i0_68GJzOkNcVh7dT8qSyvuT6JwHJh569bhoL7Rh6T_bPKOMcBDTrhA4a/exec";
     
     // NORMAS DE NOVIEMBRE 2026 (25 DÍAS HÁBILES)
     const SALDO_INICIAL_JORGE = 0.00; 
@@ -819,8 +818,6 @@
     }
 
     function renderizarModalComisiones() {
-      let now = new Date();
-      let diaDelMes = now.getDate();
       let tks = JSON.parse(localStorage.getItem(ticketsKey)) || [];
       let ventasMes = SALDO_INICIAL_JORGE;
 
