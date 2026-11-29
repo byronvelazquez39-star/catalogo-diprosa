@@ -132,6 +132,7 @@
     <div class="menu-content">
       <div class="ticket-header"><h3>⚙️ MENÚ DE OPCIONES</h3></div>
       <button class="btn-menu-opcion" style="background:#7c3aed;" onclick="document.getElementById('modal-menu-extra').style.display='none'; abrirModalAgregarProducto();">➕ Agregar Producto</button>
+      <button class="btn-menu-opcion" style="background:#b91c1c;" onclick="document.getElementById('modal-menu-extra').style.display='none'; abrirModalEliminarProducto();">🗑️ Eliminar / Ocultar Productos</button>
       <button class="btn-menu-opcion" style="background:#0284c7;" onclick="document.getElementById('modal-menu-extra').style.display='none'; abrirModalMetas();">📊 Ver Metas - Jorge</button>
       <button class="btn-menu-opcion" style="background:#059669;" onclick="document.getElementById('modal-menu-extra').style.display='none'; abrirModalSueldo();">💰 Sueldo y Día</button>
       <button class="btn-menu-opcion" style="background:#d97706;" onclick="document.getElementById('modal-menu-extra').style.display='none'; abrirModalComisiones();">📈 Estado Quincena / Cierre</button>
@@ -141,12 +142,26 @@
     </div>
   </div>
 
+  <!-- FILTRO PARA ELIMINAR O QUITAR PRODUCTOS DEL CATÁLOGO -->
+  <div id="modal-eliminar-producto" class="modal">
+    <div class="modal-content">
+      <div class="ticket-header">
+        <h3 style="color:#f87171; font-size:13px;">🗑️ FILTRO PARA ELIMINAR PRODUCTOS</h3>
+        <p style="font-size:10px; color:#9ca3af; margin:2px 0 0 0;">Filtra por nombre o precio y elimina/oculta los que no quieras</p>
+      </div>
+      <input type="text" id="filtro-eliminar-texto" class="client-input" placeholder="🔍 Filtrar producto a quitar (ej: hit, corona)..." oninput="renderizarListaEliminar()">
+      <div id="lista-eliminar-productos" style="max-height: 220px; overflow-y: auto; margin-bottom: 8px;"></div>
+      <button class="btn-close" style="background:#1f2937; border:1px solid #4b5563;" onclick="restaurarProductosOcultos()">♻️ Restaurar Productos Ocultos (<span id="cant-ocultos-lbl">0</span>)</button>
+      <button class="btn-close" onclick="document.getElementById('modal-eliminar-producto').style.display='none'">Cerrar</button>
+    </div>
+  </div>
+
   <!-- CASILLA PARA INGRESAR PRODUCTOS NUEVOS SIN PREOCUPARSE POR FORMATO JSON -->
   <div id="modal-agregar-producto" class="modal">
     <div class="modal-content">
       <div class="ticket-header">
         <h3 style="color:#a78bfa; font-size:13px;">➕ INGRESAR PRODUCTO NUEVO</h3>
-        <p style="font-size:10px; color:#9ca3af; margin:2px 0 0 0;">Escribe normal (tildes, comas o paréntesis no dan error)</p>
+        <p style="font-size:10px; color:#9ca3af; margin:2px 0 0 0;">Candado activo: bloquea productos repetidos</p>
       </div>
       <label style="font-size:11px; color:#d1d5db; display:block; margin-bottom:3px;">Nombre o detalle del producto:</label>
       <input type="text" id="nuevo-prod-nombre" class="client-input" placeholder="Ej: Cubata guaraná (24 latas) para dar Q.6.00">
@@ -278,6 +293,7 @@
     const storageKey = "carrito_diprosa_jorge_36064204";
     const ticketsKey = "diprosa_tickets_jorge_36064204";
     const customProductsKey = "diprosa_productos_extra_jorge_36064204";
+    const hiddenProductsKey = "diprosa_productos_ocultos_jorge_36064204";
     const telefonoCorporativo = "50248502382";
     const MES_ACTUAL_CLAVE = "11/2026"; // NOVIEMBRE 2026
     
@@ -298,6 +314,7 @@
     
     let prestamoJorge = 0.00;
 
+    let productosBaseCargados = [];
     let productos = [], productosFiltrados = [], limiteActual = 40, carrito = {};
     let tiqueteEditandoId = null;
 
@@ -319,11 +336,130 @@
       }
     }
 
-    function combinarProductos(baseLista) {
-      let listaBase = Array.isArray(baseLista) ? baseLista : [];
+    function obtenerProductosOcultos() {
+      try {
+        let ocultos = JSON.parse(localStorage.getItem(hiddenProductsKey)) || [];
+        return Array.isArray(ocultos) ? ocultos : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function normalizarTextoNombre(nombre) {
+      return String(nombre || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+
+    function nombreSinTildes(nombre) {
+      return normalizarTextoNombre(nombre).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function claveProducto(item) {
+      let nombreNorm = normalizarTextoNombre(item.nombre);
+      let precioNum = parseFloat(item.precio) || 0;
+      return `${nombreNorm}__${precioNum.toFixed(2)}`;
+    }
+
+    function existeProductoEnCatalogo(nombreCandidato) {
+      let candNorm = normalizarTextoNombre(nombreCandidato);
+      let candSinTildes = nombreSinTildes(nombreCandidato);
+
       let manuales = obtenerProductosManuales();
-      // Los productos ingresados manualmente aparecen primero para ubicarlos rápido
-      return [...manuales, ...listaBase];
+      let base = Array.isArray(productosBaseCargados) ? productosBaseCargados : [];
+      let todasLasListas = [...manuales, ...base, ...productos];
+
+      return todasLasListas.some(p => {
+        if (!p || !p.nombre) return false;
+        let pNorm = normalizarTextoNombre(p.nombre);
+        let pSinTildes = nombreSinTildes(p.nombre);
+        return pNorm === candNorm || pSinTildes === candSinTildes;
+      });
+    }
+
+    function refrescarCatalogoCompleto() {
+      let manuales = obtenerProductosManuales().map(p => ({ ...p, _esManual: true }));
+      let base = (Array.isArray(productosBaseCargados) ? productosBaseCargados : []).map(p => ({ ...p, _esManual: false }));
+      let ocultosSet = new Set(obtenerProductosOcultos());
+      let vistos = new Set();
+
+      productos = [...manuales, ...base].filter(item => {
+        if (!item || !item.nombre) return false;
+        let clave = claveProducto(item);
+        if (ocultosSet.has(clave)) return false;
+        if (vistos.has(clave)) return false;
+        vistos.add(clave);
+        return true;
+      });
+
+      filtrarDebounce();
+      if (document.getElementById('modal-eliminar-producto').style.display === 'flex') {
+        renderizarListaEliminar();
+      }
+    }
+
+    function abrirModalEliminarProducto() {
+      document.getElementById('filtro-eliminar-texto').value = '';
+      renderizarListaEliminar();
+      document.getElementById('modal-eliminar-producto').style.display = 'flex';
+      setTimeout(() => {
+        let inp = document.getElementById('filtro-eliminar-texto');
+        if (inp) inp.focus();
+      }, 50);
+    }
+
+    function renderizarListaEliminar() {
+      let q = (document.getElementById('filtro-eliminar-texto').value || '').toLowerCase().trim();
+      let ocultos = obtenerProductosOcultos();
+      document.getElementById('cant-ocultos-lbl').innerText = ocultos.length;
+
+      let matches = productos.filter(p => {
+        if (!q) return true;
+        let precioTxt = (parseFloat(p.precio) || 0).toFixed(2);
+        return p.nombre.toLowerCase().includes(q) || precioTxt.includes(q);
+      }).slice(0, 40);
+
+      let cont = document.getElementById('lista-eliminar-productos');
+      if (matches.length === 0) {
+        cont.innerHTML = '<p style="text-align:center; color:#888; font-size:11px;">No hay productos que coincidan con el filtro.</p>';
+        return;
+      }
+
+      cont.innerHTML = matches.map(p => {
+        let precioNum = parseFloat(p.precio) || 0;
+        let b64 = btoa(unescape(encodeURIComponent(p.nombre)));
+        let etiqueta = p._esManual ? '<span style="color:#a78bfa; font-size:9px;">[Manual]</span> ' : '';
+        let textoBtn = p._esManual ? '🗑️ Eliminar' : '🚫 Ocultar';
+        return `<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; background:#111827; border:1px solid #374151; padding:6px; border-radius:5px; margin-bottom:5px; font-size:11px;">
+          <div style="flex:1; word-break:break-word;">
+            <div>${etiqueta}<strong>${p.nombre}</strong></div>
+            <div style="color:#34d399; font-size:10px;">Q ${precioNum.toFixed(2)}</div>
+          </div>
+          <button onclick="eliminarProductoDesdeFiltro('${b64}', ${precioNum}, ${Boolean(p._esManual)})" style="background:#b91c1c; color:white; border:none; padding:5px 8px; border-radius:4px; font-size:10px; font-weight:bold; cursor:pointer; flex-shrink:0;">${textoBtn}</button>
+        </div>`;
+      }).join('');
+    }
+
+    function eliminarProductoDesdeFiltro(b64, precio, esManual) {
+      let nombre = decodeURIComponent(escape(atob(b64)));
+      let objetivo = { nombre, precio };
+      let claveObj = claveProducto(objetivo);
+
+      if (esManual) {
+        let manuales = obtenerProductosManuales().filter(m => claveProducto(m) !== claveObj);
+        localStorage.setItem(customProductsKey, JSON.stringify(manuales));
+      }
+
+      let ocultos = obtenerProductosOcultos();
+      if (!ocultos.includes(claveObj)) {
+        ocultos.push(claveObj);
+        localStorage.setItem(hiddenProductsKey, JSON.stringify(ocultos));
+      }
+
+      refrescarCatalogoCompleto();
+    }
+
+    function restaurarProductosOcultos() {
+      localStorage.removeItem(hiddenProductsKey);
+      refrescarCatalogoCompleto();
     }
 
     function abrirModalAgregarProducto() {
@@ -354,12 +490,18 @@
         return;
       }
 
+      // CANDADO: bloquea el ingreso si el producto ya está creado en el catálogo
+      if (existeProductoEnCatalogo(nombreLimpio)) {
+        estadoEl.style.color = '#f87171';
+        estadoEl.innerText = `Candado activo: "${nombreLimpio}" ya existe y no se volvió a agregar.`;
+        return;
+      }
+
       let manuales = obtenerProductosManuales();
       manuales.unshift({ nombre: nombreLimpio, precio: precioLimpio });
       localStorage.setItem(customProductsKey, JSON.stringify(manuales));
 
-      productos.unshift({ nombre: nombreLimpio, precio: precioLimpio });
-      filtrarDebounce();
+      refrescarCatalogoCompleto();
 
       document.getElementById('nuevo-prod-nombre').value = '';
       document.getElementById('nuevo-prod-precio').value = '';
@@ -369,7 +511,8 @@
 
     function copiarJsonProductos() {
       let estadoEl = document.getElementById('estado-nuevo-prod');
-      let jsonTexto = JSON.stringify(productos, null, 2);
+      let listaLimpia = productos.map(({ nombre, precio }) => ({ nombre, precio: parseFloat(precio) || 0 }));
+      let jsonTexto = JSON.stringify(listaLimpia, null, 2);
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(jsonTexto).then(() => {
           estadoEl.style.color = '#38bdf8';
@@ -385,8 +528,8 @@
     document.addEventListener('DOMContentLoaded', () => {
       fetch('productos.json?v=' + new Date().getTime())
         .then(res => res.json())
-        .then(data => { productos = combinarProductos(data); productosFiltrados = productos; renderizarCatalogo(); actualizarUIResumen(); })
-        .catch(() => { productos = combinarProductos(productosRespaldo); productosFiltrados = productos; renderizarCatalogo(); actualizarUIResumen(); });
+        .then(data => { productosBaseCargados = data; refrescarCatalogoCompleto(); actualizarUIResumen(); })
+        .catch(() => { productosBaseCargados = productosRespaldo; refrescarCatalogoCompleto(); actualizarUIResumen(); });
     });
 
     function renderizarCatalogo() {
