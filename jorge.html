@@ -433,13 +433,13 @@
       const rep = REPORTE_OFICIAL_POR_MES[claveMes];
 
       if (rep) {
-        const extras = tksMes.filter(t => t._esNuevoPostCierre === true);
-        const ventasExtra = extras.reduce((acc, t) => acc + (parseFloat(t.total) || 0), 0);
+        const nuevosTickets = tksMes.filter(t => !t.anulado && t._esNuevoPostCierre === true);
+        const ventasExtra = nuevosTickets.reduce((acc, t) => acc + (parseFloat(t.total) || 0), 0);
         const baseHoras = typeof rep.horas === "number" && rep.horas > 0 ? Number(rep.horas.toFixed(1)) : 0;
         const horasTotal = Number((baseHoras + detHoras.horasTrabajadas).toFixed(1));
         return {
           ventasMes: Number(((Number(rep.ventas) || 0) + ventasExtra).toFixed(2)),
-          tiquetesMes: (Number(rep.tiquetes) || 0) + extras.length,
+          tiquetesMes: (Number(rep.tiquetes) || 0) + nuevosTickets.length,
           horasMes: horasTotal > 0 ? horasTotal : detHoras.horasTrabajadas
         };
       }
@@ -496,7 +496,7 @@
     }
 
     function nombreSinTildes(nombre) {
-      return normalizarTextoNombre(nombre).normalize('NFD').replace(/[̀-ͯ]/g, '');
+      return normalizarTextoNombre(nombre).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     }
 
     function claveProducto(item) {
@@ -627,9 +627,7 @@
 
     function parsearItemsDesdeTexto(textoProductos) {
       if (!textoProductos) return [];
-      return String(textoProductos).split(/
-?
-/).map(l => l.trim()).filter(Boolean).map(linea => {
+      return String(textoProductos).split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(linea => {
         const match = linea.match(/^\(x(\d+)\)\s*(.+)$/i);
         return match ? { nombre: match[2].trim(), cantidad: parseInt(match[1], 10) || 1, precio: 0 } : { nombre: linea, cantidad: 1, precio: 0 };
       });
@@ -688,10 +686,19 @@
       if (selMes && Array.from(selMes.options).some(o => o.value === MES_ACTUAL_CLAVE)) {
         selMes.value = MES_ACTUAL_CLAVE;
       }
+      productosBaseCargados = productosRespaldo;
+      refrescarCatalogoCompleto();
+      actualizarUIResumen();
       fetch('productos.json?v=' + new Date().getTime())
-        .then(res => res.json())
-        .then(data => { productosBaseCargados = data; refrescarCatalogoCompleto(); actualizarUIResumen(); })
-        .catch(() => { productosBaseCargados = productosRespaldo; refrescarCatalogoCompleto(); actualizarUIResumen(); });
+        .then(res => res.ok ? res.json() : Promise.reject())
+        .then(data => {
+          if (Array.isArray(data) && data.length > 0) {
+            productosBaseCargados = data;
+            refrescarCatalogoCompleto();
+            actualizarUIResumen();
+          }
+        })
+        .catch(() => {});
       sincronizarDesdeNube(true);
       setInterval(() => sincronizarDesdeNube(true), 20000);
     });
@@ -789,15 +796,13 @@
       for (let k in carrito) {
         let item = carrito[k], s = item.cantidad * item.precio;
         sub += s; arr.push(item);
-        detalleTexto += `• (x${item.cantidad}) ${item.nombre} - Q${s.toFixed(2)}
-`;
+        detalleTexto += `• (x${item.cantidad}) ${item.nombre} - Q${s.toFixed(2)}\n`;
       }
       tks.push({ id: nuevoId, fecha: fechaHoraActual, mesAnio: mesAnioKey, cliente: r, items: arr, total: sub, anulado: false, _esNuevoPostCierre: true });
       localStorage.setItem(ticketsKey, JSON.stringify(tks));
       enviarVentaASheets({
         id: nuevoId, vendedor: VENDEDOR_ACTUAL, cliente: r,
-        productos: arr.map(i => `(x${i.cantidad}) ${i.nombre}`).join('
-'),
+        productos: arr.map(i => `(x${i.cantidad}) ${i.nombre}`).join('\n'),
         total: sub, fecha: fechaHoraActual, estado: 'Completado'
       });
       let mensajeWsp = `*DISTRIBUIDORA DIPROSA*
