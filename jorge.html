@@ -353,27 +353,7 @@
       const s = String(fechaTexto || "").trim();
       const mFecha = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
       if (!mFecha) return null;
-      const claveDia = `${mFecha[1].padStart(2, "0")}/${mFecha[2].padStart(2, "0")}/${mFecha[3]}`;
-      let horas = 0, minutos = 0;
-      const mHora = s.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(a\.?\s*m\.?|p\.?\s*m\.?)?/i);
-      if (mHora) {
-        horas = parseInt(mHora[1], 10);
-        minutos = parseInt(mHora[2], 10);
-        const periodo = (mHora[4] || "").toLowerCase().replace(/\./g, "").replace(/\s+/g, "");
-        if (periodo === "pm" && horas < 12) horas += 12;
-        if (periodo === "am" && horas === 12) horas = 0;
-      }
-      return { claveDia, minutosDesdeMedianoche: horas * 60 + minutos };
-    }
-
-    function esDomingoOFeriado(fechaTexto) {
-      const m = String(fechaTexto || "").trim().match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-      if (!m) return false;
-      const dia = parseInt(m[1], 10);
-      const mesIdx = parseInt(m[2], 10) - 1;
-      const anio = parseInt(m[3], 10);
-      if (new Date(anio, mesIdx, dia).getDay() === 0) return true;
-      const iso = `${anio}-${String(mesIdx + 1).padStart(2, "0")}-${String(dia).padStart(2, "0")}`;
+      const claveDia = `${mFecha[1].padStart(2, "0")}/${mFecha[2].padStart(2, "0")}/${mFecha[3]}`; let horas = 0, minutos = 0; const mHora = s.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(a\.?\s*m\.?\vert{}p\.?\s*m\.?)?/i); if (mHora) { horas = parseInt(mHora[1], 10); minutos = parseInt(mHora[2], 10); const periodo = (mHora[4] \vert{}\vert{} "").toLowerCase().replace(/\./g, "").replace(/\s+/g, ""); if (periodo === "pm" && horas < 12) horas += 12; if (periodo === "am" && horas === 12) horas = 0; } return { claveDia, minutosDesdeMedianoche: horas * 60 + minutos }; }  function esDomingoOFeriado(fechaTexto) { const m = String(fechaTexto \vert{}\vert{} "").trim().match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (!m) return false; const dia = parseInt(m[1], 10); const mesIdx = parseInt(m[2], 10) - 1; const anio = parseInt(m[3], 10); if (new Date(anio, mesIdx, dia).getDay() === 0) return true; const iso = `${anio}-${String(mesIdx + 1).padStart(2, "0")}-${String(dia).padStart(2, "0")}`;
       const feriados = new Set([...FERIADOS_NACIONALES_GT, ...FERIADOS_LOCALES_SAN_JUAN]);
       return feriados.has(iso);
     }
@@ -391,7 +371,7 @@
         porDia.get(info.claveDia).minutos.push(info.minutosDesdeMedianoche);
       });
 
-      let horasLaboralesAcum = 0, horasRecuperadas = 0, deficitBruto = 0;
+      let horasLaboralesAcum = 0, horasRecuperadas = 0;
       porDia.forEach((diaInfo) => {
         if (!diaInfo.minutos.length) return;
         const minInicio = Math.min(...diaInfo.minutos);
@@ -406,15 +386,14 @@
           horasRecuperadas = Number((horasRecuperadas + horasNetasDia).toFixed(1));
         } else {
           horasLaboralesAcum = Number((horasLaboralesAcum + horasNetasDia).toFixed(1));
-          const deficitDia = Number(Math.max(0, jornadaNetaMeta - horasNetasDia).toFixed(1));
-          deficitBruto = Number((deficitBruto + deficitDia).toFixed(1));
         }
       });
 
-      const deficitPendienteHoras = Number(Math.max(0, deficitBruto - horasRecuperadas).toFixed(1));
+      const horasTrabajadas = Number((horasLaboralesAcum + horasRecuperadas).toFixed(1));
+      const deficitPendienteHoras = Number(Math.max(0, META_HORAS_JORGE - horasTrabajadas).toFixed(1));
       const diasAdeudados = cfg.horasPorDiaDeuda > 0 ? Number((deficitPendienteHoras / cfg.horasPorDiaDeuda).toFixed(2)) : 0;
       return {
-        horasTrabajadas: Number((horasLaboralesAcum + horasRecuperadas).toFixed(1)),
+        horasTrabajadas,
         deficitHoras: deficitPendienteHoras,
         diasAdeudados
       };
@@ -429,27 +408,40 @@
 
     function obtenerMetricasMesJorge(claveMes, tks) {
       const tksMes = tks.filter(t => !t.anulado && (t.mesAnio || MES_ACTUAL_CLAVE) === claveMes);
-      const detHoras = calcularDetalleHorasYDeudaMes(tksMes);
       const rep = REPORTE_OFICIAL_POR_MES[claveMes];
 
       if (rep) {
         const extras = tksMes.filter(t => t._esNuevoPostCierre === true);
         const ventasExtra = extras.reduce((acc, t) => acc + (parseFloat(t.total) || 0), 0);
-        const baseHoras = typeof rep.horas === "number" && rep.horas > 0 ? Number(rep.horas.toFixed(1)) : 0;
-        const horasTotal = Number((baseHoras + detHoras.horasTrabajadas).toFixed(1));
+        const detExtras = calcularDetalleHorasYDeudaMes(extras);
+        const baseHoras = typeof rep.horas === "number" ? Number(rep.horas.toFixed(1)) : 0;
+        const horasMes = Number((baseHoras + detExtras.horasTrabajadas).toFixed(1));
+        const deficitHoras = Number(Math.max(0, META_HORAS_JORGE - horasMes).toFixed(1));
+        const diasAdeudados = CONFIG_JORNADA_HORAS.horasPorDiaDeuda > 0
+          ? Number((deficitHoras / CONFIG_JORNADA_HORAS.horasPorDiaDeuda).toFixed(2))
+          : 0;
         return {
           ventasMes: Number(((Number(rep.ventas) || 0) + ventasExtra).toFixed(2)),
           tiquetesMes: (Number(rep.tiquetes) || 0) + extras.length,
-          horasMes: horasTotal > 0 ? horasTotal : detHoras.horasTrabajadas
+          horasMes,
+          deficitHoras,
+          diasAdeudados
         };
       }
 
+      const detHoras = calcularDetalleHorasYDeudaMes(tksMes);
       let ventasMes = SALDO_INICIAL_JORGE, tiquetesMes = TIQUETES_BASE_JORGE;
       tksMes.forEach(t => {
         if (t.total) ventasMes += parseFloat(t.total);
         tiquetesMes += 1;
       });
-      return { ventasMes: Number(ventasMes.toFixed(2)), tiquetesMes, horasMes: detHoras.horasTrabajadas };
+      return {
+        ventasMes: Number(ventasMes.toFixed(2)),
+        tiquetesMes,
+        horasMes: detHoras.horasTrabajadas,
+        deficitHoras: detHoras.deficitHoras,
+        diasAdeudados: detHoras.diasAdeudados
+      };
     }
 
     function calcularDescuentosQuincenasPorTiquetes(tksMes, valorDia, claveMes) {
@@ -563,7 +555,7 @@
             <div>${etiqueta}<strong>${p.nombre}</strong></div>
             <div style="color:#34d399; font-size:10px;">Q ${precioNum.toFixed(2)}</div>
           </div>
-          <button onclick="eliminarProductoDesdeFiltro('${b64}', ${precioNum}, ${Boolean(p._esManual)})" style="background:#b91c1c; color:white; border:none; padding:5px 8px; border-radius:4px; font-size:10px; font-weight:bold; cursor:pointer; flex-shrink:0;">${textoBtn}</button>
+          <button onclick="eliminarProductoDesdeFiltro('${b64}',${precioNum}, ${Boolean(p._esManual)})" style="background:#b91c1c; color:white; border:none; padding:5px 8px; border-radius:4px; font-size:10px; font-weight:bold; cursor:pointer; flex-shrink:0;">${textoBtn}</button>
         </div>`;
       }).join('');
     }
@@ -608,45 +600,7 @@
       document.getElementById('nuevo-prod-nombre').value = '';
       document.getElementById('nuevo-prod-precio').value = '';
       estadoEl.style.color = '#34d399';
-      estadoEl.innerText = `Agregado: ${nombreLimpio} (Q${precioLimpio.toFixed(2)})`;
-    }
-
-    function copiarJsonProductos() {
-      let listaLimpia = productos.map(({ nombre, precio }) => ({ nombre, precio: parseFloat(precio) || 0 }));
-      prompt('Copia este JSON:', JSON.stringify(listaLimpia, null, 2));
-    }
-
-    function normalizarMesAnio(fechaTexto) {
-      const s = String(fechaTexto || "");
-      const m = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-      if (m) return m[2].padStart(2, "0") + "/" + m[3];
-      const m2 = s.match(/(\d{1,2})\/(\d{4})/);
-      if (m2) return m2[1].padStart(2, "0") + "/" + m2[2];
-      return MES_ACTUAL_CLAVE;
-    }
-
-    function parsearItemsDesdeTexto(textoProductos) {
-      if (!textoProductos) return [];
-      return String(textoProductos).split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(linea => {
-        const match = linea.match(/^\(x(\d+)\)\s*(.+)$/i);
-        return match ? { nombre: match[2].trim(), cantidad: parseInt(match[1], 10) || 1, precio: 0 } : { nombre: linea, cantidad: 1, precio: 0 };
-      });
-    }
-
-    function enviarVentaASheets(payload) {
-      if (!urlWebApp) return;
-      fetch(urlWebApp, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams(payload)
-      }).catch(err => console.error("Error sincronizando red:", err));
-    }
-
-    async function sincronizarDesdeNube(refrescarModalActivo = false) {
-      if (!urlWebApp) return;
-      try {
-        const url = `${urlWebApp}?vendedor=${encodeURIComponent(VENDEDOR_ACTUAL)}&t=${Date.now()}`;
+      estadoEl.innerText = `Agregado: ${nombreLimpio} (Q${precioLimpio.toFixed(2)})`; }  function copiarJsonProductos() { let listaLimpia = productos.map(({ nombre, precio }) => ({ nombre, precio: parseFloat(precio) \vert{}\vert{} 0 })); prompt('Copia este JSON:', JSON.stringify(listaLimpia, null, 2)); }  function normalizarMesAnio(fechaTexto) { const s = String(fechaTexto \vert{}\vert{} ""); const m = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (m) return m[2].padStart(2, "0") + "/" + m[3]; const m2 = s.match(/(\d{1,2})\/(\d{4})/); if (m2) return m2[1].padStart(2, "0") + "/" + m2[2]; return MES_ACTUAL_CLAVE; }  function parsearItemsDesdeTexto(textoProductos) { if (!textoProductos) return []; return String(textoProductos).split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(linea => { const match = linea.match(/^\(x(\d+)\)\s*(.+)$/i); return match ? { nombre: match[2].trim(), cantidad: parseInt(match[1], 10) \vert{}\vert{} 1, precio: 0 } : { nombre: linea, cantidad: 1, precio: 0 }; }); }  function enviarVentaASheets(payload) { if (!urlWebApp) return; fetch(urlWebApp, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(payload) }).catch(err => console.error("Error sincronizando red:", err)); }  async function sincronizarDesdeNube(refrescarModalActivo = false) { if (!urlWebApp) return; try { const url = `${urlWebApp}?vendedor=${encodeURIComponent(VENDEDOR_ACTUAL)}&t=${Date.now()}`;
         const res = await fetch(url);
         const json = await res.json();
         if (!json || !json.ok || !Array.isArray(json.data)) return;
@@ -744,8 +698,8 @@
           <div><div style="font-weight:bold;">${i.nombre}</div><div style="color:#34d399; font-size:10px;">Q${i.precio.toFixed(2)} c/u (Sub: Q${s.toFixed(2)})</div></div>
           <div style="display:flex; align-items:center; gap:5px;">
             <span style="font-weight:bold;">x${i.cantidad}</span>
-            <button onclick="cambiarCantCarritoPrevia('${b64}', ${i.precio}, -1)" style="background:#334155; color:white; border:none; width:22px; height:22px; border-radius:3px; font-weight:bold; cursor:pointer;">-</button>
-            <button onclick="cambiarCantCarritoPrevia('${b64}', ${i.precio}, 1)" style="background:#334155; color:white; border:none; width:22px; height:22px; border-radius:3px; font-weight:bold; cursor:pointer;">+</button>
+            <button onclick="cambiarCantCarritoPrevia('${b64}',${i.precio}, -1)" style="background:#334155; color:white; border:none; width:22px; height:22px; border-radius:3px; font-weight:bold; cursor:pointer;">-</button>
+            <button onclick="cambiarCantCarritoPrevia('${b64}',${i.precio}, 1)" style="background:#334155; color:white; border:none; width:22px; height:22px; border-radius:3px; font-weight:bold; cursor:pointer;">+</button>
             <button onclick="eliminarItemCarritoPrevia('${k}')" style="background:#b91c1c; color:white; border:none; padding:3px 6px; border-radius:3px; font-size:10px; cursor:pointer;">🗑️</button>
           </div>
         </div>`;
@@ -793,230 +747,7 @@
       localStorage.setItem(ticketsKey, JSON.stringify(tks));
       enviarVentaASheets({
         id: nuevoId, vendedor: VENDEDOR_ACTUAL, cliente: r,
-        productos: arr.map(i => `(x${i.cantidad}) ${i.nombre}`).join('\n'),
+        productos: arr.map(i => `(x${i.cantidad})${i.nombre}`).join('\n'),
         total: sub, fecha: fechaHoraActual, estado: 'Completado'
       });
-      let mensajeWsp = `*DISTRIBUIDORA DIPROSA*\n📦 *Vendedor:* Jorge\n👤 *Cliente:* ${r}\n📅 *Fecha/Hora:* ${fechaHoraActual}\n--------------------------------\n${detalleTexto}--------------------------------\n*Total a Pagar: Q${sub.toFixed(2)}*\n¡Hola! Confirmo este pedido para despacho.`;
-      window.open(`https://api.whatsapp.com/send?phone=${telefonoCorporativo}&text=` + encodeURIComponent(mensajeWsp), '_blank');
-      carrito = {};
-      localStorage.removeItem(storageKey);
-      document.getElementById('cliente-receptor').value = '';
-      document.getElementById('modal-ticket').style.display = 'none';
-      actualizarUIResumen();
-      renderizarCatalogo();
-    }
-
-    function enviarReporteCierreWsp() {
-      let tks = JSON.parse(localStorage.getItem(ticketsKey)) || [];
-      const mesSel = (document.getElementById('filtro-mes') && document.getElementById('filtro-mes').value) || MES_ACTUAL_CLAVE;
-      const { diasLaborales, cuotaMensual, valorDia } = obtenerParametrosMesJorge(mesSel);
-      const { ventasMes, tiquetesMes, horasMes } = obtenerMetricasMesJorge(mesSel, tks);
-      const tksMes = tks.filter(t => !t.anulado && (t.mesAnio || MES_ACTUAL_CLAVE) === mesSel);
-      const { descTotal } = calcularDescuentosQuincenasPorTiquetes(tksMes, valorDia, mesSel);
-      const detHoras = calcularDetalleHorasYDeudaMes(tksMes);
-      const detTq = calcularDeudaTiquetesEnDias(tiquetesMes, diasLaborales, META_TIQUETES_JORGE);
-
-      const difVentas = ventasMes - cuotaMensual;
-      const pasoCuota = ventasMes > cuotaMensual;
-      const sinDeficitVenta = descTotal === 0;
-      const comision = (pasoCuota && sinDeficitVenta) ? Number(((ventasMes - cuotaMensual) * COMISION_PCT_JORGE).toFixed(2)) : 0;
-      const bono = (pasoCuota && sinDeficitVenta) ? BONO_META_JORGE : 0;
-      const netoMensual = Math.max(0, Number((SUELDO_BASE_JORGE + comision + bono - descTotal - prestamoJorge).toFixed(2)));
-
-      let ventasHoy = 0, tqHoy = 0;
-      let hoyStr = new Date().toLocaleDateString('es-GT');
-      let fechaActualStr = new Date().toLocaleDateString('es-GT', { dateStyle: 'medium' });
-      tksMes.forEach(t => {
-        if (t.fecha && t.fecha.includes(hoyStr)) { ventasHoy += parseFloat(t.total) || 0; tqHoy += 1; }
-      });
-
-      let cuotaK = "Q" + (cuotaMensual / 1000).toFixed(1).replace(/\.0$/, "") + "k";
-      let mensajeCierre = `📊 *REPORTE DE CIERRE - DIPROSA* 📊\n👤 *Vendedor:* Jorge (${REGION_ACTUAL})\n📅 *Período:* ${mesSel} (${fechaActualStr})\n----------------------------------------\n☀️ *RESUMEN DE HOY:*\n• Ventas: *Q ${ventasHoy.toFixed(2)}*\n• Tiquetes: *${tqHoy}*\n----------------------------------------\n📈 *ACUMULADO (${diasLaborales} Días):*\n• Ventas: Q ${ventasMes.toFixed(2)} / ${cuotaK} (${difVentas >= 0 ? "+" : "-"}Q ${Math.abs(difVentas).toFixed(2)})\n• Tiquetes: ${tiquetesMes} / ${META_TIQUETES_JORGE} Tq (${detTq.deficitTq > 0 ? `-${detTq.deficitTq} Tq / ${detTq.diasTqAdeudados.toFixed(2)}d` : "Al día"})\n• Horas: ${horasMes.toFixed(1)} / ${META_HORAS_JORGE} Hrs (${detHoras.deficitHoras > 0 ? `-${detHoras.deficitHoras.toFixed(1)} Hrs / ${detHoras.diasAdeudados.toFixed(2)}d dom.` : "Al día"})\n----------------------------------------\n💵 *COMISIONES Y CIERRE:*\n• Sueldo Base: Q ${SUELDO_BASE_JORGE.toFixed(2)}\n• Comisión (2.5%): Q ${comision.toFixed(2)}\n• Bono Meta: Q ${bono.toFixed(2)}\n• Descuento Venta: -Q ${descTotal.toFixed(2)}\n• *Neto Estimado: Q ${netoMensual.toFixed(2)}*`;
-      window.open(`https://api.whatsapp.com/send?phone=${telefonoCorporativo}&text=` + encodeURIComponent(mensajeCierre), '_blank');
-    }
-
-    function abrirModalMetas() { renderizarModalMetas(); sincronizarDesdeNube(true); }
-    function renderizarModalMetas() {
-      let tks = JSON.parse(localStorage.getItem(ticketsKey)) || [];
-      const mesSel = (document.getElementById('filtro-mes') && document.getElementById('filtro-mes').value) || MES_ACTUAL_CLAVE;
-      const { diasLaborales, cuotaMensual } = obtenerParametrosMesJorge(mesSel);
-      const { ventasMes: totalVentas, tiquetesMes: totalTq, horasMes: totalHoras } = obtenerMetricasMesJorge(mesSel, tks);
-      const tksMes = tks.filter(t => !t.anulado && (t.mesAnio || MES_ACTUAL_CLAVE) === mesSel);
-      const detHoras = calcularDetalleHorasYDeudaMes(tksMes);
-      const detTq = calcularDeudaTiquetesEnDias(totalTq, diasLaborales, META_TIQUETES_JORGE);
-
-      let difVentas = totalVentas - cuotaMensual;
-      let f = (num) => "Q " + num.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-      let cuotaK = "Q" + (cuotaMensual / 1000).toFixed(1).replace(/\.0$/, "") + "k";
-      document.getElementById('meta-titulo-mes').innerText = `📊 METAS - JORGE (${mesSel})`;
-      document.getElementById('meta-ventas-real').innerText = f(totalVentas) + " / " + cuotaK;
-      document.getElementById('meta-deficit').innerText = (difVentas >= 0 ? "+" : "-") + f(Math.abs(difVentas));
-      document.getElementById('meta-tiquetes-real').innerText = `${totalTq} / ${META_TIQUETES_JORGE} Tq`;
-      document.getElementById('meta-deficit-tq').innerText = detTq.deficitTq > 0
-        ? `-${detTq.deficitTq} Tq (${detTq.diasTqAdeudados.toFixed(2)} días)`
-        : `+${totalTq - META_TIQUETES_JORGE} Tq (Al día)`;
-      document.getElementById('meta-horas-real').innerText = `${totalHoras.toFixed(1)} / ${META_HORAS_JORGE} Hrs`;
-      document.getElementById('meta-deficit-horas').innerText = detHoras.deficitHoras > 0
-        ? `-${detHoras.deficitHoras.toFixed(1)} Hrs (${detHoras.diasAdeudados.toFixed(2)}d dom.)`
-        : `0.0 Hrs (Al día)`;
-      document.getElementById('meta-info-dias').innerText = `${REGION_ACTUAL} · Días laborales: ${diasLaborales} · Cuota: ${f(cuotaMensual)}`;
-      document.getElementById('modal-metas').style.display = 'flex';
-    }
-
-    function abrirModalSueldo() { renderizarModalSueldo(); sincronizarDesdeNube(true); }
-    function renderizarModalSueldo() {
-      const { valorDia } = obtenerParametrosMesJorge(MES_ACTUAL_CLAVE);
-      let ventasHoy = 0, tks = JSON.parse(localStorage.getItem(ticketsKey)) || [], hoyStr = new Date().toLocaleDateString('es-GT');
-      tks.forEach(t => {
-        if (!t.anulado && (t.mesAnio || MES_ACTUAL_CLAVE) === MES_ACTUAL_CLAVE && t.total && t.fecha && t.fecha.includes(hoyStr)) ventasHoy += parseFloat(t.total);
-      });
-      document.getElementById('sueldo-valor-dia').innerText = "Q " + valorDia.toFixed(2);
-      document.getElementById('sueldo-dia-hoy').innerText = "Q " + ventasHoy.toFixed(2);
-      document.getElementById('modal-sueldo').style.display = 'flex';
-    }
-
-    function abrirModalComisiones() { renderizarModalComisiones(); sincronizarDesdeNube(true); }
-    function renderizarModalComisiones() {
-      let tks = JSON.parse(localStorage.getItem(ticketsKey)) || [];
-      const mesSel = (document.getElementById('filtro-mes') && document.getElementById('filtro-mes').value) || MES_ACTUAL_CLAVE;
-      const { diasLaborales, cuotaMensual, valorDia } = obtenerParametrosMesJorge(mesSel);
-      const { ventasMes } = obtenerMetricasMesJorge(mesSel, tks);
-      const tksMes = tks.filter(t => !t.anulado && (t.mesAnio || MES_ACTUAL_CLAVE) === mesSel);
-
-      const { descQ1, descQ2, descTotal } = calcularDescuentosQuincenasPorTiquetes(tksMes, valorDia, mesSel);
-      const quincenaActual = new Date().getDate() <= 15 ? 1 : 2;
-      const descuentoVentaQuincena = quincenaActual === 1 ? descQ1 : descQ2;
-
-      let difVentas = ventasMes - cuotaMensual;
-      let pasoCuota = ventasMes > cuotaMensual;
-      let sinDeficitVenta = descTotal === 0;
-
-      let comisionSuperavit = 0, bonoMeta = 0;
-      if (pasoCuota && sinDeficitVenta) {
-        bonoMeta = BONO_META_JORGE;
-        comisionSuperavit = Number(((ventasMes - cuotaMensual) * COMISION_PCT_JORGE).toFixed(2));
-      }
-
-      let netoRecibir = Math.max(0, Number((QUINCENA_BASE + comisionSuperavit + bonoMeta - descuentoVentaQuincena - prestamoJorge).toFixed(2)));
-      let f = (num) => "Q " + num.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-
-      document.getElementById('q2-base-fija').innerText = f(QUINCENA_BASE);
-      document.getElementById('q2-deficit-val').innerText = (difVentas >= 0 ? "+ " : "- ") + f(Math.abs(difVentas));
-      document.getElementById('q2-comision-val').innerText = f(comisionSuperavit);
-      document.getElementById('q2-bono-val').innerText = f(bonoMeta);
-      document.getElementById('q2-descuento-val').innerText = "- " + f(descuentoVentaQuincena);
-      document.getElementById('q2-total-neto').innerText = f(netoRecibir);
-      document.getElementById('q2-info-periodo').innerText = `${quincenaActual === 1 ? "1ra" : "2da"} quincena (${mesSel}) · ${diasLaborales} días · ${REGION_ACTUAL}`;
-      document.getElementById('modal-comisiones').style.display = 'flex';
-    }
-
-    function abrirModalHistorial() { renderizarModalHistorial(); sincronizarDesdeNube(true); }
-    function renderizarModalHistorial() {
-      let tks = JSON.parse(localStorage.getItem(ticketsKey)) || [];
-      let mesFiltroSeleccionado = document.getElementById('filtro-mes').value;
-      let contenedor = document.getElementById('lista-historial-tiquetes');
-      let tksFiltrados = tks.filter(t => (t.mesAnio || MES_ACTUAL_CLAVE) === mesFiltroSeleccionado);
-      if (tksFiltrados.length === 0) {
-        contenedor.innerHTML = `<p style="text-align:center; color:#888; font-size:11px;">No hay tiquetes registrados para este período.</p>`;
-      } else {
-        contenedor.innerHTML = tksFiltrados.slice().reverse().map(t => {
-          let realId = JSON.stringify(String(t.id));
-          let estadoEstilo = t.anulado ? 'text-decoration: line-through; color: #ef4444;' : 'color: #34d399;';
-          return `<div style="background:#111827; border:1px solid #374151; padding:6px; border-radius:5px; margin-bottom:6px; font-size:11px;">
-            <div style="display:flex; justify-content:space-between; font-weight:bold;"><span>👤 ${t.cliente}</span><span style="${estadoEstilo}">Q ${Number(t.total || 0).toFixed(2)}</span></div>
-            <div style="font-size:9px; color:#9ca3af; margin:2px 0;">📅 ${t.fecha}</div>
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
-              <span style="font-size:10px; color:#d1d5db;">Items: ${t.items.length}</span>
-              <div>
-                ${!t.anulado ? `<button onclick='imprimirUnTiquete(${realId})' style="background:#0284c7; color:white; border:none; padding:3px 6px; border-radius:3px; font-size:10px; cursor:pointer; margin-right:4px;">🖨️ Imprimir</button>` : ''}
-                ${!t.anulado ? `<button onclick='abrirEditarTiquete(${realId})' style="background:#334155; color:white; border:none; padding:3px 6px; border-radius:3px; font-size:10px; cursor:pointer; margin-right:4px;">✏️ Editar</button>` : ''}
-                <button onclick='anularTiquete(${realId})' style="background:${t.anulado ? '#333' : '#b91c1c'}; color:white; border:none; padding:3px 6px; border-radius:3px; font-size:10px; cursor:pointer;" ${t.anulado ? 'disabled' : ''}>${t.anulado ? 'Anulado' : '❌'}</button>
-              </div>
-            </div>
-          </div>`;
-        }).join('');
-      }
-      document.getElementById('modal-historial').style.display = 'flex';
-    }
-
-    function imprimirUnTiquete(id) {
-      let tks = JSON.parse(localStorage.getItem(ticketsKey)) || [], t = tks.find(x => String(x.id) === String(id));
-      if (!t) return;
-      document.getElementById('rep-mes-txt').innerText = `Cliente: ${t.cliente} - ${t.fecha}`;
-      document.getElementById('reporte-imprimir-contenido').innerHTML = `<div style="text-align:center; font-weight:bold; font-size:13px;">DIPROSA - JORGE</div>` +
-        t.items.map(i => `<div style="display:flex; justify-content:space-between; border-bottom:1px dotted #ccc; padding:2px 0;"><span>${i.cantidad}x ${i.nombre}</span><span>Q${(i.cantidad*i.precio).toFixed(2)}</span></div>`).join('') +
-        `<div style="display:flex; justify-content:space-between; font-weight:bold; margin-top:6px; border-top:1px dashed #000; padding-top:4px;"><span>TOTAL:</span><span>Q ${Number(t.total || 0).toFixed(2)}</span></div>`;
-      document.getElementById('modal-imprimir-reporte').style.display = 'flex';
-    }
-
-    function imprimirReporteMesActual() {
-      let mesSel = document.getElementById('filtro-mes').value, tks = JSON.parse(localStorage.getItem(ticketsKey)) || [];
-      let tksFiltrados = tks.filter(t => !t.anulado && (t.mesAnio || MES_ACTUAL_CLAVE) === mesSel);
-      let { ventasMes: totalVentasTiquetes, tiquetesMes: totalTqMes } = obtenerMetricasMesJorge(mesSel, tks);
-      let productosConsolidados = {};
-      tksFiltrados.forEach(t => {
-        if (Array.isArray(t.items)) t.items.forEach(i => { productosConsolidados[i.nombre] = (productosConsolidados[i.nombre] || 0) + (parseInt(i.cantidad) || 0); });
-      });
-      let listaProductosHtml = Object.keys(productosConsolidados).map(prod => `<div style="display:flex; justify-content:space-between; border-bottom:1px dotted #ccc; padding:2px 0;"><span>${prod}</span><strong>x${productosConsolidados[prod]}</strong></div>`).join('') || '<div style="text-align:center; color:#555;">No hay productos vendidos en este período.</div>';
-      document.getElementById('rep-mes-txt').innerText = `Consolidado Compras - Período: ${mesSel}`;
-      document.getElementById('reporte-imprimir-contenido').innerHTML = `<div style="text-align:center; font-weight:bold; font-size:13px;">DIPROSA - CONSOLIDADO</div><div style="text-align:center; font-size:10px; margin-bottom:6px;">Vendedor: Jorge</div>${listaProductosHtml}<div style="border-top:1px dashed #000; margin-top:6px; padding-top:4px;"><div style="display:flex; justify-content:space-between;"><span>Total Tiquetes:</span><strong>${totalTqMes}</strong></div><div style="display:flex; justify-content:space-between; font-size:13px; font-weight:bold; margin-top:2px;"><span>VENTA TOTAL:</span><span>Q ${totalVentasTiquetes.toFixed(2)}</span></div></div>`;
-      document.getElementById('modal-imprimir-reporte').style.display = 'flex';
-    }
-
-    function abrirEditarTiquete(id) {
-      let tks = JSON.parse(localStorage.getItem(ticketsKey)) || [], t = tks.find(x => String(x.id) === String(id));
-      if (!t) return;
-      tiqueteEditandoId = String(id);
-      document.getElementById('editar-cliente-info').innerText = `Cliente: ${t.cliente} (${t.fecha})`;
-      renderizarItemsEdicion(t.items);
-      document.getElementById('modal-editar-tiquete').style.display = 'flex';
-    }
-
-    function renderizarItemsEdicion(items) {
-      let total = 0;
-      document.getElementById('editar-items-lista').innerHTML = items.map((item, idx) => {
-        let sub = item.cantidad * item.precio; total += sub;
-        return `<div style="display:flex; justify-content:space-between; align-items:center; background:#1e293b; padding:5px; border-radius:4px; margin-bottom:4px; font-size:11px;"><div><div style="font-weight:bold;">${item.nombre}</div><div style="color:#34d399; font-size:10px;">Q${item.precio.toFixed(2)} c/u</div></div><div style="display:flex; align-items:center; gap:6px;"><span style="font-weight:bold;">x${item.cantidad}</span><button onclick="cambiarCantItemEdicion(${idx}, -1)" style="background:#334155; color:white; border:none; width:20px; height:20px; border-radius:3px; font-weight:bold; cursor:pointer;">-</button><button onclick="cambiarCantItemEdicion(${idx}, 1)" style="background:#334155; color:white; border:none; width:20px; height:20px; border-radius:3px; font-weight:bold; cursor:pointer;">+</button><button onclick="eliminarItemEdicion(${idx})" style="background:#b91c1c; color:white; border:none; padding:2px 5px; border-radius:3px; font-size:10px; cursor:pointer;">🗑️</button></div></div>`;
-      }).join('');
-      document.getElementById('editar-total-val').innerText = total.toFixed(2);
-    }
-
-    function cambiarCantItemEdicion(index, delta) {
-      let tks = JSON.parse(localStorage.getItem(ticketsKey)) || [], t = tks.find(x => String(x.id) === String(tiqueteEditandoId));
-      if (!t) return;
-      t.items[index].cantidad += delta;
-      if (t.items[index].cantidad <= 0) t.items.splice(index, 1);
-      renderizarItemsEdicion(t.items);
-    }
-
-    function eliminarItemEdicion(index) {
-      let tks = JSON.parse(localStorage.getItem(ticketsKey)) || [], t = tks.find(x => String(x.id) === String(tiqueteEditandoId));
-      if (!t) return;
-      t.items.splice(index, 1);
-      renderizarItemsEdicion(t.items);
-    }
-
-    function guardarEdicionTiquete() {
-      let tks = JSON.parse(localStorage.getItem(ticketsKey)) || [], tIndex = tks.findIndex(x => String(x.id) === String(tiqueteEditandoId));
-      if (tIndex === -1) return;
-      let t = tks[tIndex], nuevoTotal = 0;
-      t.items.forEach(i => { nuevoTotal += i.cantidad * i.precio; });
-      if (t.items.length === 0 || nuevoTotal <= 0) { t.anulado = true; t.total = 0; } else { t.total = nuevoTotal; }
-      localStorage.setItem(ticketsKey, JSON.stringify(tks));
-      document.getElementById('modal-editar-tiquete').style.display = 'none';
-      abrirModalHistorial();
-    }
-
-    function cerrarEdicionTiquete() { guardarEdicionTiquete(); }
-
-    function anularTiquete(id) {
-      if (!confirm("¿Está seguro de anular este tiquete?")) return;
-      let tks = JSON.parse(localStorage.getItem(ticketsKey)) || [];
-      tks = tks.map(t => { if (String(t.id) === String(id)) { t.anulado = true; t.total = 0; } return t; });
-      localStorage.setItem(ticketsKey, JSON.stringify(tks));
-      enviarVentaASheets({ accion: 'anular', id: id, vendedor: VENDEDOR_ACTUAL });
-      renderizarModalHistorial();
-    }
-  </script>
-</body>
-</html>
+      let mensajeWsp = `*DISTRIBUIDORA DIPROSA*\n📦 *Vendedor:* Jorge\n👤 *Cliente:* ${r}\n📅 *Fecha/Hora:* ${fechaHoraActual}\n--------------------------------\n${detalleTexto}--------------------------------\n*
