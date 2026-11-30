@@ -454,14 +454,14 @@
       return dia >= 30;
     }
 
-    function obtenerMetricasMesJorge(claveMes, tks) {
+       function obtenerMetricasMesJorge(claveMes, tks) {
       const tksMes = tks.filter(t => !t.anulado && (t.mesAnio || MES_ACTUAL_CLAVE) === claveMes);
       const rep = REPORTE_OFICIAL_POR_MES[claveMes];
 
       if (rep) {
-        const ticketsPostCierre = claveMes === "11/2026"
+        const ticketsPostCierre = (claveMes === "11/2026"
           ? tksMes.filter(esTicketPosteriorAlCierreNov)
-          : tksMes;
+          : tksMes).filter(t => (parseFloat(t.total) || 0) > 0);
         const detHorasNuevos = calcularDetalleHorasYDeudaMes(ticketsPostCierre);
         const ventasNuevas = ticketsPostCierre.reduce((acc, t) => acc + (parseFloat(t.total) || 0), 0);
         const tiquetesNuevos = ticketsPostCierre.length;
@@ -483,9 +483,10 @@
       return {
         ventasMes: Number(ventasMes.toFixed(2)),
         tiquetesMes,
-        horasMes: Number((detHorasMes.horasTrabajadas + HORAS_BASE_JORGE).toFixed(1))
+                horasMes: Number((detHorasMes.horasTrabajadas + HORAS_BASE_JORGE).toFixed(1))
       };
     }
+
 
     function calcularDescuentosQuincenasPorTiquetes(tksMes, valorDia, claveMes) {
       const rep = REPORTE_OFICIAL_POR_MES[claveMes];
