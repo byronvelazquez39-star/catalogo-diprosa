@@ -286,7 +286,7 @@
     const urlWebApp = "https://script.google.com/macros/s/AKfycbz8pyy1SvmKstAemSGrfAPcTVwXWSfP1rHRiatazpXBJSbYLDVyuxltbZcuMaUFzYYC/exec";
 
     const REPORTE_OFICIAL_POR_MES = {
-      "11/2026": { ventas: 75461.00, tiquetes: 237, horas: 114.0, descuentoQ1: 0.00, descuentoQ2: 0.00 }
+      "11/2026": { ventas: 162624.52, tiquetes: 497, horas: 114.0, descuentoQ1: 0.00, descuentoQ2: 0.00 }
     };
 
     const FERIADOS_NACIONALES_GT = [
@@ -433,7 +433,7 @@
       const rep = REPORTE_OFICIAL_POR_MES[claveMes];
 
       if (rep) {
-        const nuevosTickets = tksMes.filter(t => !t.anulado);
+        const nuevosTickets = tksMes.filter(t => !t.anulado && t._esNuevoPostCierre === true);
         const ventasExtra = nuevosTickets.reduce((acc, t) => acc + (parseFloat(t.total) || 0), 0);
         const baseHoras = typeof rep.horas === "number" && rep.horas > 0 ? Number(rep.horas.toFixed(1)) : 0;
         const horasTotal = Number((baseHoras + detHoras.horasTrabajadas).toFixed(1));
