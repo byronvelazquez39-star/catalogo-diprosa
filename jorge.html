@@ -286,7 +286,7 @@
     const urlWebApp = "https://script.google.com/macros/s/AKfycbz8pyy1SvmKstAemSGrfAPcTVwXWSfP1rHRiatazpXBJSbYLDVyuxltbZcuMaUFzYYC/exec";
 
     const REPORTE_OFICIAL_POR_MES = {
-      "11/2026": { ventas: 75461.00, tiquetes: 238, descuentoQ1: 0.00, descuentoQ2: 0.00 }
+      "11/2026": { ventas: 75461.00, tiquetes: 238, horas: 0.0, descuentoQ1: 0.00, descuentoQ2: 0.00 }
     };
 
     const FERIADOS_NACIONALES_GT = [
@@ -295,6 +295,12 @@
     ];
     const FERIADOS_LOCALES_SAN_JUAN = [];
     const MEDIOS_DIAS_ACTIVOS = ["2026-12-24"];
+
+    const CONFIG_JORNADA_HORAS = {
+      horasJornadaCompleta: 8.0,
+      horasAlmuerzo: 1.0,
+      horasPorDiaDeuda: 7.0
+    };
 
     const SALDO_INICIAL_JORGE = 0.00;
     const TIQUETES_BASE_JORGE = 0;
@@ -343,21 +349,101 @@
       };
     }
 
+    function parsearFechaHoraTiquete(fechaTexto) {
+      const s = String(fechaTexto || "").trim();
+      const mFecha = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (!mFecha) return null;
+      const claveDia = `${mFecha[1].padStart(2, "0")}/${mFecha[2].padStart(2, "0")}/${mFecha[3]}`;
+      let horas = 0, minutos = 0;
+      const mHora = s.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(a\.?\s*m\.?|p\.?\s*m\.?)?/i);
+      if (mHora) {
+        horas = parseInt(mHora[1], 10);
+        minutos = parseInt(mHora[2], 10);
+        const periodo = (mHora[4] || "").toLowerCase().replace(/\./g, "").replace(/\s+/g, "");
+        if (periodo === "pm" && horas < 12) horas += 12;
+        if (periodo === "am" && horas === 12) horas = 0;
+      }
+      return { claveDia, minutosDesdeMedianoche: horas * 60 + minutos };
+    }
+
+    function esDomingoOFeriado(fechaTexto) {
+      const m = String(fechaTexto || "").trim().match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (!m) return false;
+      const dia = parseInt(m[1], 10);
+      const mesIdx = parseInt(m[2], 10) - 1;
+      const anio = parseInt(m[3], 10);
+      if (new Date(anio, mesIdx, dia).getDay() === 0) return true;
+      const iso = `${anio}-${String(mesIdx + 1).padStart(2, "0")}-${String(dia).padStart(2, "0")}`;
+      const feriados = new Set([...FERIADOS_NACIONALES_GT, ...FERIADOS_LOCALES_SAN_JUAN]);
+      return feriados.has(iso);
+    }
+
+    function calcularDetalleHorasYDeudaMes(tksMes, cfg = CONFIG_JORNADA_HORAS) {
+      const jornadaNetaMeta = Math.max(0.5, cfg.horasJornadaCompleta - cfg.horasAlmuerzo);
+      const porDia = new Map();
+      tksMes.forEach(t => {
+        if (t.anulado) return;
+        const info = parsearFechaHoraTiquete(t.fecha);
+        if (!info) return;
+        if (!porDia.has(info.claveDia)) {
+          porDia.set(info.claveDia, { minutos: [], esRecuperacion: esDomingoOFeriado(t.fecha) });
+        }
+        porDia.get(info.claveDia).minutos.push(info.minutosDesdeMedianoche);
+      });
+
+      let horasLaboralesAcum = 0, horasRecuperadas = 0, deficitBruto = 0;
+      porDia.forEach((diaInfo) => {
+        if (!diaInfo.minutos.length) return;
+        const minInicio = Math.min(...diaInfo.minutos);
+        const minFin = Math.max(...diaInfo.minutos);
+        let horasBrutas = diaInfo.minutos.length === 1
+          ? jornadaNetaMeta
+          : Math.min(cfg.horasJornadaCompleta, Math.max(0, (minFin - minInicio) / 60));
+        let horasNetasDia = horasBrutas > 4 ? Math.max(0, horasBrutas - cfg.horasAlmuerzo) : horasBrutas;
+        horasNetasDia = Number(horasNetasDia.toFixed(1));
+
+        if (diaInfo.esRecuperacion) {
+          horasRecuperadas = Number((horasRecuperadas + horasNetasDia).toFixed(1));
+        } else {
+          horasLaboralesAcum = Number((horasLaboralesAcum + horasNetasDia).toFixed(1));
+          const deficitDia = Number(Math.max(0, jornadaNetaMeta - horasNetasDia).toFixed(1));
+          deficitBruto = Number((deficitBruto + deficitDia).toFixed(1));
+        }
+      });
+
+      const deficitPendienteHoras = Number(Math.max(0, deficitBruto - horasRecuperadas).toFixed(1));
+      const diasAdeudados = cfg.horasPorDiaDeuda > 0 ? Number((deficitPendienteHoras / cfg.horasPorDiaDeuda).toFixed(2)) : 0;
+      return {
+        horasTrabajadas: Number((horasLaboralesAcum + horasRecuperadas).toFixed(1)),
+        deficitHoras: deficitPendienteHoras,
+        diasAdeudados
+      };
+    }
+
+    function calcularDeudaTiquetesEnDias(totalTq, diasLaborales, metaTqMes = META_TIQUETES_JORGE) {
+      const deficitTq = Math.max(0, metaTqMes - totalTq);
+      const tqPorDia = diasLaborales > 0 ? (metaTqMes / diasLaborales) : 12;
+      const diasTqAdeudados = tqPorDia > 0 ? Number((deficitTq / tqPorDia).toFixed(2)) : 0;
+      return { deficitTq, diasTqAdeudados };
+    }
+
     function obtenerMetricasMesJorge(claveMes, tks) {
-      if (REPORTE_OFICIAL_POR_MES[claveMes]) {
+      const tksMes = tks.filter(t => !t.anulado && (t.mesAnio || MES_ACTUAL_CLAVE) === claveMes);
+      const detHoras = calcularDetalleHorasYDeudaMes(tksMes);
+      const rep = REPORTE_OFICIAL_POR_MES[claveMes];
+      if (rep) {
         return {
-          ventasMes: Number(REPORTE_OFICIAL_POR_MES[claveMes].ventas) || 0,
-          tiquetesMes: Number(REPORTE_OFICIAL_POR_MES[claveMes].tiquetes) || 0
+          ventasMes: Number(rep.ventas) || 0,
+          tiquetesMes: Number(rep.tiquetes) || 0,
+          horasMes: typeof rep.horas === "number" && rep.horas > 0 ? Number(rep.horas.toFixed(1)) : detHoras.horasTrabajadas
         };
       }
       let ventasMes = SALDO_INICIAL_JORGE, tiquetesMes = TIQUETES_BASE_JORGE;
-      tks.forEach(t => {
-        if (!t.anulado && (t.mesAnio || MES_ACTUAL_CLAVE) === claveMes) {
-          ventasMes += parseFloat(t.total) || 0;
-          tiquetesMes += 1;
-        }
+      tksMes.forEach(t => {
+        if (t.total) ventasMes += parseFloat(t.total);
+        tiquetesMes += 1;
       });
-      return { ventasMes: Number(ventasMes.toFixed(2)), tiquetesMes };
+      return { ventasMes: Number(ventasMes.toFixed(2)), tiquetesMes, horasMes: detHoras.horasTrabajadas };
     }
 
     function calcularDescuentosQuincenasPorTiquetes(tksMes, valorDia, claveMes) {
@@ -717,15 +803,17 @@
       let tks = JSON.parse(localStorage.getItem(ticketsKey)) || [];
       const mesSel = (document.getElementById('filtro-mes') && document.getElementById('filtro-mes').value) || MES_ACTUAL_CLAVE;
       const { diasLaborales, cuotaMensual, valorDia } = obtenerParametrosMesJorge(mesSel);
-      const { ventasMes, tiquetesMes } = obtenerMetricasMesJorge(mesSel, tks);
+      const { ventasMes, tiquetesMes, horasMes } = obtenerMetricasMesJorge(mesSel, tks);
       const tksMes = tks.filter(t => !t.anulado && (t.mesAnio || MES_ACTUAL_CLAVE) === mesSel);
       const { descTotal } = calcularDescuentosQuincenasPorTiquetes(tksMes, valorDia, mesSel);
+      const detHoras = calcularDetalleHorasYDeudaMes(tksMes);
+      const detTq = calcularDeudaTiquetesEnDias(tiquetesMes, diasLaborales, META_TIQUETES_JORGE);
 
       const difVentas = ventasMes - cuotaMensual;
       const pasoCuota = ventasMes > cuotaMensual;
-      const sinDeficit = descTotal === 0;
-      const comision = (pasoCuota && sinDeficit) ? Number(((ventasMes - cuotaMensual) * COMISION_PCT_JORGE).toFixed(2)) : 0;
-      const bono = (pasoCuota && sinDeficit) ? BONO_META_JORGE : 0;
+      const sinDeficitVenta = descTotal === 0;
+      const comision = (pasoCuota && sinDeficitVenta) ? Number(((ventasMes - cuotaMensual) * COMISION_PCT_JORGE).toFixed(2)) : 0;
+      const bono = (pasoCuota && sinDeficitVenta) ? BONO_META_JORGE : 0;
       const netoMensual = Math.max(0, Number((SUELDO_BASE_JORGE + comision + bono - descTotal - prestamoJorge).toFixed(2)));
 
       let ventasHoy = 0, tqHoy = 0;
@@ -736,7 +824,7 @@
       });
 
       let cuotaK = "Q" + (cuotaMensual / 1000).toFixed(1).replace(/\.0$/, "") + "k";
-      let mensajeCierre = `📊 *REPORTE DE CIERRE - DIPROSA* 📊\n👤 *Vendedor:* Jorge (${REGION_ACTUAL})\n📅 *Período:* ${mesSel} (${fechaActualStr})\n----------------------------------------\n☀️ *RESUMEN DE HOY:*\n• Ventas: *Q ${ventasHoy.toFixed(2)}*\n• Tiquetes: *${tqHoy}*\n----------------------------------------\n📈 *ACUMULADO (${diasLaborales} Días):*\n• Ventas: Q ${ventasMes.toFixed(2)} / ${cuotaK} (${difVentas >= 0 ? "+" : "-"}Q ${Math.abs(difVentas).toFixed(2)})\n• Tiquetes: ${tiquetesMes} / ${META_TIQUETES_JORGE} Tq (${tiquetesMes - META_TIQUETES_JORGE})\n• Horas: ${HORAS_BASE_JORGE.toFixed(1)} / ${META_HORAS_JORGE} Hrs (${(HORAS_BASE_JORGE - META_HORAS_JORGE).toFixed(1)} hrs)\n----------------------------------------\n💵 *COMISIONES Y CIERRE:*\n• Sueldo Base: Q ${SUELDO_BASE_JORGE.toFixed(2)}\n• Comisión (2.5%): Q ${comision.toFixed(2)}\n• Bono Meta: Q ${bono.toFixed(2)}\n• Descuento Déficit: -Q ${descTotal.toFixed(2)}\n• *Neto Estimado: Q ${netoMensual.toFixed(2)}*`;
+      let mensajeCierre = `📊 *REPORTE DE CIERRE - DIPROSA* 📊\n👤 *Vendedor:* Jorge (${REGION_ACTUAL})\n📅 *Período:* ${mesSel} (${fechaActualStr})\n----------------------------------------\n☀️ *RESUMEN DE HOY:*\n• Ventas: *Q ${ventasHoy.toFixed(2)}*\n• Tiquetes: *${tqHoy}*\n----------------------------------------\n📈 *ACUMULADO (${diasLaborales} Días):*\n• Ventas: Q ${ventasMes.toFixed(2)} / ${cuotaK} (${difVentas >= 0 ? "+" : "-"}Q ${Math.abs(difVentas).toFixed(2)})\n• Tiquetes: ${tiquetesMes} / ${META_TIQUETES_JORGE} Tq (${detTq.deficitTq > 0 ? `-${detTq.deficitTq} Tq / ${detTq.diasTqAdeudados.toFixed(2)}d` : "Al día"})\n• Horas: ${horasMes.toFixed(1)} / ${META_HORAS_JORGE} Hrs (${detHoras.deficitHoras > 0 ? `-${detHoras.deficitHoras.toFixed(1)} Hrs / ${detHoras.diasAdeudados.toFixed(2)}d dom.` : "Al día"})\n----------------------------------------\n💵 *COMISIONES Y CIERRE:*\n• Sueldo Base: Q ${SUELDO_BASE_JORGE.toFixed(2)}\n• Comisión (2.5%): Q ${comision.toFixed(2)}\n• Bono Meta: Q ${bono.toFixed(2)}\n• Descuento Venta: -Q ${descTotal.toFixed(2)}\n• *Neto Estimado: Q ${netoMensual.toFixed(2)}*`;
       window.open(`https://api.whatsapp.com/send?phone=${telefonoCorporativo}&text=` + encodeURIComponent(mensajeCierre), '_blank');
     }
 
@@ -745,7 +833,10 @@
       let tks = JSON.parse(localStorage.getItem(ticketsKey)) || [];
       const mesSel = (document.getElementById('filtro-mes') && document.getElementById('filtro-mes').value) || MES_ACTUAL_CLAVE;
       const { diasLaborales, cuotaMensual } = obtenerParametrosMesJorge(mesSel);
-      const { ventasMes: totalVentas, tiquetesMes: totalTq } = obtenerMetricasMesJorge(mesSel, tks);
+      const { ventasMes: totalVentas, tiquetesMes: totalTq, horasMes: totalHoras } = obtenerMetricasMesJorge(mesSel, tks);
+      const tksMes = tks.filter(t => !t.anulado && (t.mesAnio || MES_ACTUAL_CLAVE) === mesSel);
+      const detHoras = calcularDetalleHorasYDeudaMes(tksMes);
+      const detTq = calcularDeudaTiquetesEnDias(totalTq, diasLaborales, META_TIQUETES_JORGE);
 
       let difVentas = totalVentas - cuotaMensual;
       let f = (num) => "Q " + num.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
@@ -753,10 +844,14 @@
       document.getElementById('meta-titulo-mes').innerText = `📊 METAS - JORGE (${mesSel})`;
       document.getElementById('meta-ventas-real').innerText = f(totalVentas) + " / " + cuotaK;
       document.getElementById('meta-deficit').innerText = (difVentas >= 0 ? "+" : "-") + f(Math.abs(difVentas));
-      document.getElementById('meta-tiquetes-real').innerText = totalTq + " / " + META_TIQUETES_JORGE + " Tq";
-      document.getElementById('meta-deficit-tq').innerText = (totalTq - META_TIQUETES_JORGE) + " Tq";
-      document.getElementById('meta-horas-real').innerText = HORAS_BASE_JORGE.toFixed(1) + " / " + META_HORAS_JORGE + " Hrs";
-      document.getElementById('meta-deficit-horas').innerText = (HORAS_BASE_JORGE - META_HORAS_JORGE).toFixed(1) + " Hrs";
+      document.getElementById('meta-tiquetes-real').innerText = `${totalTq} / ${META_TIQUETES_JORGE} Tq`;
+      document.getElementById('meta-deficit-tq').innerText = detTq.deficitTq > 0
+        ? `-${detTq.deficitTq} Tq (${detTq.diasTqAdeudados.toFixed(2)} días)`
+        : `+${totalTq - META_TIQUETES_JORGE} Tq (Al día)`;
+      document.getElementById('meta-horas-real').innerText = `${totalHoras.toFixed(1)} / ${META_HORAS_JORGE} Hrs`;
+      document.getElementById('meta-deficit-horas').innerText = detHoras.deficitHoras > 0
+        ? `-${detHoras.deficitHoras.toFixed(1)} Hrs (${detHoras.diasAdeudados.toFixed(2)}d dom.)`
+        : `0.0 Hrs (Al día)`;
       document.getElementById('meta-info-dias').innerText = `${REGION_ACTUAL} · Días laborales: ${diasLaborales} · Cuota: ${f(cuotaMensual)}`;
       document.getElementById('modal-metas').style.display = 'flex';
     }
@@ -783,26 +878,26 @@
 
       const { descQ1, descQ2, descTotal } = calcularDescuentosQuincenasPorTiquetes(tksMes, valorDia, mesSel);
       const quincenaActual = new Date().getDate() <= 15 ? 1 : 2;
-      const descuentoQuincena = quincenaActual === 1 ? descQ1 : descQ2;
+      const descuentoVentaQuincena = quincenaActual === 1 ? descQ1 : descQ2;
 
       let difVentas = ventasMes - cuotaMensual;
       let pasoCuota = ventasMes > cuotaMensual;
-      let sinDeficit = descTotal === 0;
+      let sinDeficitVenta = descTotal === 0;
 
       let comisionSuperavit = 0, bonoMeta = 0;
-      if (pasoCuota && sinDeficit) {
+      if (pasoCuota && sinDeficitVenta) {
         bonoMeta = BONO_META_JORGE;
         comisionSuperavit = Number(((ventasMes - cuotaMensual) * COMISION_PCT_JORGE).toFixed(2));
       }
 
-      let netoRecibir = Math.max(0, Number((QUINCENA_BASE + comisionSuperavit + bonoMeta - descuentoQuincena - prestamoJorge).toFixed(2)));
+      let netoRecibir = Math.max(0, Number((QUINCENA_BASE + comisionSuperavit + bonoMeta - descuentoVentaQuincena - prestamoJorge).toFixed(2)));
       let f = (num) => "Q " + num.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 
       document.getElementById('q2-base-fija').innerText = f(QUINCENA_BASE);
       document.getElementById('q2-deficit-val').innerText = (difVentas >= 0 ? "+ " : "- ") + f(Math.abs(difVentas));
       document.getElementById('q2-comision-val').innerText = f(comisionSuperavit);
       document.getElementById('q2-bono-val').innerText = f(bonoMeta);
-      document.getElementById('q2-descuento-val').innerText = "- " + f(descuentoQuincena);
+      document.getElementById('q2-descuento-val').innerText = "- " + f(descuentoVentaQuincena);
       document.getElementById('q2-total-neto').innerText = f(netoRecibir);
       document.getElementById('q2-info-periodo').innerText = `${quincenaActual === 1 ? "1ra" : "2da"} quincena (${mesSel}) · ${diasLaborales} días · ${REGION_ACTUAL}`;
       document.getElementById('modal-comisiones').style.display = 'flex';
