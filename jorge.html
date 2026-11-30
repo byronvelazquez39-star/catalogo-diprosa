@@ -431,30 +431,23 @@
       const tksMes = tks.filter(t => !t.anulado && (t.mesAnio || MES_ACTUAL_CLAVE) === claveMes);
       const rep = REPORTE_OFICIAL_POR_MES[claveMes];
 
-      const ticketsNuevos = tksMes.filter(t => t._esNuevoPostCierre === true);
-      const detHorasNuevos = calcularDetalleHorasYDeudaMes(ticketsNuevos);
-      const ventasNuevas = ticketsNuevos.reduce((acc, t) => acc + (parseFloat(t.total) || 0), 0);
-      const tiquetesNuevos = ticketsNuevos.length;
-      const horasNuevas = detHorasNuevos.horasTrabajadas;
+      const detHorasMes = calcularDetalleHorasYDeudaMes(tksMes);
+      const ventasTickets = tksMes.reduce((acc, t) => acc + (parseFloat(t.total) || 0), 0);
+      const tiquetesTickets = tksMes.length;
+      const horasTickets = detHorasMes.horasTrabajadas;
 
       if (rep) {
         return {
-          ventasMes: Number(((Number(rep.ventas) || 0) + ventasNuevas).toFixed(2)),
-          tiquetesMes: (Number(rep.tiquetes) || 0) + tiquetesNuevos,
-          horasMes: Number(((Number(rep.horas) || 0) + horasNuevas).toFixed(1))
+          ventasMes: Number(((Number(rep.ventas) || 0) + ventasTickets).toFixed(2)),
+          tiquetesMes: (Number(rep.tiquetes) || 0) + tiquetesTickets,
+          horasMes: Number(((Number(rep.horas) || 0) + horasTickets).toFixed(1))
         };
       }
 
-      const detHorasMes = calcularDetalleHorasYDeudaMes(tksMes);
-      let ventasMes = SALDO_INICIAL_JORGE, tiquetesMes = TIQUETES_BASE_JORGE;
-      tksMes.forEach(t => {
-        if (t.total) ventasMes += parseFloat(t.total);
-        tiquetesMes += 1;
-      });
       return {
-        ventasMes: Number(ventasMes.toFixed(2)),
-        tiquetesMes,
-        horasMes: Number((detHorasMes.horasTrabajadas + HORAS_BASE_JORGE).toFixed(1))
+        ventasMes: Number((SALDO_INICIAL_JORGE + ventasTickets).toFixed(2)),
+        tiquetesMes: TIQUETES_BASE_JORGE + tiquetesTickets,
+        horasMes: Number((HORAS_BASE_JORGE + horasTickets).toFixed(1))
       };
     }
 
