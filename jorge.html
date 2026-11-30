@@ -286,7 +286,7 @@
     const urlWebApp = "https://script.google.com/macros/s/AKfycbz8pyy1SvmKstAemSGrfAPcTVwXWSfP1rHRiatazpXBJSbYLDVyuxltbZcuMaUFzYYC/exec";
 
     const REPORTE_OFICIAL_POR_MES = {
-      "11/2026": { ventas: 75461.00, tiquetes: 238, horas: 0.0, descuentoQ1: 0.00, descuentoQ2: 0.00 }
+      "11/2026": { ventas: 75461.00, tiquetes: 238, horas: 114.0, descuentoQ1: 0.00, descuentoQ2: 0.00 }
     };
 
     const FERIADOS_NACIONALES_GT = [
@@ -431,13 +431,19 @@
       const tksMes = tks.filter(t => !t.anulado && (t.mesAnio || MES_ACTUAL_CLAVE) === claveMes);
       const detHoras = calcularDetalleHorasYDeudaMes(tksMes);
       const rep = REPORTE_OFICIAL_POR_MES[claveMes];
+
       if (rep) {
+        const extras = tksMes.filter(t => t._esNuevoPostCierre === true);
+        const ventasExtra = extras.reduce((acc, t) => acc + (parseFloat(t.total) || 0), 0);
+        const baseHoras = typeof rep.horas === "number" && rep.horas > 0 ? Number(rep.horas.toFixed(1)) : 0;
+        const horasTotal = Number((baseHoras + detHoras.horasTrabajadas).toFixed(1));
         return {
-          ventasMes: Number(rep.ventas) || 0,
-          tiquetesMes: Number(rep.tiquetes) || 0,
-          horasMes: typeof rep.horas === "number" && rep.horas > 0 ? Number(rep.horas.toFixed(1)) : detHoras.horasTrabajadas
+          ventasMes: Number(((Number(rep.ventas) || 0) + ventasExtra).toFixed(2)),
+          tiquetesMes: (Number(rep.tiquetes) || 0) + extras.length,
+          horasMes: horasTotal > 0 ? horasTotal : detHoras.horasTrabajadas
         };
       }
+
       let ventasMes = SALDO_INICIAL_JORGE, tiquetesMes = TIQUETES_BASE_JORGE;
       tksMes.forEach(t => {
         if (t.total) ventasMes += parseFloat(t.total);
@@ -658,7 +664,8 @@
             cliente: reg.cliente || (previo ? previo.cliente : "Cliente"),
             items: (previo && Array.isArray(previo.items) && previo.items.length > 0) ? previo.items : parsearItemsDesdeTexto(reg.productos),
             total: totalNum,
-            anulado: anulado
+            anulado: anulado,
+            _esNuevoPostCierre: previo ? Boolean(previo._esNuevoPostCierre) : false
           };
         });
         locales.forEach(loc => {
@@ -782,7 +789,7 @@
         sub += s; arr.push(item);
         detalleTexto += `• (x${item.cantidad}) ${item.nombre} - Q${s.toFixed(2)}\n`;
       }
-      tks.push({ id: nuevoId, fecha: fechaHoraActual, mesAnio: mesAnioKey, cliente: r, items: arr, total: sub, anulado: false });
+      tks.push({ id: nuevoId, fecha: fechaHoraActual, mesAnio: mesAnioKey, cliente: r, items: arr, total: sub, anulado: false, _esNuevoPostCierre: true });
       localStorage.setItem(ticketsKey, JSON.stringify(tks));
       enviarVentaASheets({
         id: nuevoId, vendedor: VENDEDOR_ACTUAL, cliente: r,
