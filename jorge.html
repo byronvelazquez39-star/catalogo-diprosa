@@ -10,7 +10,6 @@
       --accent-color: #27ae60; --wa-color: #25d366; --danger-color: #e74c3c;
     }
     body { font-family: Arial, sans-serif; background-color: var(--bg-color); color: var(--text-color); margin: 0; padding: 6px; padding-bottom: 90px; box-sizing: border-box; }
-    
     #lock-screen {
       position: fixed; top: 0; left: 0; right: 0; bottom: 0;
       background: radial-gradient(circle at 30% 20%, #1e1b4b 0%, #0f172a 50%, #020617 100%);
@@ -20,7 +19,7 @@
     .lock-card {
       background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(12px);
       border: 1px solid rgba(0, 188, 212, 0.4); border-radius: 16px;
-      padding: 24px 20px; width: 100%; max-width: 300px; text-align: center; 
+      padding: 24px 20px; width: 100%; max-width: 300px; text-align: center;
       box-shadow: 0 10px 40px rgba(0,0,0,0.9);
     }
     .lock-logo-badge {
@@ -30,45 +29,37 @@
     }
     .lock-logo-badge span:first-child { font-size: 11px; font-weight: bold; color: #00bcd4; letter-spacing: 1px; }
     .lock-logo-badge span:last-child { font-size: 8px; color: #94a3b8; margin-top: 2px; }
-
     .btn-pin {
       background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; border: none; width: 100%;
       padding: 12px; border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer;
     }
-
-    .header-bar { 
+    .header-bar {
       position: sticky; top: 0; z-index: 900;
-      display: flex; justify-content: space-between; align-items: center; 
+      display: flex; justify-content: space-between; align-items: center;
       background: #1a1a1a; padding: 4px 8px; border-radius: 6px; border: 1px solid #333; margin-bottom: 6px;
     }
     h1 { margin: 0; font-size: 13px; color: #ff9800; }
     .btn-menu-top { background-color: #d97706; color: #fff; border: none; padding: 5px 10px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 11px; }
-
-    .search-box { 
-      width: 100%; padding: 8px 10px; font-size: 13px; margin-bottom: 8px; 
-      border: 1px solid #ff9800; border-radius: 6px; background: #1a1a1a; color: #fff; box-sizing: border-box; 
+    .search-box {
+      width: 100%; padding: 8px 10px; font-size: 13px; margin-bottom: 8px;
+      border: 1px solid #ff9800; border-radius: 6px; background: #1a1a1a; color: #fff; box-sizing: border-box;
     }
-    
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 8px; width: 100%; box-sizing: border-box; }
     .card { background: var(--card-bg); padding: 8px; border-radius: 8px; border: 1px solid #333; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; }
     .nombre { font-size: 12px; font-weight: bold; margin-bottom: 4px; word-break: break-word; }
     .precio { font-size: 13px; color: var(--accent-color); font-weight: bold; margin-bottom: 6px; }
-    
     .qty-controls { display: flex; align-items: center; justify-content: center; gap: 4px; }
     .btn-qty { background-color: #333; color: #fff; border: 1px solid #555; width: 26px; height: 26px; border-radius: 4px; font-size: 14px; font-weight: bold; cursor: pointer; }
     .qty-num { font-size: 13px; font-weight: bold; min-width: 16px; text-align: center; }
     .btn-add { background-color: var(--accent-color); color: white; border: none; padding: 6px; border-radius: 5px; font-weight: bold; cursor: pointer; width: 100%; font-size: 11px; }
     .btn-cargar-mas { background-color: #333; color: #fff; border: 1px solid #555; padding: 8px; border-radius: 6px; width: 100%; margin-top: 10px; font-weight: bold; cursor: pointer; display: none; font-size: 12px; }
-
     .cart-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #1f1f1f; border-top: 2px solid #333; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; z-index: 1000; }
     .cart-info { font-size: 13px; cursor: pointer; }
     .cart-total { font-size: 15px; color: var(--accent-color); font-weight: bold; }
     .btn-wa { background-color: var(--wa-color); color: white; border: none; padding: 7px 12px; border-radius: 6px; font-weight: bold; font-size: 12px; cursor: pointer; }
-
     .modal-menu { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.85); z-index: 2000; justify-content: center; align-items: center; padding: 12px; }
     .menu-content { background: #1e1e1e; border-radius: 10px; padding: 12px; width: 100%; max-width: 300px; border: 1px solid #555; display: flex; flex-direction: column; gap: 8px; }
     .btn-menu-opcion { color: white; border: none; padding: 10px; border-radius: 6px; font-weight: bold; font-size: 12px; cursor: pointer; text-align: left; }
-
     .modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.8); z-index: 2000; justify-content: center; align-items: center; padding: 12px; box-sizing: border-box; }
     .modal-content { background: #1e1e1e; border-radius: 10px; padding: 12px; width: 100%; max-width: 340px; max-height: 85vh; overflow-y: auto; border: 1px solid #444; color: #fff; font-size: 12px; }
     .ticket-header { text-align: center; border-bottom: 1px dashed #555; padding-bottom: 6px; margin-bottom: 8px; }
@@ -78,8 +69,6 @@
     .btn-modal-print { background: #0284c7; color: white; border: none; width: 100%; text-align: center; padding: 8px; border-radius: 5px; font-weight: bold; margin-top: 5px; font-size: 13px; cursor: pointer; }
     .compact-box { background: #111827; border: 1px solid #374151; border-radius: 6px; padding: 8px; margin-bottom: 8px; }
     .compact-row { display: flex; justify-content: space-between; margin-bottom: 4px; border-bottom: 1px dotted #333; padding-bottom: 3px; font-size: 12px; }
-
-    /* CONFIGURACIÓN ESPECIAL PARA IMPRESORA TÉRMICA (58mm / 80mm) */
     @media print {
       body * { visibility: hidden; }
       #modal-ticket, #modal-ticket *, #modal-imprimir-reporte, #modal-imprimir-reporte * { visibility: visible; }
@@ -97,7 +86,6 @@
   </style>
 </head>
 <body>
-
   <div id="lock-screen">
     <div class="lock-card">
       <div class="lock-logo-badge">
@@ -116,7 +104,6 @@
   </div>
 
   <input type="text" id="buscar" class="search-box" placeholder="🔍 Buscar producto..." oninput="filtrarDebounce()">
-  
   <div id="catalogo" class="grid">Cargando inventario...</div>
   <button id="btn-mas" class="btn-cargar-mas" onclick="cargarMasProductos()">Cargar más productos...</button>
 
@@ -142,21 +129,19 @@
     </div>
   </div>
 
-  <!-- FILTRO PARA ELIMINAR O QUITAR PRODUCTOS DEL CATÁLOGO -->
   <div id="modal-eliminar-producto" class="modal">
     <div class="modal-content">
       <div class="ticket-header">
         <h3 style="color:#f87171; font-size:13px;">🗑️ FILTRO PARA ELIMINAR PRODUCTOS</h3>
         <p style="font-size:10px; color:#9ca3af; margin:2px 0 0 0;">Filtra por nombre o precio y elimina/oculta los que no quieras</p>
       </div>
-      <input type="text" id="filtro-eliminar-texto" class="client-input" placeholder="🔍 Filtrar producto a quitar (ej: hit, corona)..." oninput="renderizarListaEliminar()">
+      <input type="text" id="filtro-eliminar-texto" class="client-input" placeholder="🔍 Filtrar producto a quitar..." oninput="renderizarListaEliminar()">
       <div id="lista-eliminar-productos" style="max-height: 220px; overflow-y: auto; margin-bottom: 8px;"></div>
       <button class="btn-close" style="background:#1f2937; border:1px solid #4b5563;" onclick="restaurarProductosOcultos()">♻️ Restaurar Productos Ocultos (<span id="cant-ocultos-lbl">0</span>)</button>
       <button class="btn-close" onclick="document.getElementById('modal-eliminar-producto').style.display='none'">Cerrar</button>
     </div>
   </div>
 
-  <!-- CASILLA PARA INGRESAR PRODUCTOS NUEVOS SIN PREOCUPARSE POR FORMATO JSON -->
   <div id="modal-agregar-producto" class="modal">
     <div class="modal-content">
       <div class="ticket-header">
@@ -165,10 +150,8 @@
       </div>
       <label style="font-size:11px; color:#d1d5db; display:block; margin-bottom:3px;">Nombre o detalle del producto:</label>
       <input type="text" id="nuevo-prod-nombre" class="client-input" placeholder="Ej: Cubata guaraná (24 latas) para dar Q.6.00">
-      
       <label style="font-size:11px; color:#d1d5db; display:block; margin-bottom:3px;">Precio en Quetzales (Q):</label>
       <input type="text" inputmode="decimal" id="nuevo-prod-precio" class="client-input" placeholder="Ej: 110 o 26.50">
-
       <button class="btn-modal-wa" style="background:#7c3aed;" onclick="guardarProductoManual()">💾 Guardar Producto</button>
       <button class="btn-modal-print" style="background:#374151;" onclick="copiarJsonProductos()">📋 Copiar JSON para GitHub</button>
       <div id="estado-nuevo-prod" style="font-size:10px; color:#34d399; text-align:center; margin-top:6px;"></div>
@@ -244,7 +227,7 @@
       <button class="btn-close" onclick="cerrarEdicionTiquete()">Cerrar / Regresar</button>
     </div>
   </div>
-  
+
   <div id="modal-metas" class="modal">
     <div class="modal-content">
       <div class="ticket-header"><h3>📊 METAS - JORGE (NOV)</h3></div>
@@ -295,26 +278,24 @@
     const customProductsKey = "diprosa_productos_extra_jorge_36064204";
     const hiddenProductsKey = "diprosa_productos_ocultos_jorge_36064204";
     const telefonoCorporativo = "50248502382";
-    const MES_ACTUAL_CLAVE = "11/2026"; // NOVIEMBRE 2026
+    const MES_ACTUAL_CLAVE = "11/2026";
     const VENDEDOR_ACTUAL = "Jorge";
-    
-    const urlWebApp = "https://script.google.com/macros/s/AKfycbymHwqcqi8i0_68GJzOkNcVh7dT8qSyvuT6JwHJh569bhoL7Rh6T_bPKOMcBDTrhA4a/exec";
-    
-    // NORMAS DE NOVIEMBRE 2026 (25 DÍAS HÁBILES)
-    const SALDO_INICIAL_JORGE = 0.00; 
+
+    const urlWebApp = "https://script.google.com/macros/s/AKfycbz8pyy1SvmKstAemSGrfAPcTVwXWSfP1rHRiatazpXBJSbYLDVyuxltbZcuMaUFzYYC/exec";
+
+    const SALDO_INICIAL_JORGE = 0.00;
     const TIQUETES_BASE_JORGE = 0;
     const HORAS_BASE_JORGE = 0.0;
-    
-    const META_VENTAS_JORGE = 75000.00; // 25 días * Q3000
-    const META_TIQUETES_JORGE = 300;     // 25 días * 12
-    const META_HORAS_JORGE = 175;        // 25 días * 7
-    
-    const SUELDO_BASE_JORGE = 3600.00;
-    const QUINCENA_BASE = SUELDO_BASE_JORGE / 2; // Q1,800.00
-    const VALOR_DIA_JORGE = SUELDO_BASE_JORGE / 25; // Q144.00
-    
-    let prestamoJorge = 0.00;
 
+    const META_VENTAS_JORGE = 75000.00;
+    const META_TIQUETES_JORGE = 300;
+    const META_HORAS_JORGE = 175;
+
+    const SUELDO_BASE_JORGE = 3600.00;
+    const QUINCENA_BASE = SUELDO_BASE_JORGE / 2;
+    const VALOR_DIA_JORGE = SUELDO_BASE_JORGE / 25;
+
+    let prestamoJorge = 0.00;
     let productosBaseCargados = [];
     let productos = [], productosFiltrados = [], limiteActual = 40, carrito = {};
     let tiqueteEditandoId = null;
@@ -332,18 +313,14 @@
       try {
         let extra = JSON.parse(localStorage.getItem(customProductsKey)) || [];
         return Array.isArray(extra) ? extra : [];
-      } catch (e) {
-        return [];
-      }
+      } catch (e) { return []; }
     }
 
     function obtenerProductosOcultos() {
       try {
         let ocultos = JSON.parse(localStorage.getItem(hiddenProductsKey)) || [];
         return Array.isArray(ocultos) ? ocultos : [];
-      } catch (e) {
-        return [];
-      }
+      } catch (e) { return []; }
     }
 
     function normalizarTextoNombre(nombre) {
@@ -363,16 +340,12 @@
     function existeProductoEnCatalogo(nombreCandidato) {
       let candNorm = normalizarTextoNombre(nombreCandidato);
       let candSinTildes = nombreSinTildes(nombreCandidato);
-
       let manuales = obtenerProductosManuales();
       let base = Array.isArray(productosBaseCargados) ? productosBaseCargados : [];
       let todasLasListas = [...manuales, ...base, ...productos];
-
       return todasLasListas.some(p => {
         if (!p || !p.nombre) return false;
-        let pNorm = normalizarTextoNombre(p.nombre);
-        let pSinTildes = nombreSinTildes(p.nombre);
-        return pNorm === candNorm || pSinTildes === candSinTildes;
+        return normalizarTextoNombre(p.nombre) === candNorm || nombreSinTildes(p.nombre) === candSinTildes;
       });
     }
 
@@ -381,49 +354,37 @@
       let base = (Array.isArray(productosBaseCargados) ? productosBaseCargados : []).map(p => ({ ...p, _esManual: false }));
       let ocultosSet = new Set(obtenerProductosOcultos());
       let vistos = new Set();
-
       productos = [...manuales, ...base].filter(item => {
         if (!item || !item.nombre) return false;
         let clave = claveProducto(item);
-        if (ocultosSet.has(clave)) return false;
-        if (vistos.has(clave)) return false;
+        if (ocultosSet.has(clave) || vistos.has(clave)) return false;
         vistos.add(clave);
         return true;
       });
-
       filtrarDebounce();
-      if (document.getElementById('modal-eliminar-producto').style.display === 'flex') {
-        renderizarListaEliminar();
-      }
+      if (document.getElementById('modal-eliminar-producto').style.display === 'flex') renderizarListaEliminar();
     }
 
     function abrirModalEliminarProducto() {
       document.getElementById('filtro-eliminar-texto').value = '';
       renderizarListaEliminar();
       document.getElementById('modal-eliminar-producto').style.display = 'flex';
-      setTimeout(() => {
-        let inp = document.getElementById('filtro-eliminar-texto');
-        if (inp) inp.focus();
-      }, 50);
     }
 
     function renderizarListaEliminar() {
       let q = (document.getElementById('filtro-eliminar-texto').value || '').toLowerCase().trim();
       let ocultos = obtenerProductosOcultos();
       document.getElementById('cant-ocultos-lbl').innerText = ocultos.length;
-
       let matches = productos.filter(p => {
         if (!q) return true;
         let precioTxt = (parseFloat(p.precio) || 0).toFixed(2);
         return p.nombre.toLowerCase().includes(q) || precioTxt.includes(q);
       }).slice(0, 40);
-
       let cont = document.getElementById('lista-eliminar-productos');
       if (matches.length === 0) {
         cont.innerHTML = '<p style="text-align:center; color:#888; font-size:11px;">No hay productos que coincidan con el filtro.</p>';
         return;
       }
-
       cont.innerHTML = matches.map(p => {
         let precioNum = parseFloat(p.precio) || 0;
         let b64 = btoa(unescape(encodeURIComponent(p.nombre)));
@@ -441,20 +402,16 @@
 
     function eliminarProductoDesdeFiltro(b64, precio, esManual) {
       let nombre = decodeURIComponent(escape(atob(b64)));
-      let objetivo = { nombre, precio };
-      let claveObj = claveProducto(objetivo);
-
+      let claveObj = claveProducto({ nombre, precio });
       if (esManual) {
         let manuales = obtenerProductosManuales().filter(m => claveProducto(m) !== claveObj);
         localStorage.setItem(customProductsKey, JSON.stringify(manuales));
       }
-
       let ocultos = obtenerProductosOcultos();
       if (!ocultos.includes(claveObj)) {
         ocultos.push(claveObj);
         localStorage.setItem(hiddenProductsKey, JSON.stringify(ocultos));
       }
-
       refrescarCatalogoCompleto();
     }
 
@@ -466,43 +423,20 @@
     function abrirModalAgregarProducto() {
       document.getElementById('estado-nuevo-prod').innerText = '';
       document.getElementById('modal-agregar-producto').style.display = 'flex';
-      setTimeout(() => {
-        let inp = document.getElementById('nuevo-prod-nombre');
-        if (inp) inp.focus();
-      }, 50);
     }
 
     function guardarProductoManual() {
-      let nombreRaw = document.getElementById('nuevo-prod-nombre').value || '';
+      let nombreLimpio = (document.getElementById('nuevo-prod-nombre').value || '').replace(/\s+/g, ' ').trim();
       let precioRaw = document.getElementById('nuevo-prod-precio').value || '';
       let estadoEl = document.getElementById('estado-nuevo-prod');
-
-      let nombreLimpio = nombreRaw.replace(/\s+/g, ' ').trim();
       let precioLimpio = parseFloat(precioRaw.replace(/,/g, '.').replace(/[^0-9.]/g, ''));
-
-      if (!nombreLimpio) {
-        estadoEl.style.color = '#f87171';
-        estadoEl.innerText = 'Escribe el nombre del producto.';
-        return;
-      }
-      if (isNaN(precioLimpio) || precioLimpio <= 0) {
-        estadoEl.style.color = '#f87171';
-        estadoEl.innerText = 'Escribe un precio válido mayor a 0.';
-        return;
-      }
-
-      if (existeProductoEnCatalogo(nombreLimpio)) {
-        estadoEl.style.color = '#f87171';
-        estadoEl.innerText = `Candado activo: "${nombreLimpio}" ya existe y no se volvió a agregar.`;
-        return;
-      }
-
+      if (!nombreLimpio) { estadoEl.style.color = '#f87171'; estadoEl.innerText = 'Escribe el nombre del producto.'; return; }
+      if (isNaN(precioLimpio) || precioLimpio <= 0) { estadoEl.style.color = '#f87171'; estadoEl.innerText = 'Escribe un precio válido mayor a 0.'; return; }
+      if (existeProductoEnCatalogo(nombreLimpio)) { estadoEl.style.color = '#f87171'; estadoEl.innerText = `Candado activo: "${nombreLimpio}" ya existe.`; return; }
       let manuales = obtenerProductosManuales();
       manuales.unshift({ nombre: nombreLimpio, precio: precioLimpio });
       localStorage.setItem(customProductsKey, JSON.stringify(manuales));
-
       refrescarCatalogoCompleto();
-
       document.getElementById('nuevo-prod-nombre').value = '';
       document.getElementById('nuevo-prod-precio').value = '';
       estadoEl.style.color = '#34d399';
@@ -510,41 +444,25 @@
     }
 
     function copiarJsonProductos() {
-      let estadoEl = document.getElementById('estado-nuevo-prod');
       let listaLimpia = productos.map(({ nombre, precio }) => ({ nombre, precio: parseFloat(precio) || 0 }));
-      let jsonTexto = JSON.stringify(listaLimpia, null, 2);
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(jsonTexto).then(() => {
-          estadoEl.style.color = '#38bdf8';
-          estadoEl.innerText = 'JSON copiado al portapapeles.';
-        }).catch(() => {
-          prompt('Copia este JSON:', jsonTexto);
-        });
-      } else {
-        prompt('Copia este JSON:', jsonTexto);
-      }
+      prompt('Copia este JSON:', JSON.stringify(listaLimpia, null, 2));
     }
 
     function normalizarMesAnio(fechaTexto) {
       const s = String(fechaTexto || "");
-      const m = s.match(/(\d{1,2})\/(\d{4})/);
-      if (m) return m[1].padStart(2, "0") + "/" + m[2];
+      const m = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (m) return m[2].padStart(2, "0") + "/" + m[3];
+      const m2 = s.match(/(\d{1,2})\/(\d{4})/);
+      if (m2) return m2[1].padStart(2, "0") + "/" + m2[2];
       return MES_ACTUAL_CLAVE;
     }
 
     function parsearItemsDesdeTexto(textoProductos) {
       if (!textoProductos) return [];
-      return String(textoProductos)
-        .split(/\r?\n/)
-        .map(l => l.trim())
-        .filter(Boolean)
-        .map(linea => {
-          const match = linea.match(/^\(x(\d+)\)\s*(.+)$/i);
-          if (match) {
-            return { nombre: match[2].trim(), cantidad: parseInt(match[1], 10) || 1, precio: 0 };
-          }
-          return { nombre: linea, cantidad: 1, precio: 0 };
-        });
+      return String(textoProductos).split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(linea => {
+        const match = linea.match(/^\(x(\d+)\)\s*(.+)$/i);
+        return match ? { nombre: match[2].trim(), cantidad: parseInt(match[1], 10) || 1, precio: 0 } : { nombre: linea, cantidad: 1, precio: 0 };
+      });
     }
 
     function enviarVentaASheets(payload) {
@@ -564,45 +482,34 @@
         const res = await fetch(url);
         const json = await res.json();
         if (!json || !json.ok || !Array.isArray(json.data)) return;
-
         const locales = JSON.parse(localStorage.getItem(ticketsKey)) || [];
         const mapaLocal = new Map(locales.map(t => [String(t.id), t]));
-
         const combinados = json.data.map(reg => {
           const idStr = String(reg.id);
           const previo = mapaLocal.get(idStr);
           const anulado = String(reg.estado || "").toUpperCase() === "ANULADO";
           const totalNum = anulado ? 0 : (parseFloat(reg.total) || 0);
-
           return {
-            id: isNaN(Number(reg.id)) ? reg.id : Number(reg.id),
+            id: idStr,
             fecha: reg.fecha || (previo ? previo.fecha : ""),
             mesAnio: normalizarMesAnio(reg.fecha),
             cliente: reg.cliente || (previo ? previo.cliente : "Cliente"),
-            items: (previo && Array.isArray(previo.items) && previo.items.length > 0)
-              ? previo.items
-              : parsearItemsDesdeTexto(reg.productos),
+            items: (previo && Array.isArray(previo.items) && previo.items.length > 0) ? previo.items : parsearItemsDesdeTexto(reg.productos),
             total: totalNum,
             anulado: anulado
           };
         });
-
         locales.forEach(loc => {
-          const existe = combinados.some(c => String(c.id) === String(loc.id));
-          if (!existe) combinados.push(loc);
+          if (!combinados.some(c => String(c.id) === String(loc.id))) combinados.push(loc);
         });
-
         localStorage.setItem(ticketsKey, JSON.stringify(combinados));
-
         if (refrescarModalActivo) {
           if (document.getElementById('modal-metas').style.display === 'flex') renderizarModalMetas();
           if (document.getElementById('modal-sueldo').style.display === 'flex') renderizarModalSueldo();
           if (document.getElementById('modal-comisiones').style.display === 'flex') renderizarModalComisiones();
           if (document.getElementById('modal-historial').style.display === 'flex') renderizarModalHistorial();
         }
-      } catch (e) {
-        console.warn("No se pudo sincronizar en tiempo real:", e);
-      }
+      } catch (e) { console.warn("No se pudo sincronizar:", e); }
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -610,7 +517,6 @@
         .then(res => res.json())
         .then(data => { productosBaseCargados = data; refrescarCatalogoCompleto(); actualizarUIResumen(); })
         .catch(() => { productosBaseCargados = productosRespaldo; refrescarCatalogoCompleto(); actualizarUIResumen(); });
-
       sincronizarDesdeNube(true);
       setInterval(() => sincronizarDesdeNube(true), 20000);
     });
@@ -634,13 +540,18 @@
     function cambiarCant(b64, precio, delta) {
       let nombre = decodeURIComponent(escape(atob(b64))), key = nombre + '_' + precio;
       if (!carrito[key]) carrito[key] = { nombre, precio: parseFloat(precio), cantidad: 0 };
-      carrito[key].cantidad += delta; if (carrito[key].cantidad <= 0) delete carrito[key];
-      localStorage.setItem(storageKey, JSON.stringify(carrito)); actualizarUIResumen(); renderizarCatalogo();
+      carrito[key].cantidad += delta;
+      if (carrito[key].cantidad <= 0) delete carrito[key];
+      localStorage.setItem(storageKey, JSON.stringify(carrito));
+      actualizarUIResumen();
+      renderizarCatalogo();
     }
 
     function actualizarUIResumen() {
-      let c = 0, t = 0; for(let k in carrito) { c += carrito[k].cantidad; t += carrito[k].cantidad * carrito[k].precio; }
-      document.getElementById('cant-items').innerText = c; document.getElementById('total-precio').innerText = t.toFixed(2);
+      let c = 0, t = 0;
+      for (let k in carrito) { c += carrito[k].cantidad; t += carrito[k].cantidad * carrito[k].precio; }
+      document.getElementById('cant-items').innerText = c;
+      document.getElementById('total-precio').innerText = t.toFixed(2);
     }
 
     function abrirTicket() {
@@ -651,25 +562,22 @@
     }
 
     function renderizarVistaPreviaCarrito() {
-      let h = '', sub = 0; 
-      for(let k in carrito) { 
-        let i = carrito[k], s = i.cantidad * i.precio; 
-        sub += s; 
+      let h = '', sub = 0;
+      for (let k in carrito) {
+        let i = carrito[k], s = i.cantidad * i.precio;
+        sub += s;
         let b64 = btoa(unescape(encodeURIComponent(i.nombre)));
         h += `<div style="display:flex; justify-content:space-between; align-items:center; background:#1e293b; padding:5px; border-radius:4px; margin-bottom:4px; font-size:11px;">
-          <div>
-            <div style="font-weight:bold;">${i.nombre}</div>
-            <div style="color:#34d399; font-size:10px;">Q${i.precio.toFixed(2)} c/u (Sub: Q${s.toFixed(2)})</div>
-          </div>
+          <div><div style="font-weight:bold;">${i.nombre}</div><div style="color:#34d399; font-size:10px;">Q${i.precio.toFixed(2)} c/u (Sub: Q${s.toFixed(2)})</div></div>
           <div style="display:flex; align-items:center; gap:5px;">
             <span style="font-weight:bold;">x${i.cantidad}</span>
             <button onclick="cambiarCantCarritoPrevia('${b64}', ${i.precio}, -1)" style="background:#334155; color:white; border:none; width:22px; height:22px; border-radius:3px; font-weight:bold; cursor:pointer;">-</button>
             <button onclick="cambiarCantCarritoPrevia('${b64}', ${i.precio}, 1)" style="background:#334155; color:white; border:none; width:22px; height:22px; border-radius:3px; font-weight:bold; cursor:pointer;">+</button>
-            <button onclick="eliminarItemCarritoPrevia('${k}')" style="background:#b91c1c; color:white; border:none; padding:3px 6px; border-radius:3px; font-size:10px; cursor:pointer;" title="Quitar producto">🗑️</button>
+            <button onclick="eliminarItemCarritoPrevia('${k}')" style="background:#b91c1c; color:white; border:none; padding:3px 6px; border-radius:3px; font-size:10px; cursor:pointer;">🗑️</button>
           </div>
-        </div>`; 
+        </div>`;
       }
-      document.getElementById('ticket-items').innerHTML = h; 
+      document.getElementById('ticket-items').innerHTML = h;
       document.getElementById('ticket-total').innerText = sub.toFixed(2);
       actualizarUIResumen();
       renderizarCatalogo();
@@ -695,155 +603,98 @@
 
     function enviarWhatsAppYLimpiar() {
       if (!Object.keys(carrito).length) { alert("El carrito está vacío."); return; }
-      let r = document.getElementById('cliente-receptor').value.trim(); 
-      if(!r) { alert("Por favor ingrese el nombre del cliente o tienda."); return; }
-      
+      let r = document.getElementById('cliente-receptor').value.trim();
+      if (!r) { alert("Por favor ingrese el nombre del cliente o tienda."); return; }
       let tks = JSON.parse(localStorage.getItem(ticketsKey)) || [];
       let sub = 0, arr = [], detalleTexto = "";
       let now = new Date();
       let fechaHoraActual = now.toLocaleString('es-GT', { dateStyle: 'medium', timeStyle: 'medium' });
-      let mesNum = String(now.getMonth() + 1).padStart(2, '0');
-      let anioNum = now.getFullYear();
-      let mesAnioKey = mesNum + '/' + anioNum;
-      let nuevoId = Date.now();
-      
-      for(let k in carrito) { 
-        let item = carrito[k];
-        let s = item.cantidad * item.precio; 
-        sub += s; 
-        arr.push(item);
+      let mesAnioKey = String(now.getMonth() + 1).padStart(2, '0') + '/' + now.getFullYear();
+      let nuevoId = String(Date.now());
+      for (let k in carrito) {
+        let item = carrito[k], s = item.cantidad * item.precio;
+        sub += s; arr.push(item);
         detalleTexto += `• (x${item.cantidad}) ${item.nombre} - Q${s.toFixed(2)}\n`;
       }
-      
       tks.push({ id: nuevoId, fecha: fechaHoraActual, mesAnio: mesAnioKey, cliente: r, items: arr, total: sub, anulado: false });
       localStorage.setItem(ticketsKey, JSON.stringify(tks));
-
-      let productosTexto = arr.map(i => `(x${i.cantidad}) ${i.nombre}`).join('\n');
-
       enviarVentaASheets({
-        id: nuevoId,
-        vendedor: VENDEDOR_ACTUAL, 
-        cliente: r, 
-        productos: productosTexto,
-        total: sub,
-        fecha: fechaHoraActual,
-        estado: 'ACTIVO'
+        id: nuevoId, vendedor: VENDEDOR_ACTUAL, cliente: r,
+        productos: arr.map(i => `(x${i.cantidad}) ${i.nombre}`).join('\n'),
+        total: sub, fecha: fechaHoraActual, estado: 'Completado'
       });
-
       let mensajeWsp = `*DISTRIBUIDORA DIPROSA*\n📦 *Vendedor:* Jorge\n👤 *Cliente:* ${r}\n📅 *Fecha/Hora:* ${fechaHoraActual}\n--------------------------------\n${detalleTexto}--------------------------------\n*Total a Pagar: Q${sub.toFixed(2)}*\n¡Hola! Confirmo este pedido para despacho.`;
-
       window.open(`https://api.whatsapp.com/send?phone=${telefonoCorporativo}&text=` + encodeURIComponent(mensajeWsp), '_blank');
-      
-      carrito = {}; 
+      carrito = {};
       localStorage.removeItem(storageKey);
       document.getElementById('cliente-receptor').value = '';
       document.getElementById('modal-ticket').style.display = 'none';
-      actualizarUIResumen(); 
+      actualizarUIResumen();
       renderizarCatalogo();
     }
 
     function enviarReporteCierreWsp() {
       let tks = JSON.parse(localStorage.getItem(ticketsKey)) || [];
-      let ventasMes = SALDO_INICIAL_JORGE;
-      let tqMes = TIQUETES_BASE_JORGE;
-      let ventasHoy = 0, tqHoy = 0, hoyStr = new Date().toLocaleDateString('es-GT');
+      let ventasMes = SALDO_INICIAL_JORGE, tqMes = TIQUETES_BASE_JORGE, ventasHoy = 0, tqHoy = 0;
+      let hoyStr = new Date().toLocaleDateString('es-GT');
       let fechaActualStr = new Date().toLocaleDateString('es-GT', { dateStyle: 'medium' });
-
       tks.forEach(t => {
-        let m = t.mesAnio || MES_ACTUAL_CLAVE;
-        if (!t.anulado && m === MES_ACTUAL_CLAVE) {
+        if (!t.anulado && (t.mesAnio || MES_ACTUAL_CLAVE) === MES_ACTUAL_CLAVE) {
           if (t.total) ventasMes += parseFloat(t.total);
           tqMes += 1;
           if (t.fecha && t.fecha.includes(hoyStr)) { ventasHoy += parseFloat(t.total); tqHoy += 1; }
         }
       });
-
-      let difVentas = ventasMes - META_VENTAS_JORGE;
-      let difTq = tqMes - META_TIQUETES_JORGE;
-      let difHoras = HORAS_BASE_JORGE - META_HORAS_JORGE;
-
-      let mensajeCierre = `📊 *REPORTE DE CIERRE - DIPROSA* 📊\n👤 *Vendedor:* Jorge\n📅 *Fecha:* ${fechaActualStr}\n----------------------------------------\n☀️ *RESUMEN DE HOY:* \n• Ventas: *Q ${ventasHoy.toFixed(2)}*\n• Tiquetes: *${tqHoy}*\n----------------------------------------\n📈 *ACUMULADO NOV (25 Días):* \n• Total: Q ${ventasMes.toFixed(2)} / Q75k (Diferencia: Q ${difVentas.toFixed(2)})\n• Tiquetes: ${tqMes} / 300 Tq (Diferencia: ${difTq})\n• Horas: ${HORAS_BASE_JORGE.toFixed(1)} / 175 Hrs (Diferencia: ${difHoras.toFixed(1)} hrs)\n----------------------------------------`;
-
+      let mensajeCierre = `📊 *REPORTE DE CIERRE - DIPROSA* 📊\n👤 *Vendedor:* Jorge\n📅 *Fecha:* ${fechaActualStr}\n----------------------------------------\n☀️ *RESUMEN DE HOY:* \n• Ventas: *Q ${ventasHoy.toFixed(2)}*\n• Tiquetes: *${tqHoy}*\n----------------------------------------\n📈 *ACUMULADO NOV (25 Días):* \n• Total: Q ${ventasMes.toFixed(2)} / Q75k (Diferencia: Q ${(ventasMes - META_VENTAS_JORGE).toFixed(2)})\n• Tiquetes: ${tqMes} / 300 Tq (Diferencia: ${tqMes - META_TIQUETES_JORGE})\n• Horas: ${HORAS_BASE_JORGE.toFixed(1)} / 175 Hrs (Diferencia: ${(HORAS_BASE_JORGE - META_HORAS_JORGE).toFixed(1)} hrs)\n----------------------------------------`;
       window.open(`https://api.whatsapp.com/send?phone=${telefonoCorporativo}&text=` + encodeURIComponent(mensajeCierre), '_blank');
     }
 
-    function abrirModalMetas() {
-      renderizarModalMetas();
-      sincronizarDesdeNube(true);
-    }
-
+    function abrirModalMetas() { renderizarModalMetas(); sincronizarDesdeNube(true); }
     function renderizarModalMetas() {
       let tks = JSON.parse(localStorage.getItem(ticketsKey)) || [];
       let totalVentas = SALDO_INICIAL_JORGE, totalTq = TIQUETES_BASE_JORGE;
-      tks.forEach(t => { 
+      tks.forEach(t => {
         if (!t.anulado && (t.mesAnio || MES_ACTUAL_CLAVE) === MES_ACTUAL_CLAVE) {
           if (t.total) totalVentas += parseFloat(t.total);
           totalTq += 1;
         }
       });
       let difVentas = totalVentas - META_VENTAS_JORGE;
-      let difTq = totalTq - META_TIQUETES_JORGE;
-      let difHoras = HORAS_BASE_JORGE - META_HORAS_JORGE;
-
       let f = (num) => "Q " + num.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-
       document.getElementById('meta-ventas-real').innerText = f(totalVentas) + " / Q75k";
       document.getElementById('meta-deficit').innerText = (difVentas >= 0 ? "+" : "-") + f(Math.abs(difVentas));
       document.getElementById('meta-tiquetes-real').innerText = totalTq + " / 300 Tq";
-      document.getElementById('meta-deficit-tq').innerText = difTq + " Tq";
+      document.getElementById('meta-deficit-tq').innerText = (totalTq - META_TIQUETES_JORGE) + " Tq";
       document.getElementById('meta-horas-real').innerText = HORAS_BASE_JORGE.toFixed(1) + " / 175 Hrs";
-      document.getElementById('meta-deficit-horas').innerText = difHoras.toFixed(1) + " Hrs";
+      document.getElementById('meta-deficit-horas').innerText = (HORAS_BASE_JORGE - META_HORAS_JORGE).toFixed(1) + " Hrs";
       document.getElementById('modal-metas').style.display = 'flex';
     }
 
-    function abrirModalSueldo() {
-      renderizarModalSueldo();
-      sincronizarDesdeNube(true);
-    }
-
+    function abrirModalSueldo() { renderizarModalSueldo(); sincronizarDesdeNube(true); }
     function renderizarModalSueldo() {
       let ventasHoy = 0, tks = JSON.parse(localStorage.getItem(ticketsKey)) || [], hoyStr = new Date().toLocaleDateString('es-GT');
-      tks.forEach(t => { 
-        if (!t.anulado && (t.mesAnio || MES_ACTUAL_CLAVE) === MES_ACTUAL_CLAVE && t.total && t.fecha && t.fecha.includes(hoyStr)) {
-          ventasHoy += parseFloat(t.total); 
-        }
+      tks.forEach(t => {
+        if (!t.anulado && (t.mesAnio || MES_ACTUAL_CLAVE) === MES_ACTUAL_CLAVE && t.total && t.fecha && t.fecha.includes(hoyStr)) ventasHoy += parseFloat(t.total);
       });
       document.getElementById('sueldo-dia-hoy').innerText = "Q " + ventasHoy.toFixed(2);
       document.getElementById('modal-sueldo').style.display = 'flex';
     }
 
-    function abrirModalComisiones() {
-      renderizarModalComisiones();
-      sincronizarDesdeNube(true);
-    }
-
+    function abrirModalComisiones() { renderizarModalComisiones(); sincronizarDesdeNube(true); }
     function renderizarModalComisiones() {
-      let tks = JSON.parse(localStorage.getItem(ticketsKey)) || [];
-      let ventasMes = SALDO_INICIAL_JORGE;
-
-      tks.forEach(t => { 
-        if (!t.anulado && (t.mesAnio || MES_ACTUAL_CLAVE) === MES_ACTUAL_CLAVE) {
-          if (t.total) ventasMes += parseFloat(t.total);
-        }
+      let tks = JSON.parse(localStorage.getItem(ticketsKey)) || [], ventasMes = SALDO_INICIAL_JORGE;
+      tks.forEach(t => {
+        if (!t.anulado && (t.mesAnio || MES_ACTUAL_CLAVE) === MES_ACTUAL_CLAVE && t.total) ventasMes += parseFloat(t.total);
       });
-
-      let difVentas = ventasMes - META_VENTAS_JORGE;
-      let comisionSuperavit = 0;
-      let bonoMeta = 0;
-      let descuentoDeficit = 0;
-
+      let difVentas = ventasMes - META_VENTAS_JORGE, comisionSuperavit = 0, bonoMeta = 0, descuentoDeficit = 0;
       if (ventasMes >= META_VENTAS_JORGE) {
         bonoMeta = 500.00;
         comisionSuperavit = parseFloat(((ventasMes - META_VENTAS_JORGE) * 0.025).toFixed(2));
       } else {
-        let deficitAbs = Math.abs(difVentas);
-        let diasDeficit = deficitAbs / 3000;
-        descuentoDeficit = Math.min(QUINCENA_BASE, diasDeficit * VALOR_DIA_JORGE);
+        descuentoDeficit = Math.min(QUINCENA_BASE, (Math.abs(difVentas) / 3000) * VALOR_DIA_JORGE);
       }
-
       let netoRecibir = Math.max(0, parseFloat((QUINCENA_BASE + comisionSuperavit + bonoMeta - descuentoDeficit - prestamoJorge).toFixed(2)));
       let f = (num) => "Q " + num.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-
       document.getElementById('q2-base-fija').innerText = f(QUINCENA_BASE);
       document.getElementById('q2-deficit-val').innerText = (difVentas >= 0 ? "+ " : "- ") + f(Math.abs(difVentas));
       document.getElementById('q2-comision-val').innerText = f(comisionSuperavit);
@@ -853,147 +704,79 @@
       document.getElementById('modal-comisiones').style.display = 'flex';
     }
 
-    function abrirModalHistorial() {
-      renderizarModalHistorial();
-      sincronizarDesdeNube(true);
-    }
-
+    function abrirModalHistorial() { renderizarModalHistorial(); sincronizarDesdeNube(true); }
     function renderizarModalHistorial() {
       let tks = JSON.parse(localStorage.getItem(ticketsKey)) || [];
       let mesFiltroSeleccionado = document.getElementById('filtro-mes').value;
       let contenedor = document.getElementById('lista-historial-tiquetes');
       let tksFiltrados = tks.filter(t => (t.mesAnio || MES_ACTUAL_CLAVE) === mesFiltroSeleccionado);
-
       if (tksFiltrados.length === 0) {
         contenedor.innerHTML = `<p style="text-align:center; color:#888; font-size:11px;">No hay tiquetes registrados para este período.</p>`;
       } else {
-        let html = '';
-        tksFiltrados.slice().reverse().forEach((t) => {
-          let realId = t.id;
+        contenedor.innerHTML = tksFiltrados.slice().reverse().map(t => {
+          let realId = JSON.stringify(String(t.id));
           let estadoEstilo = t.anulado ? 'text-decoration: line-through; color: #ef4444;' : 'color: #34d399;';
-          
-          html += `<div style="background:#111827; border:1px solid #374151; padding:6px; border-radius:5px; margin-bottom:6px; font-size:11px;">
-            <div style="display:flex; justify-content:space-between; font-weight:bold;">
-              <span>👤 ${t.cliente}</span>
-              <span style="${estadoEstilo}">Q ${t.total.toFixed(2)}</span>
-            </div>
+          return `<div style="background:#111827; border:1px solid #374151; padding:6px; border-radius:5px; margin-bottom:6px; font-size:11px;">
+            <div style="display:flex; justify-content:space-between; font-weight:bold;"><span>👤 ${t.cliente}</span><span style="${estadoEstilo}">Q ${Number(t.total || 0).toFixed(2)}</span></div>
             <div style="font-size:9px; color:#9ca3af; margin:2px 0;">📅 ${t.fecha}</div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
               <span style="font-size:10px; color:#d1d5db;">Items: ${t.items.length}</span>
               <div>
-                ${!t.anulado ? `<button onclick="imprimirUnTiquete(${realId})" style="background:#0284c7; color:white; border:none; padding:3px 6px; border-radius:3px; font-size:10px; cursor:pointer; margin-right:4px;">🖨️ Imprimir</button>` : ''}
-                ${!t.anulado ? `<button onclick="abrirEditarTiquete(${realId})" style="background:#334155; color:white; border:none; padding:3px 6px; border-radius:3px; font-size:10px; cursor:pointer; margin-right:4px;">✏️ Editar</button>` : ''}
-                <button onclick="anularTiquete(${realId})" style="background:${t.anulado ? '#333' : '#b91c1c'}; color:white; border:none; padding:3px 6px; border-radius:3px; font-size:10px; cursor:pointer;" ${t.anulado ? 'disabled' : ''}>${t.anulado ? 'Anulado' : '❌'}</button>
+                ${!t.anulado ? `<button onclick='imprimirUnTiquete(${realId})' style="background:#0284c7; color:white; border:none; padding:3px 6px; border-radius:3px; font-size:10px; cursor:pointer; margin-right:4px;">🖨️ Imprimir</button>` : ''}
+                ${!t.anulado ? `<button onclick='abrirEditarTiquete(${realId})' style="background:#334155; color:white; border:none; padding:3px 6px; border-radius:3px; font-size:10px; cursor:pointer; margin-right:4px;">✏️ Editar</button>` : ''}
+                <button onclick='anularTiquete(${realId})' style="background:${t.anulado ? '#333' : '#b91c1c'}; color:white; border:none; padding:3px 6px; border-radius:3px; font-size:10px; cursor:pointer;" ${t.anulado ? 'disabled' : ''}>${t.anulado ? 'Anulado' : '❌'}</button>
               </div>
             </div>
           </div>`;
-        });
-        contenedor.innerHTML = html;
+        }).join('');
       }
       document.getElementById('modal-historial').style.display = 'flex';
     }
 
     function imprimirUnTiquete(id) {
-      let tks = JSON.parse(localStorage.getItem(ticketsKey)) || [];
-      let t = tks.find(x => x.id === id);
+      let tks = JSON.parse(localStorage.getItem(ticketsKey)) || [], t = tks.find(x => String(x.id) === String(id));
       if (!t) return;
-
-      let detalleHtml = '';
-      t.items.forEach(i => {
-        detalleHtml += `<div style="display:flex; justify-content:space-between; border-bottom:1px dotted #ccc; padding:2px 0;"><span>${i.cantidad}x ${i.nombre}</span><span>Q${(i.cantidad*i.precio).toFixed(2)}</span></div>`;
-      });
-
       document.getElementById('rep-mes-txt').innerText = `Cliente: ${t.cliente} - ${t.fecha}`;
-      document.getElementById('reporte-imprimir-contenido').innerHTML = `
-        <div style="text-align:center; font-weight:bold; font-size:13px;">DIPROSA - JORGE</div>
-        <div style="text-align:center; font-size:10px; margin-bottom:6px;">Comprobante de Venta</div>
-        ${detalleHtml}
-        <div style="display:flex; justify-content:space-between; font-weight:bold; margin-top:6px; border-top:1px dashed #000; padding-top:4px;">
-          <span>TOTAL:</span><span>Q ${t.total.toFixed(2)}</span>
-        </div>
-      `;
+      document.getElementById('reporte-imprimir-contenido').innerHTML = `<div style="text-align:center; font-weight:bold; font-size:13px;">DIPROSA - JORGE</div>` +
+        t.items.map(i => `<div style="display:flex; justify-content:space-between; border-bottom:1px dotted #ccc; padding:2px 0;"><span>${i.cantidad}x ${i.nombre}</span><span>Q${(i.cantidad*i.precio).toFixed(2)}</span></div>`).join('') +
+        `<div style="display:flex; justify-content:space-between; font-weight:bold; margin-top:6px; border-top:1px dashed #000; padding-top:4px;"><span>TOTAL:</span><span>Q ${Number(t.total || 0).toFixed(2)}</span></div>`;
       document.getElementById('modal-imprimir-reporte').style.display = 'flex';
     }
 
     function imprimirReporteMesActual() {
-      let mesSel = document.getElementById('filtro-mes').value;
-      let tks = JSON.parse(localStorage.getItem(ticketsKey)) || [];
+      let mesSel = document.getElementById('filtro-mes').value, tks = JSON.parse(localStorage.getItem(ticketsKey)) || [];
       let tksFiltrados = tks.filter(t => !t.anulado && (t.mesAnio || MES_ACTUAL_CLAVE) === mesSel);
-
-      let totalVentasTiquetes = 0;
-      let totalTqMes = 0;
-      let productosConsolidados = {};
-
+      let totalVentasTiquetes = 0, totalTqMes = 0, productosConsolidados = {};
       tksFiltrados.forEach(t => {
-        totalVentasTiquetes += parseFloat(t.total);
-        totalTqMes += 1;
-        if (t.items && Array.isArray(t.items)) {
-          t.items.forEach(i => {
-            let nombreProd = i.nombre;
-            if (!productosConsolidados[nombreProd]) {
-              productosConsolidados[nombreProd] = 0;
-            }
-            productosConsolidados[nombreProd] += parseInt(i.cantidad);
-          });
-        }
+        totalVentasTiquetes += parseFloat(t.total) || 0; totalTqMes += 1;
+        if (Array.isArray(t.items)) t.items.forEach(i => { productosConsolidados[i.nombre] = (productosConsolidados[i.nombre] || 0) + (parseInt(i.cantidad) || 0); });
       });
-
-      let listaProductosHtml = '';
-      for (let prod in productosConsolidados) {
-        listaProductosHtml += `<div style="display:flex; justify-content:space-between; border-bottom:1px dotted #ccc; padding:2px 0;"><span>${prod}</span><strong>x${productosConsolidados[prod]}</strong></div>`;
-      }
-
-      if (listaProductosHtml === '') {
-        listaProductosHtml = '<div style="text-align:center; color:#555;">No hay productos vendidos en este período.</div>';
-      }
-
+      let listaProductosHtml = Object.keys(productosConsolidados).map(prod => `<div style="display:flex; justify-content:space-between; border-bottom:1px dotted #ccc; padding:2px 0;"><span>${prod}</span><strong>x${productosConsolidados[prod]}</strong></div>`).join('') || '<div style="text-align:center; color:#555;">No hay productos vendidos en este período.</div>';
       document.getElementById('rep-mes-txt').innerText = `Consolidado Compras - Período: ${mesSel}`;
-      document.getElementById('reporte-imprimir-contenido').innerHTML = `
-        <div style="text-align:center; font-weight:bold; font-size:13px;">DIPROSA - CONSOLIDADO</div>
-        <div style="text-align:center; font-size:10px; margin-bottom:6px;">Vendedor: Jorge</div>
-        <div style="font-weight:bold; font-size:11px; border-bottom:1px dashed #000; padding-top:3px; margin-bottom:4px;">PRODUCTOS VENDIDOS:</div>
-        ${listaProductosHtml}
-        <div style="border-top:1px dashed #000; margin-top:6px; padding-top:4px;">
-          <div style="display:flex; justify-content:space-between;"><span>Total Tiquetes:</span><strong>${totalTqMes}</strong></div>
-          <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:bold; margin-top:2px;"><span>VENTA TOTAL:</span><span>Q ${totalVentasTiquetes.toFixed(2)}</span></div>
-        </div>
-      `;
+      document.getElementById('reporte-imprimir-contenido').innerHTML = `<div style="text-align:center; font-weight:bold; font-size:13px;">DIPROSA - CONSOLIDADO</div><div style="text-align:center; font-size:10px; margin-bottom:6px;">Vendedor: Jorge</div>${listaProductosHtml}<div style="border-top:1px dashed #000; margin-top:6px; padding-top:4px;"><div style="display:flex; justify-content:space-between;"><span>Total Tiquetes:</span><strong>${totalTqMes}</strong></div><div style="display:flex; justify-content:space-between; font-size:13px; font-weight:bold; margin-top:2px;"><span>VENTA TOTAL:</span><span>Q ${totalVentasTiquetes.toFixed(2)}</span></div></div>`;
       document.getElementById('modal-imprimir-reporte').style.display = 'flex';
     }
 
     function abrirEditarTiquete(id) {
-      let tks = JSON.parse(localStorage.getItem(ticketsKey)) || [];
-      let t = tks.find(x => x.id === id);
+      let tks = JSON.parse(localStorage.getItem(ticketsKey)) || [], t = tks.find(x => String(x.id) === String(id));
       if (!t) return;
-      tiqueteEditandoId = id;
+      tiqueteEditandoId = String(id);
       document.getElementById('editar-cliente-info').innerText = `Cliente: ${t.cliente} (${t.fecha})`;
       renderizarItemsEdicion(t.items);
       document.getElementById('modal-editar-tiquete').style.display = 'flex';
     }
 
     function renderizarItemsEdicion(items) {
-      let contenedor = document.getElementById('editar-items-lista');
-      let html = '', total = 0;
-      items.forEach((item, idx) => {
-        let sub = item.cantidad * item.precio;
-        total += sub;
-        html += `<div style="display:flex; justify-content:space-between; align-items:center; background:#1e293b; padding:5px; border-radius:4px; margin-bottom:4px; font-size:11px;">
-          <div><div style="font-weight:bold;">${item.nombre}</div><div style="color:#34d399; font-size:10px;">Q${item.precio.toFixed(2)} c/u</div></div>
-          <div style="display:flex; align-items:center; gap:6px;">
-            <span style="font-weight:bold;">x${item.cantidad}</span>
-            <button onclick="cambiarCantItemEdicion(${idx}, -1)" style="background:#334155; color:white; border:none; width:20px; height:20px; border-radius:3px; font-weight:bold; cursor:pointer;">-</button>
-            <button onclick="cambiarCantItemEdicion(${idx}, 1)" style="background:#334155; color:white; border:none; width:20px; height:20px; border-radius:3px; font-weight:bold; cursor:pointer;">+</button>
-            <button onclick="eliminarItemEdicion(${idx})" style="background:#b91c1c; color:white; border:none; padding:2px 5px; border-radius:3px; font-size:10px; cursor:pointer;">🗑️</button>
-          </div>
-        </div>`;
-      });
-      contenedor.innerHTML = html;
+      let total = 0;
+      document.getElementById('editar-items-lista').innerHTML = items.map((item, idx) => {
+        let sub = item.cantidad * item.precio; total += sub;
+        return `<div style="display:flex; justify-content:space-between; align-items:center; background:#1e293b; padding:5px; border-radius:4px; margin-bottom:4px; font-size:11px;"><div><div style="font-weight:bold;">${item.nombre}</div><div style="color:#34d399; font-size:10px;">Q${item.precio.toFixed(2)} c/u</div></div><div style="display:flex; align-items:center; gap:6px;"><span style="font-weight:bold;">x${item.cantidad}</span><button onclick="cambiarCantItemEdicion(${idx}, -1)" style="background:#334155; color:white; border:none; width:20px; height:20px; border-radius:3px; font-weight:bold; cursor:pointer;">-</button><button onclick="cambiarCantItemEdicion(${idx}, 1)" style="background:#334155; color:white; border:none; width:20px; height:20px; border-radius:3px; font-weight:bold; cursor:pointer;">+</button><button onclick="eliminarItemEdicion(${idx})" style="background:#b91c1c; color:white; border:none; padding:2px 5px; border-radius:3px; font-size:10px; cursor:pointer;">🗑️</button></div></div>`;
+      }).join('');
       document.getElementById('editar-total-val').innerText = total.toFixed(2);
     }
 
     function cambiarCantItemEdicion(index, delta) {
-      let tks = JSON.parse(localStorage.getItem(ticketsKey)) || [];
-      let t = tks.find(x => x.id === tiqueteEditandoId);
+      let tks = JSON.parse(localStorage.getItem(ticketsKey)) || [], t = tks.find(x => String(x.id) === String(tiqueteEditandoId));
       if (!t) return;
       t.items[index].cantidad += delta;
       if (t.items[index].cantidad <= 0) t.items.splice(index, 1);
@@ -1001,16 +784,14 @@
     }
 
     function eliminarItemEdicion(index) {
-      let tks = JSON.parse(localStorage.getItem(ticketsKey)) || [];
-      let t = tks.find(x => x.id === tiqueteEditandoId);
+      let tks = JSON.parse(localStorage.getItem(ticketsKey)) || [], t = tks.find(x => String(x.id) === String(tiqueteEditandoId));
       if (!t) return;
       t.items.splice(index, 1);
       renderizarItemsEdicion(t.items);
     }
 
     function guardarEdicionTiquete() {
-      let tks = JSON.parse(localStorage.getItem(ticketsKey)) || [];
-      let tIndex = tks.findIndex(x => x.id === tiqueteEditandoId);
+      let tks = JSON.parse(localStorage.getItem(ticketsKey)) || [], tIndex = tks.findIndex(x => String(x.id) === String(tiqueteEditandoId));
       if (tIndex === -1) return;
       let t = tks[tIndex], nuevoTotal = 0;
       t.items.forEach(i => { nuevoTotal += i.cantidad * i.precio; });
@@ -1025,7 +806,7 @@
     function anularTiquete(id) {
       if (!confirm("¿Está seguro de anular este tiquete?")) return;
       let tks = JSON.parse(localStorage.getItem(ticketsKey)) || [];
-      tks = tks.map(t => { if (t.id === id) { t.anulado = true; t.total = 0; } return t; });
+      tks = tks.map(t => { if (String(t.id) === String(id)) { t.anulado = true; t.total = 0; } return t; });
       localStorage.setItem(ticketsKey, JSON.stringify(tks));
       enviarVentaASheets({ accion: 'anular', id: id, vendedor: VENDEDOR_ACTUAL });
       renderizarModalHistorial();
