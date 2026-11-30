@@ -427,29 +427,51 @@
       return { deficitTq, diasTqAdeudados };
     }
 
+    
+        function esTicketPosteriorAlCierreNov(t) {
+      if (t && t._esNuevoPostCierre === true) return true;
+      const m = String((t && t.fecha) || "").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (!m) return false;
+      const dia = parseInt(m[1], 10);
+      const mes = parseInt(m[2], 10);
+      const anio = parseInt(m[3], 10);
+      if (anio !== 2026 || mes !== 11) return false;
+      return dia >= 30;
+    }
+
     function obtenerMetricasMesJorge(claveMes, tks) {
       const tksMes = tks.filter(t => !t.anulado && (t.mesAnio || MES_ACTUAL_CLAVE) === claveMes);
       const rep = REPORTE_OFICIAL_POR_MES[claveMes];
 
-      const detHorasMes = calcularDetalleHorasYDeudaMes(tksMes);
-      const ventasTickets = tksMes.reduce((acc, t) => acc + (parseFloat(t.total) || 0), 0);
-      const tiquetesTickets = tksMes.length;
-      const horasTickets = detHorasMes.horasTrabajadas;
-
       if (rep) {
+        const ticketsPostCierre = claveMes === "11/2026"
+          ? tksMes.filter(esTicketPosteriorAlCierreNov)
+          : tksMes;
+        const detHorasNuevos = calcularDetalleHorasYDeudaMes(ticketsPostCierre);
+        const ventasNuevas = ticketsPostCierre.reduce((acc, t) => acc + (parseFloat(t.total) || 0), 0);
+        const tiquetesNuevos = ticketsPostCierre.length;
+        const horasNuevas = detHorasNuevos.horasTrabajadas;
+
         return {
-          ventasMes: Number(((Number(rep.ventas) || 0) + ventasTickets).toFixed(2)),
-          tiquetesMes: (Number(rep.tiquetes) || 0) + tiquetesTickets,
-          horasMes: Number(((Number(rep.horas) || 0) + horasTickets).toFixed(1))
+          ventasMes: Number(((Number(rep.ventas) || 0) + ventasNuevas).toFixed(2)),
+          tiquetesMes: (Number(rep.tiquetes) || 0) + tiquetesNuevos,
+          horasMes: Number(((Number(rep.horas) || 0) + horasNuevas).toFixed(1))
         };
       }
 
+      const detHorasMes = calcularDetalleHorasYDeudaMes(tksMes);
+      let ventasMes = SALDO_INICIAL_JORGE, tiquetesMes = TIQUETES_BASE_JORGE;
+      tksMes.forEach(t => {
+        if (t.total) ventasMes += parseFloat(t.total);
+        tiquetesMes += 1;
+      });
       return {
-        ventasMes: Number((SALDO_INICIAL_JORGE + ventasTickets).toFixed(2)),
-        tiquetesMes: TIQUETES_BASE_JORGE + tiquetesTickets,
-        horasMes: Number((HORAS_BASE_JORGE + horasTickets).toFixed(1))
+        ventasMes: Number(ventasMes.toFixed(2)),
+        tiquetesMes,
+        horasMes: Number((detHorasMes.horasTrabajadas + HORAS_BASE_JORGE).toFixed(1))
       };
     }
+
 
     function calcularDescuentosQuincenasPorTiquetes(tksMes, valorDia, claveMes) {
       const rep = REPORTE_OFICIAL_POR_MES[claveMes];
