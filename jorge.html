@@ -890,9 +890,11 @@ ${detalleTexto}--------------------------------
         ? `-${detTq.deficitTq} Tq (${detTq.diasTqAdeudados.toFixed(2)} días)`
         : `+${totalTq - META_TIQUETES_JORGE} Tq (Al día)`;
       document.getElementById('meta-horas-real').innerText = `${totalHoras.toFixed(1)} / ${META_HORAS_JORGE} Hrs`;
-      document.getElementById('meta-deficit-horas').innerText = detHoras.deficitHoras > 0
-        ? `-${detHoras.deficitHoras.toFixed(1)} Hrs (${detHoras.diasAdeudados.toFixed(2)}d dom.)`
-        : `0.0 Hrs (Al día)`;
+      const difHoras = totalHoras - META_HORAS_JORGE;
+document.getElementById('meta-deficit-horas').innerText = difHoras >= 0
+  ? `+${difHoras.toFixed(1)} Hrs (Superávit)`
+  : `${difHoras.toFixed(1)} Hrs`;
+
       document.getElementById('meta-info-dias').innerText = `${REGION_ACTUAL} · Días laborales: ${diasLaborales} · Cuota: ${f(cuotaMensual)}`;
       document.getElementById('modal-metas').style.display = 'flex';
     }
