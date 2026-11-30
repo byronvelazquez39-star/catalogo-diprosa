@@ -433,7 +433,7 @@
       const rep = REPORTE_OFICIAL_POR_MES[claveMes];
 
       if (rep) {
-        const nuevosTickets = tksMes.filter(t => !t.anulado && t._esNuevoPostCierre !== false);
+        const nuevosTickets = tksMes.filter(t => !t.anulado);
         const ventasExtra = nuevosTickets.reduce((acc, t) => acc + (parseFloat(t.total) || 0), 0);
         const baseHoras = typeof rep.horas === "number" && rep.horas > 0 ? Number(rep.horas.toFixed(1)) : 0;
         const horasTotal = Number((baseHoras + detHoras.horasTrabajadas).toFixed(1));
