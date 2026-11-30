@@ -93,7 +93,7 @@
         <span>JORGE</span>
       </div>
       <h3 style="color: #00bcd4; margin: 0 0 2px 0; font-size: 13px;">DIPROSA / DISTRIBUIDORA</h3>
-      <p style="color: #94a3b8; font-size: 11px; margin: 0 0 16px 0;">Catálogo - Jorge (Noviembre)</p>
+      <p style="color: #94a3b8; font-size: 11px; margin: 0 0 16px 0;" id="lock-subtitulo">Catálogo - Jorge (San Juan Sacatepéquez)</p>
       <button class="btn-pin" onclick="document.getElementById('lock-screen').style.display='none'">INGRESAR AL CATÁLOGO</button>
     </div>
   </div>
@@ -186,10 +186,10 @@
         <div style="margin-top: 6px; display: flex; gap: 4px; align-items: center; justify-content: center;">
           <span style="font-size: 10px; color: #9ca3af;">Mes:</span>
           <select id="filtro-mes" onchange="abrirModalHistorial()" style="background:#333; color:white; border:1px solid #555; padding:3px; border-radius:4px; font-size:11px;">
-            <option value="11/2026">Noviembre 2026 (Actual)</option>
+            <option value="11/2026">Noviembre 2026</option>
+            <option value="12/2026">Diciembre 2026</option>
             <option value="10/2026">Octubre 2026</option>
             <option value="09/2026">Septiembre 2026</option>
-            <option value="12/2026">Diciembre 2026</option>
           </select>
         </div>
       </div>
@@ -230,15 +230,16 @@
 
   <div id="modal-metas" class="modal">
     <div class="modal-content">
-      <div class="ticket-header"><h3>📊 METAS - JORGE (NOV)</h3></div>
+      <div class="ticket-header"><h3 id="meta-titulo-mes">📊 METAS - JORGE</h3></div>
       <div class="compact-box">
-        <div class="compact-row"><span>💰 Ventas Mes:</span><strong style="color:#34d399;" id="meta-ventas-real">Q 0.00 / Q75k</strong></div>
-        <div class="compact-row"><span>📉 Superávit / Déficit:</span><strong style="color:#ef4444;" id="meta-deficit">-Q 75,000.00</strong></div>
+        <div class="compact-row"><span>💰 Ventas Mes:</span><strong style="color:#34d399;" id="meta-ventas-real">Q 0.00 / Q0.0k</strong></div>
+        <div class="compact-row"><span>📉 Superávit / Déficit:</span><strong style="color:#ef4444;" id="meta-deficit">-Q 0.00</strong></div>
         <div class="compact-row"><span>🧾 Tiquetes:</span><strong id="meta-tiquetes-real">0 / 300 Tq</strong></div>
         <div class="compact-row"><span>📉 Déficit Tiquetes:</span><strong style="color:#ef4444;" id="meta-deficit-tq">-300 Tq</strong></div>
         <div class="compact-row"><span>⏱️ Horas Ruta:</span><strong id="meta-horas-real" style="color:#38bdf8;">0.0 / 175 Hrs</strong></div>
         <div class="compact-row" style="border:none; margin:0;"><span>📉 Déficit Horas:</span><strong style="color:#ef4444;" id="meta-deficit-horas">-175.0 Hrs</strong></div>
       </div>
+      <p style="font-size:9px; color:#9ca3af; text-align:center; margin:4px 0 0 0;" id="meta-info-dias">San Juan Sacatepéquez · Días laborales: 0</p>
       <button class="btn-close" onclick="document.getElementById('modal-metas').style.display='none'">Cerrar</button>
     </div>
   </div>
@@ -248,8 +249,9 @@
       <div class="ticket-header"><h3>💵 SUELDO (JORGE)</h3></div>
       <div class="compact-box">
         <div class="compact-row"><span>Base Mensual:</span><strong>Q 3,600.00</strong></div>
+        <div class="compact-row"><span>Valor Día (Dinámico):</span><strong style="color:#facc15;" id="sueldo-valor-dia">Q 0.00</strong></div>
         <div class="compact-row"><span>Premio Meta (Bono):</span><strong style="color:#27ae60;">Q 500.00</strong></div>
-        <div class="compact-row"><span>Depreciación Moto:</span><strong style="color:#38bdf8;">Q 0.00 (Sin moto)</strong></div>
+        <div class="compact-row"><span>Gasolina / Moto:</span><strong style="color:#38bdf8;">Q 0.00</strong></div>
         <div class="compact-row" style="color:#38bdf8; border:none; margin:0;"><span>☀️ Ventas de hoy:</span><strong id="sueldo-dia-hoy">Q 0.00</strong></div>
       </div>
       <button class="btn-close" onclick="document.getElementById('modal-sueldo').style.display='none'">Cerrar</button>
@@ -261,13 +263,13 @@
       <div class="ticket-header"><h3>📈 ESTADO QUINCENA / CIERRE</h3></div>
       <div class="compact-box">
         <div class="compact-row"><span>Quincena Base:</span><strong id="q2-base-fija">Q 1,800.00</strong></div>
-        <div class="compact-row"><span>Superávit / Déficit Ventas:</span><strong style="color:#ef4444;" id="q2-deficit-val">-Q 75,000.00</strong></div>
+        <div class="compact-row"><span>Superávit / Déficit Ventas:</span><strong style="color:#ef4444;" id="q2-deficit-val">-Q 0.00</strong></div>
         <div class="compact-row"><span>Comisión Superávit (2.5%):</span><strong style="color:#34d399;" id="q2-comision-val">Q 0.00</strong></div>
         <div class="compact-row"><span>Bono Meta (Q500):</span><strong style="color:#34d399;" id="q2-bono-val">Q 0.00</strong></div>
-        <div class="compact-row"><span>Descuento por Déficit:</span><strong style="color:#ef4444;" id="q2-descuento-val">- Q 1,800.00</strong></div>
+        <div class="compact-row"><span>Descuento por Déficit:</span><strong style="color:#ef4444;" id="q2-descuento-val">- Q 0.00</strong></div>
         <div class="compact-row" style="border:none; margin:0; font-size:13px;"><span>NETO A PAGAR:</span><strong id="q2-total-neto" style="color:#27ae60;">Q 0.00</strong></div>
       </div>
-      <p style="font-size:9px; color:#9ca3af; text-align:center; margin:6px 0 0 0;" id="q2-info-periodo">Cálculo de 2da quincena de Noviembre (25 días)</p>
+      <p style="font-size:9px; color:#9ca3af; text-align:center; margin:6px 0 0 0;" id="q2-info-periodo">Cálculo de quincena (San Juan Sacatepéquez)</p>
       <button class="btn-close" onclick="document.getElementById('modal-comisiones').style.display='none'">Cerrar</button>
     </div>
   </div>
@@ -278,22 +280,52 @@
     const customProductsKey = "diprosa_productos_extra_jorge_36064204";
     const hiddenProductsKey = "diprosa_productos_ocultos_jorge_36064204";
     const telefonoCorporativo = "50248502382";
-    const MES_ACTUAL_CLAVE = "11/2026";
     const VENDEDOR_ACTUAL = "Jorge";
+    const REGION_ACTUAL = "San Juan Sacatepéquez";
+
+    function obtenerClaveMesActual() {
+      const now = new Date();
+      return String(now.getMonth() + 1).padStart(2, "0") + "/" + now.getFullYear();
+    }
+    const MES_ACTUAL_CLAVE = obtenerClaveMesActual();
 
     const urlWebApp = "https://script.google.com/macros/s/AKfycbz8pyy1SvmKstAemSGrfAPcTVwXWSfP1rHRiatazpXBJSbYLDVyuxltbZcuMaUFzYYC/exec";
+
+    // Feriados nacionales en Guatemala ("YYYY-MM-DD")
+    const FERIADOS_NACIONALES_GT = [
+      "2026-01-01",
+      "2026-04-02",
+      "2026-04-03",
+      "2026-04-04",
+      "2026-05-01",
+      "2026-06-29",
+      "2026-09-15",
+      "2026-10-20",
+      "2026-11-01",
+      "2026-12-25"
+    ];
+
+    // Feriados completos locales de San Juan Sacatepéquez ("YYYY-MM-DD")
+    const FERIADOS_LOCALES_SAN_JUAN = [];
+
+    // Días laborales de medio día (0.5 día) ("YYYY-MM-DD")
+    const MEDIOS_DIAS_ACTIVOS = [
+      "2026-12-24"
+    ];
 
     const SALDO_INICIAL_JORGE = 0.00;
     const TIQUETES_BASE_JORGE = 0;
     const HORAS_BASE_JORGE = 0.0;
 
-    const META_VENTAS_JORGE = 75000.00;
+    const META_VENTA_DIARIA_JORGE = 3000.00;
     const META_TIQUETES_JORGE = 300;
     const META_HORAS_JORGE = 175;
 
     const SUELDO_BASE_JORGE = 3600.00;
     const QUINCENA_BASE = SUELDO_BASE_JORGE / 2;
-    const VALOR_DIA_JORGE = SUELDO_BASE_JORGE / 25;
+    const GASOLINA_MOTO_JORGE = 0.00;
+    const BONO_META_JORGE = 500.00;
+    const COMISION_PCT_JORGE = 0.025;
 
     let prestamoJorge = 0.00;
     let productosBaseCargados = [];
@@ -308,6 +340,73 @@
       {nombre: "1 caja mazola margarina de 5 unidades para dar Q.3.00", precio: 11.50},
       {nombre: "1 ciento bolsa para basura # 2 para dar Q.1.00", precio: 50.00}
     ];
+
+    function claveMesToAnioMes(claveMes) {
+      const m = String(claveMes || MES_ACTUAL_CLAVE).match(/^(\d{1,2})\/(\d{4})$/);
+      if (!m) return "2026-11";
+      return `${m[2]}-${m[1].padStart(2, "0")}`;
+    }
+
+    function calcularDiasLaboralesMes(claveMes) {
+      const anioMes = claveMesToAnioMes(claveMes);
+      const [anioStr, mesStr] = anioMes.split("-");
+      const anio = Number(anioStr);
+      const mesIdx = Number(mesStr) - 1;
+      const ultimoDia = new Date(anio, mesIdx + 1, 0).getDate();
+
+      const feriadosSet = new Set([...FERIADOS_NACIONALES_GT, ...FERIADOS_LOCALES_SAN_JUAN]);
+      const medioDiaSet = new Set(MEDIOS_DIAS_ACTIVOS);
+
+      let diasLaborales = 0;
+      for (let d = 1; d <= ultimoDia; d++) {
+        const fechaObj = new Date(anio, mesIdx, d);
+        if (fechaObj.getDay() === 0) continue; // Domingo no laboral
+        const iso = `${anio}-${String(mesIdx + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        if (feriadosSet.has(iso)) continue;
+        diasLaborales += medioDiaSet.has(iso) ? 0.5 : 1;
+      }
+      return diasLaborales;
+    }
+
+    function obtenerParametrosMesJorge(claveMes) {
+      const diasLaborales = calcularDiasLaboralesMes(claveMes);
+      const cuotaMensual = Number((META_VENTA_DIARIA_JORGE * diasLaborales).toFixed(2));
+      const valorDia = Number((SUELDO_BASE_JORGE / diasLaborales).toFixed(2));
+      return { diasLaborales, cuotaMensual, valorDia };
+    }
+
+    function extraerDiaDesdeFechaTexto(fechaTexto) {
+      const s = String(fechaTexto || "");
+      const m = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (m) return parseInt(m[1], 10);
+      return new Date().getDate();
+    }
+
+    function calcularDescuentosQuincenasPorTiquetes(tksMes, valorDia) {
+      const ventasPorDia = new Map();
+      tksMes.forEach(t => {
+        if (t.anulado) return;
+        const dia = extraerDiaDesdeFechaTexto(t.fecha);
+        const monto = parseFloat(t.total) || 0;
+        ventasPorDia.set(dia, (ventasPorDia.get(dia) || 0) + monto);
+      });
+
+      let descQ1 = 0;
+      let descQ2 = 0;
+      ventasPorDia.forEach((ventaDia, dia) => {
+        if (ventaDia < META_VENTA_DIARIA_JORGE) {
+          const deficit = META_VENTA_DIARIA_JORGE - ventaDia;
+          const descDia = Number((valorDia * (deficit / META_VENTA_DIARIA_JORGE)).toFixed(2));
+          if (dia <= 15) {
+            descQ1 = Number((descQ1 + descDia).toFixed(2));
+          } else {
+            descQ2 = Number((descQ2 + descDia).toFixed(2));
+          }
+        }
+      });
+
+      return { descQ1, descQ2, descTotal: Number((descQ1 + descQ2).toFixed(2)) };
+    }
 
     function obtenerProductosManuales() {
       try {
@@ -513,6 +612,10 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+      const selMes = document.getElementById('filtro-mes');
+      if (selMes && Array.from(selMes.options).some(o => o.value === MES_ACTUAL_CLAVE)) {
+        selMes.value = MES_ACTUAL_CLAVE;
+      }
       fetch('productos.json?v=' + new Date().getTime())
         .then(res => res.json())
         .then(data => { productosBaseCargados = data; refrescarCatalogoCompleto(); actualizarUIResumen(); })
@@ -635,6 +738,7 @@
 
     function enviarReporteCierreWsp() {
       let tks = JSON.parse(localStorage.getItem(ticketsKey)) || [];
+      const { diasLaborales, cuotaMensual } = obtenerParametrosMesJorge(MES_ACTUAL_CLAVE);
       let ventasMes = SALDO_INICIAL_JORGE, tqMes = TIQUETES_BASE_JORGE, ventasHoy = 0, tqHoy = 0;
       let hoyStr = new Date().toLocaleDateString('es-GT');
       let fechaActualStr = new Date().toLocaleDateString('es-GT', { dateStyle: 'medium' });
@@ -645,62 +749,85 @@
           if (t.fecha && t.fecha.includes(hoyStr)) { ventasHoy += parseFloat(t.total); tqHoy += 1; }
         }
       });
-      let mensajeCierre = `📊 *REPORTE DE CIERRE - DIPROSA* 📊\n👤 *Vendedor:* Jorge\n📅 *Fecha:* ${fechaActualStr}\n----------------------------------------\n☀️ *RESUMEN DE HOY:* \n• Ventas: *Q ${ventasHoy.toFixed(2)}*\n• Tiquetes: *${tqHoy}*\n----------------------------------------\n📈 *ACUMULADO NOV (25 Días):* \n• Total: Q ${ventasMes.toFixed(2)} / Q75k (Diferencia: Q ${(ventasMes - META_VENTAS_JORGE).toFixed(2)})\n• Tiquetes: ${tqMes} / 300 Tq (Diferencia: ${tqMes - META_TIQUETES_JORGE})\n• Horas: ${HORAS_BASE_JORGE.toFixed(1)} / 175 Hrs (Diferencia: ${(HORAS_BASE_JORGE - META_HORAS_JORGE).toFixed(1)} hrs)\n----------------------------------------`;
+      let cuotaK = "Q" + (cuotaMensual / 1000).toFixed(1).replace(/\.0$/, "") + "k";
+      let mensajeCierre = `📊 *REPORTE DE CIERRE - DIPROSA* 📊\n👤 *Vendedor:* Jorge (${REGION_ACTUAL})\n📅 *Fecha:* ${fechaActualStr}\n----------------------------------------\n☀️ *RESUMEN DE HOY:* \n• Ventas: *Q ${ventasHoy.toFixed(2)}*\n• Tiquetes: *${tqHoy}*\n----------------------------------------\n📈 *ACUMULADO (${diasLaborales} Días):* \n• Total: Q ${ventasMes.toFixed(2)} / ${cuotaK} (Diferencia: Q ${(ventasMes - cuotaMensual).toFixed(2)})\n• Tiquetes: ${tqMes} / ${META_TIQUETES_JORGE} Tq (Diferencia: ${tqMes - META_TIQUETES_JORGE})\n• Horas: ${HORAS_BASE_JORGE.toFixed(1)} / ${META_HORAS_JORGE} Hrs (Diferencia: ${(HORAS_BASE_JORGE - META_HORAS_JORGE).toFixed(1)} hrs)\n----------------------------------------`;
       window.open(`https://api.whatsapp.com/send?phone=${telefonoCorporativo}&text=` + encodeURIComponent(mensajeCierre), '_blank');
     }
 
     function abrirModalMetas() { renderizarModalMetas(); sincronizarDesdeNube(true); }
     function renderizarModalMetas() {
       let tks = JSON.parse(localStorage.getItem(ticketsKey)) || [];
+      const mesSel = (document.getElementById('filtro-mes') && document.getElementById('filtro-mes').value) || MES_ACTUAL_CLAVE;
+      const { diasLaborales, cuotaMensual } = obtenerParametrosMesJorge(mesSel);
       let totalVentas = SALDO_INICIAL_JORGE, totalTq = TIQUETES_BASE_JORGE;
       tks.forEach(t => {
-        if (!t.anulado && (t.mesAnio || MES_ACTUAL_CLAVE) === MES_ACTUAL_CLAVE) {
+        if (!t.anulado && (t.mesAnio || MES_ACTUAL_CLAVE) === mesSel) {
           if (t.total) totalVentas += parseFloat(t.total);
           totalTq += 1;
         }
       });
-      let difVentas = totalVentas - META_VENTAS_JORGE;
+      let difVentas = totalVentas - cuotaMensual;
       let f = (num) => "Q " + num.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-      document.getElementById('meta-ventas-real').innerText = f(totalVentas) + " / Q75k";
+      let cuotaK = "Q" + (cuotaMensual / 1000).toFixed(1).replace(/\.0$/, "") + "k";
+      document.getElementById('meta-titulo-mes').innerText = `📊 METAS - JORGE (${mesSel})`;
+      document.getElementById('meta-ventas-real').innerText = f(totalVentas) + " / " + cuotaK;
       document.getElementById('meta-deficit').innerText = (difVentas >= 0 ? "+" : "-") + f(Math.abs(difVentas));
-      document.getElementById('meta-tiquetes-real').innerText = totalTq + " / 300 Tq";
+      document.getElementById('meta-tiquetes-real').innerText = totalTq + " / " + META_TIQUETES_JORGE + " Tq";
       document.getElementById('meta-deficit-tq').innerText = (totalTq - META_TIQUETES_JORGE) + " Tq";
-      document.getElementById('meta-horas-real').innerText = HORAS_BASE_JORGE.toFixed(1) + " / 175 Hrs";
+      document.getElementById('meta-horas-real').innerText = HORAS_BASE_JORGE.toFixed(1) + " / " + META_HORAS_JORGE + " Hrs";
       document.getElementById('meta-deficit-horas').innerText = (HORAS_BASE_JORGE - META_HORAS_JORGE).toFixed(1) + " Hrs";
+      document.getElementById('meta-info-dias').innerText = `${REGION_ACTUAL} · Días laborales: ${diasLaborales} · Cuota: ${f(cuotaMensual)}`;
       document.getElementById('modal-metas').style.display = 'flex';
     }
 
     function abrirModalSueldo() { renderizarModalSueldo(); sincronizarDesdeNube(true); }
     function renderizarModalSueldo() {
+      const { valorDia } = obtenerParametrosMesJorge(MES_ACTUAL_CLAVE);
       let ventasHoy = 0, tks = JSON.parse(localStorage.getItem(ticketsKey)) || [], hoyStr = new Date().toLocaleDateString('es-GT');
       tks.forEach(t => {
         if (!t.anulado && (t.mesAnio || MES_ACTUAL_CLAVE) === MES_ACTUAL_CLAVE && t.total && t.fecha && t.fecha.includes(hoyStr)) ventasHoy += parseFloat(t.total);
       });
+      document.getElementById('sueldo-valor-dia').innerText = "Q " + valorDia.toFixed(2);
       document.getElementById('sueldo-dia-hoy').innerText = "Q " + ventasHoy.toFixed(2);
       document.getElementById('modal-sueldo').style.display = 'flex';
     }
 
     function abrirModalComisiones() { renderizarModalComisiones(); sincronizarDesdeNube(true); }
     function renderizarModalComisiones() {
-      let tks = JSON.parse(localStorage.getItem(ticketsKey)) || [], ventasMes = SALDO_INICIAL_JORGE;
-      tks.forEach(t => {
-        if (!t.anulado && (t.mesAnio || MES_ACTUAL_CLAVE) === MES_ACTUAL_CLAVE && t.total) ventasMes += parseFloat(t.total);
+      let tks = JSON.parse(localStorage.getItem(ticketsKey)) || [];
+      const mesSel = (document.getElementById('filtro-mes') && document.getElementById('filtro-mes').value) || MES_ACTUAL_CLAVE;
+      const { diasLaborales, cuotaMensual, valorDia } = obtenerParametrosMesJorge(mesSel);
+
+      const tksMes = tks.filter(t => !t.anulado && (t.mesAnio || MES_ACTUAL_CLAVE) === mesSel);
+      let ventasMes = SALDO_INICIAL_JORGE;
+      tksMes.forEach(t => {
+        if (t.total) ventasMes += parseFloat(t.total);
       });
-      let difVentas = ventasMes - META_VENTAS_JORGE, comisionSuperavit = 0, bonoMeta = 0, descuentoDeficit = 0;
-      if (ventasMes >= META_VENTAS_JORGE) {
-        bonoMeta = 500.00;
-        comisionSuperavit = parseFloat(((ventasMes - META_VENTAS_JORGE) * 0.025).toFixed(2));
-      } else {
-        descuentoDeficit = Math.min(QUINCENA_BASE, (Math.abs(difVentas) / 3000) * VALOR_DIA_JORGE);
+
+      const { descQ1, descQ2, descTotal } = calcularDescuentosQuincenasPorTiquetes(tksMes, valorDia);
+      const quincenaActual = new Date().getDate() <= 15 ? 1 : 2;
+      const descuentoQuincena = quincenaActual === 1 ? descQ1 : descQ2;
+
+      let difVentas = ventasMes - cuotaMensual;
+      let pasoCuota = ventasMes > cuotaMensual;
+      let sinDeficit = descTotal === 0;
+
+      let comisionSuperavit = 0, bonoMeta = 0;
+      if (pasoCuota && sinDeficit) {
+        bonoMeta = BONO_META_JORGE;
+        comisionSuperavit = Number(((ventasMes - cuotaMensual) * COMISION_PCT_JORGE).toFixed(2));
       }
-      let netoRecibir = Math.max(0, parseFloat((QUINCENA_BASE + comisionSuperavit + bonoMeta - descuentoDeficit - prestamoJorge).toFixed(2)));
+
+      let netoRecibir = Math.max(0, Number((QUINCENA_BASE + comisionSuperavit + bonoMeta - descuentoQuincena - prestamoJorge).toFixed(2)));
       let f = (num) => "Q " + num.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
       document.getElementById('q2-base-fija').innerText = f(QUINCENA_BASE);
       document.getElementById('q2-deficit-val').innerText = (difVentas >= 0 ? "+ " : "- ") + f(Math.abs(difVentas));
       document.getElementById('q2-comision-val').innerText = f(comisionSuperavit);
       document.getElementById('q2-bono-val').innerText = f(bonoMeta);
-      document.getElementById('q2-descuento-val').innerText = "- " + f(descuentoDeficit);
+      document.getElementById('q2-descuento-val').innerText = "- " + f(descuentoQuincena);
       document.getElementById('q2-total-neto').innerText = f(netoRecibir);
+      document.getElementById('q2-info-periodo').innerText = `${quincenaActual === 1 ? "1ra" : "2da"} quincena (${mesSel}) · ${diasLaborales} días · ${REGION_ACTUAL}`;
       document.getElementById('modal-comisiones').style.display = 'flex';
     }
 
