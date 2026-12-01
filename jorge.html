@@ -710,7 +710,8 @@
           const itemsFinales = (previo && Array.isArray(previo.items) && previo.items.length > 0)
             ? previo.items
             : itemsParseados;
-          const totalCrudo = parseFloat(reg.total) || 0;
+          const totalCrudo = parseFloat(String(reg.total ?? "0").replace(/q/gi, "").replace(/,/g, "").trim()) || 0;
+
           const esFantasmaVacio = !previo && totalCrudo === 0 && itemsFinales.length === 0 && !String(reg.productos || "").trim();
           if (esFantasmaVacio) return;
 
