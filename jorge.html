@@ -978,16 +978,24 @@ ${detalleTexto}--------------------------------
     }
 
     function abrirModalSueldo() { renderizarModalSueldo(); sincronizarDesdeNube(true); }
-    function renderizarModalSueldo() {
-      const { valorDia } = obtenerParametrosMesJorge(MES_ACTUAL_CLAVE);
-      let ventasHoy = 0, tks = JSON.parse(localStorage.getItem(ticketsKey)) || [], hoyStr = new Date().toLocaleDateString('es-GT');
-      tks.forEach(t => {
-        if (!t.anulado && (t.mesAnio || MES_ACTUAL_CLAVE) === MES_ACTUAL_CLAVE && t.total && t.fecha && t.fecha.includes(hoyStr)) ventasHoy += parseFloat(t.total);
-      });
-      document.getElementById('sueldo-valor-dia').innerText = "Q " + valorDia.toFixed(2);
-      document.getElementById('sueldo-dia-hoy').innerText = "Q " + ventasHoy.toFixed(2);
-      document.getElementById('modal-sueldo').style.display = 'flex';
-    }
+function renderizarModalSueldo() {
+  const { valorDia } = obtenerParametrosMesJorge(MES_ACTUAL_CLAVE);
+  const ahora = new Date();
+  const hoyClave = `${String(ahora.getDate()).padStart(2, "0")}/${String(ahora.getMonth() + 1).padStart(2, "0")}/${ahora.getFullYear()}`;
+  let ventasHoy = 0;
+  const tks = JSON.parse(localStorage.getItem(ticketsKey)) || [];
+  tks.forEach(t => {
+    if (t.anulado) return;
+    const infoFecha = parsearFechaHoraTiquete(t.fecha);
+    const esDeHoy = infoFecha ? infoFecha.claveDia === hoyClave : String(t.fecha || "").includes(ahora.toLocaleDateString('es-GT'));
+    const monto = parseFloat(t.total) || 0;
+    if (esDeHoy && monto > 0) ventasHoy += monto;
+  });
+  document.getElementById('sueldo-valor-dia').innerText = "Q " + valorDia.toFixed(2);
+  document.getElementById('sueldo-dia-hoy').innerText = "Q " + ventasHoy.toFixed(2);
+  document.getElementById('modal-sueldo').style.display = 'flex';
+}
+
 
     function abrirModalComisiones() { renderizarModalComisiones(); sincronizarDesdeNube(true); }
     function renderizarModalComisiones() {
@@ -1090,7 +1098,7 @@ ${detalleTexto}--------------------------------
       let total = 0;
       document.getElementById('editar-items-lista').innerHTML = items.map((item, idx) => {
         let sub = item.cantidad * item.precio; total += sub;
-        return `<div style="display:flex; justify-content:space-between; align-items:center; background:#1e293b; padding:5px; border-radius:4px; margin-bottom:4px; font-size:11px;"><div><div style="font-weight:bold;">${item.nombre}</div><div style="color:#34d399; font-size:10px;">Q${item.precio.toFixed(2)} c/u</div></div><div style="display:flex; align-items:center; gap:6px;"><span style="font-weight:bold;">x${item.cantidad}</span><button onclick="cambiarCantItemEdicion(${idx}, -1)" style="background:#334155; color:white; border:none; width:20px; height:20px; border-radius:3px; font-weight:bold; cursor:pointer;">-</button><button onclick="cambiarCantItemEdicion(${idx}, 1)" style="background:#334155; color:white; border:none; width:20px; height:20px; border-radius:3px; font-weight:bold; cursor:pointer;">+</button><button onclick="eliminarItemEdicion(${idx})" style="background:#b91c1c; color:white; border:none; padding:2px 5px; border-radius:3px; font-size:10px; cursor:pointer;">🗑️</button></div></div>`;
+      78  return `<div style="display:flex; justify-content:space-between; align-items:center; background:#1e293b; padding:5px; border-radius:4px; margin-bottom:4px; font-size:11px;"><div><div style="font-weight:bold;">${item.nombre}</div><div style="color:#34d399; font-size:10px;">Q${item.precio.toFixed(2)} c/u</div></div><div style="display:flex; align-items:center; gap:6px;"><span style="font-weight:bold;">x${item.cantidad}</span><button onclick="cambiarCantItemEdicion(${idx}, -1)" style="background:#334155; color:white; border:none; width:20px; height:20px; border-radius:3px; font-weight:bold; cursor:pointer;">-</button><button onclick="cambiarCantItemEdicion(${idx}, 1)" style="background:#334155; color:white; border:none; width:20px; height:20px; border-radius:3px; font-weight:bold; cursor:pointer;">+</button><button onclick="eliminarItemEdicion(${idx})" style="background:#b91c1c; color:white; border:none; padding:2px 5px; border-radius:3px; font-size:10px; cursor:pointer;">🗑️</button></div></div>`;
       }).join('');
       document.getElementById('editar-total-val').innerText = total.toFixed(2);
     }
