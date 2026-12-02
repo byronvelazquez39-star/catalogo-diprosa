@@ -194,6 +194,7 @@
         </div>
       </div>
       <button class="btn-modal-print" style="margin-bottom:8px;" onclick="imprimirReporteMesActual()">🖨️ Imprimir Consolidado de Compras</button>
+      <button id="btn-sync-tickets-nube" class="btn-modal-wa" style="background:#10b981; margin-bottom:8px;" onclick="subirTiquetesMesASheets()">☁️ Subir Tiquetes del Mes a la Hoja</button>
       <div id="lista-historial-tiquetes" style="max-height: 180px; overflow-y: auto;"></div>
       <button class="btn-close" onclick="document.getElementById('modal-historial').style.display='none'">Regresar</button>
     </div>
@@ -676,6 +677,72 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
       }).catch(err => console.error("Error sincronizando red:", err));
+    }
+
+    async function subirTiquetesMesASheets() {
+      const btn = document.getElementById('btn-sync-tickets-nube');
+      const mesSel = (document.getElementById('filtro-mes') && document.getElementById('filtro-mes').value) || MES_ACTUAL_CLAVE;
+      const tks = JSON.parse(localStorage.getItem(ticketsKey)) || [];
+
+      const aSubir = tks.filter(t => {
+        if (t.anulado) return false;
+        const mesT = t.mesAnio || normalizarMesAnio(t.fecha);
+        const monto = parseFloat(t.total) || 0;
+        return mesT === mesSel && monto > 0;
+      });
+
+      if (!aSubir.length) {
+        alert(`No hay tiquetes válidos con monto mayor a Q0.00 en ${mesSel} para subir.`);
+        return;
+      }
+
+      if (!confirm(`¿Subir ${aSubir.length} tiquete(s) de ${mesSel} a la hoja de ${VENDEDOR_ACTUAL}?`)) {
+        return;
+      }
+
+      const textoOriginal = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '⏳ Subiendo tiquetes...';
+      }
+
+      let enviados = 0;
+      for (const t of aSubir) {
+        const itemsArr = Array.isArray(t.items) ? t.items : [];
+        const productosTexto = itemsArr.length
+          ? itemsArr.map(i => `(x${i.cantidad}) ${i.nombre}`).join(', ')
+          : String(t.productos || '');
+        const detallePlano = itemsArr.length
+          ? itemsArr.map(i => `(x${i.cantidad}) ${i.nombre} - Q${((parseFloat(i.cantidad) || 1) * (parseFloat(i.precio) || 0)).toFixed(2)}`).join(' | ')
+          : productosTexto;
+
+        const payload = {
+          id: String(t.id),
+          vendedor: VENDEDOR_ACTUAL,
+          cliente: t.cliente || 'Cliente',
+          productos: productosTexto,
+          total: Number(parseFloat(t.total) || 0),
+          fecha: t.fecha || '',
+          detalle: detallePlano,
+          estado: 'Completado'
+        };
+
+        try {
+          enviarVentaASheets(payload);
+          enviados++;
+          await new Promise(resolve => setTimeout(resolve, 250));
+        } catch (e) {
+          console.error('Error al subir tiquete:', e);
+        }
+      }
+
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = textoOriginal || '☁️ Subir Tiquetes del Mes a la Hoja';
+      }
+
+      alert(`✅ Se enviaron ${enviados} tiquete(s) de ${mesSel} a Google Sheets.`);
+      setTimeout(() => sincronizarDesdeNube(true), 1200);
     }
 
     async function sincronizarDesdeNube(refrescarModalActivo = false) {
