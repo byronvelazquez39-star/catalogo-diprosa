@@ -454,7 +454,7 @@
       return dia >= 30;
     }
 
-       function obtenerMetricasMesJorge(claveMes, tks) {
+    function obtenerMetricasMesJorge(claveMes, tks) {
       const tksMes = tks.filter(t => !t.anulado && (t.mesAnio || MES_ACTUAL_CLAVE) === claveMes);
       const rep = REPORTE_OFICIAL_POR_MES[claveMes];
 
@@ -483,10 +483,9 @@
       return {
         ventasMes: Number(ventasMes.toFixed(2)),
         tiquetesMes,
-                horasMes: Number((detHorasMes.horasTrabajadas + HORAS_BASE_JORGE).toFixed(1))
+        horasMes: Number((detHorasMes.horasTrabajadas + HORAS_BASE_JORGE).toFixed(1))
       };
     }
-
 
     function calcularDescuentosQuincenasPorTiquetes(tksMes, valorDia, claveMes) {
       const rep = REPORTE_OFICIAL_POR_MES[claveMes];
@@ -979,24 +978,27 @@ ${detalleTexto}--------------------------------
     }
 
     function abrirModalSueldo() { renderizarModalSueldo(); sincronizarDesdeNube(true); }
-function renderizarModalSueldo() {
-  const { valorDia } = obtenerParametrosMesJorge(MES_ACTUAL_CLAVE);
-  const ahora = new Date();
-  const hoyClave = `${String(ahora.getDate()).padStart(2, "0")}/${String(ahora.getMonth() + 1).padStart(2, "0")}/${ahora.getFullYear()}`;
-  let ventasHoy = 0;
-  const tks = JSON.parse(localStorage.getItem(ticketsKey)) || [];
-  tks.forEach(t => {
-    if (t.anulado) return;
-    const infoFecha = parsearFechaHoraTiquete(t.fecha);
-    const esDeHoy = infoFecha ? infoFecha.claveDia === hoyClave : String(t.fecha || "").includes(ahora.toLocaleDateString('es-GT'));
-    const monto = parseFloat(t.total) || 0;
-    if (esDeHoy && monto > 0) ventasHoy += monto;
-  });
-  document.getElementById('sueldo-valor-dia').innerText = "Q " + valorDia.toFixed(2);
-  document.getElementById('sueldo-dia-hoy').innerText = "Q " + ventasHoy.toFixed(2);
-  document.getElementById('modal-sueldo').style.display = 'flex';
-}
-
+    function renderizarModalSueldo() {
+      const { valorDia } = obtenerParametrosMesJorge(MES_ACTUAL_CLAVE);
+      const ahora = new Date();
+      const diaHoy = ahora.getDate();
+      const mesHoy = ahora.getMonth() + 1;
+      const anioHoy = ahora.getFullYear();
+      let ventasHoy = 0;
+      const tks = JSON.parse(localStorage.getItem(ticketsKey)) || [];
+      tks.forEach(t => {
+        if (t.anulado) return;
+        const m = String(t.fecha || "").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+        const esDeHoy = m
+          ? (parseInt(m[1], 10) === diaHoy && parseInt(m[2], 10) === mesHoy && parseInt(m[3], 10) === anioHoy)
+          : String(t.fecha || "").includes(ahora.toLocaleDateString('es-GT'));
+        const monto = parseFloat(t.total) || 0;
+        if (esDeHoy && monto > 0) ventasHoy += monto;
+      });
+      document.getElementById('sueldo-valor-dia').innerText = "Q " + valorDia.toFixed(2);
+      document.getElementById('sueldo-dia-hoy').innerText = "Q " + ventasHoy.toFixed(2);
+      document.getElementById('modal-sueldo').style.display = 'flex';
+    }
 
     function abrirModalComisiones() { renderizarModalComisiones(); sincronizarDesdeNube(true); }
     function renderizarModalComisiones() {
