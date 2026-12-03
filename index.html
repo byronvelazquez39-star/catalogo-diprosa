@@ -149,6 +149,60 @@
     <a href="https://wa.me/50248502382?text=Hola, me gustaría realizar un pedido del catálogo DIPROSA." class="whatsapp-btn" target="_blank" rel="noopener noreferrer">
         💬 Pedir por WhatsApp
     </a>
+    <div class="grid" id="grid-catalogo"></div>
+
+    <!-- Botón de WhatsApp -->
+    <a href="https://wa.me/50248502382?text=Hola, me gustaría realizar un pedido del catálogo DIPROSA." class="whatsapp-btn" target="_blank" rel="noopener noreferrer">
+        💬 Pedir por WhatsApp
+    </a>
+
+    <script>
+        const API_URL = 'TU_URL_EXEC_AQUI';
+
+        async function cargarDatos() {
+            const grid = document.getElementById('grid-catalogo');
+            try {
+                const res = await fetch(API_URL);
+                const data = await res.json();
+
+                if (!data.ok || !Array.isArray(data.rows)) {
+                    grid.innerHTML = '<p>No se pudieron cargar los datos.</p>';
+                    return;
+                }
+
+                // Filtra filas vacías y separa o muestra registros disponibles
+                const filasValidas = data.rows.filter(fila =>
+                    Array.isArray(fila) && fila.some(celda => String(celda || '').trim() !== '')
+                );
+
+                if (filasValidas.length === 0) {
+                    grid.innerHTML = '<p>Sin registros para mostrar.</p>';
+                    return;
+                }
+
+                grid.innerHTML = filasValidas.map(fila => {
+                    const titulo = String(fila[0] || fila[1] || 'Registro DIPROSA');
+                    const precio = String(fila[2] || fila[1] || '');
+                    const imgUrl = String(fila[3] || '');
+
+                    return `
+                        <div class="card">
+                            <img src="${imgUrl}" alt="${titulo}" loading="lazy" onerror="this.src='https://via.placeholder.com/150?text=Sin+Imagen'">
+                            <h3>${titulo}</h3>
+                            <p class="precio">Q ${precio}</p>
+                        </div>
+                    `;
+                }).join('');
+            } catch (err) {
+                grid.innerHTML = '<p>Error al conectar con el servidor.</p>';
+            }
+        }
+
+        cargarDatos();
+    </script>
+
+</body>
+</html>
 
 </body>
 </html>
