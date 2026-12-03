@@ -316,6 +316,7 @@
     const COMISION_PCT_JORGE = 0.025;
 
     let prestamoJorge = 0.00;
+    let ventasHoyServidor = null;
     let productosBaseCargados = [];
     let productos = [], productosFiltrados = [], limiteActual = 40, carrito = {};
     let tiqueteEditandoId = null;
@@ -751,6 +752,14 @@
         const url = `${urlWebApp}?vendedor=${encodeURIComponent(VENDEDOR_ACTUAL)}&t=${Date.now()}`;
         const res = await fetch(url);
         const json = await res.json();
+
+        if (json && typeof json.ventasHoy !== "undefined" && json.ventasHoy !== null) {
+          const numHoy = Number(String(json.ventasHoy).replace(/[^0-9.-]+/g, ''));
+          if (!isNaN(numHoy)) {
+            ventasHoyServidor = numHoy;
+          }
+        }
+
         const listaNube = Array.isArray(json)
           ? json.map((item, idx) => ({
               id: String(item.id || `${item.fecha || ""}_${item.cliente || ""}_${idx}`),
@@ -762,55 +771,56 @@
             }))
           : (json && json.ok && Array.isArray(json.data) ? json.data : null);
 
-        if (!Array.isArray(listaNube)) return;
+        if (Array.isArray(listaNube)) {
+          const locales = JSON.parse(localStorage.getItem(ticketsKey)) || [];
+          const mapaLocal = new Map(locales.map(t => [String(t.id), t]));
+          const anuladosLocalSet = obtenerAnuladosLocales();
+          const combinados = [];
 
-        const locales = JSON.parse(localStorage.getItem(ticketsKey)) || [];
-        const mapaLocal = new Map(locales.map(t => [String(t.id), t]));
-        const anuladosLocalSet = obtenerAnuladosLocales();
-        const combinados = [];
+          listaNube.forEach(reg => {
+            const idStr = String(reg.id);
+            const previo = mapaLocal.get(idStr);
+            const itemsParseados = parsearItemsDesdeTexto(reg.productos);
+            const itemsFinales = (previo && Array.isArray(previo.items) && previo.items.length > 0)
+              ? previo.items
+              : itemsParseados;
+            const totalCrudo = parseFloat(String(reg.total ?? "0").replace(/q/gi, "").replace(/,/g, "").trim()) || 0;
 
-        listaNube.forEach(reg => {
-          const idStr = String(reg.id);
-          const previo = mapaLocal.get(idStr);
-          const itemsParseados = parsearItemsDesdeTexto(reg.productos);
-          const itemsFinales = (previo && Array.isArray(previo.items) && previo.items.length > 0)
-            ? previo.items
-            : itemsParseados;
-          const totalCrudo = parseFloat(String(reg.total ?? "0").replace(/q/gi, "").replace(/,/g, "").trim()) || 0;
+            const esFantasmaVacio = !previo && totalCrudo === 0 && itemsFinales.length === 0 && !String(reg.productos || "").trim();
+            if (esFantasmaVacio) return;
 
-          const esFantasmaVacio = !previo && totalCrudo === 0 && itemsFinales.length === 0 && !String(reg.productos || "").trim();
-          if (esFantasmaVacio) return;
-
-          const estadoNubeAnulado = String(reg.estado || "").toUpperCase() === "ANULADO";
-          const anulado = estadoNubeAnulado || anuladosLocalSet.has(idStr) || Boolean(previo && previo.anulado);
-          if (anulado) {
-            marcarIdAnuladoLocal(idStr);
-          }
-
-          const totalNum = anulado ? 0 : totalCrudo;
-          combinados.push({
-            id: idStr,
-            fecha: reg.fecha || (previo ? previo.fecha : ""),
-            mesAnio: normalizarMesAnio(reg.fecha || (previo ? previo.fecha : "")),
-            cliente: (reg.cliente && String(reg.cliente).trim()) || (previo ? previo.cliente : "Cliente"),
-            items: itemsFinales,
-            total: totalNum,
-            anulado: anulado,
-            _esNuevoPostCierre: previo ? Boolean(previo._esNuevoPostCierre) : true
-          });
-        });
-
-        locales.forEach(loc => {
-          if (!combinados.some(c => String(c.id) === String(loc.id))) {
-            if (anuladosLocalSet.has(String(loc.id))) {
-              loc.anulado = true;
-              loc.total = 0;
+            const estadoNubeAnulado = String(reg.estado || "").toUpperCase() === "ANULADO";
+            const anulado = estadoNubeAnulado || anuladosLocalSet.has(idStr) || Boolean(previo && previo.anulado);
+            if (anulado) {
+              marcarIdAnuladoLocal(idStr);
             }
-            combinados.push(loc);
-          }
-        });
 
-        localStorage.setItem(ticketsKey, JSON.stringify(combinados));
+            const totalNum = anulado ? 0 : totalCrudo;
+            combinados.push({
+              id: idStr,
+              fecha: reg.fecha || (previo ? previo.fecha : ""),
+              mesAnio: normalizarMesAnio(reg.fecha || (previo ? previo.fecha : "")),
+              cliente: (reg.cliente && String(reg.cliente).trim()) || (previo ? previo.cliente : "Cliente"),
+              items: itemsFinales,
+              total: totalNum,
+              anulado: anulado,
+              _esNuevoPostCierre: previo ? Boolean(previo._esNuevoPostCierre) : true
+            });
+          });
+
+          locales.forEach(loc => {
+            if (!combinados.some(c => String(c.id) === String(loc.id))) {
+              if (anuladosLocalSet.has(String(loc.id))) {
+                loc.anulado = true;
+                loc.total = 0;
+              }
+              combinados.push(loc);
+            }
+          });
+
+          localStorage.setItem(ticketsKey, JSON.stringify(combinados));
+        }
+
         if (refrescarModalActivo) {
           if (document.getElementById('modal-metas').style.display === 'flex') renderizarModalMetas();
           if (document.getElementById('modal-sueldo').style.display === 'flex') renderizarModalSueldo();
@@ -984,11 +994,14 @@ ${detalleTexto}--------------------------------
       const bono = (pasoCuota && sinDeficitVenta) ? BONO_META_JORGE : 0;
       const netoMensual = Math.max(0, Number((SUELDO_BASE_JORGE + comision + bono - descTotal - prestamoJorge).toFixed(2)));
 
-      let ventasHoy = 0, tqHoy = 0;
+      let ventasHoy = (ventasHoyServidor !== null && !isNaN(ventasHoyServidor)) ? ventasHoyServidor : 0, tqHoy = 0;
       let hoyStr = new Date().toLocaleDateString('es-GT');
       let fechaActualStr = new Date().toLocaleDateString('es-GT', { dateStyle: 'medium' });
       tksMes.forEach(t => {
-        if (t.fecha && t.fecha.includes(hoyStr)) { ventasHoy += parseFloat(t.total) || 0; tqHoy += 1; }
+        if (t.fecha && t.fecha.includes(hoyStr)) {
+          if (ventasHoyServidor === null || isNaN(ventasHoyServidor)) ventasHoy += parseFloat(t.total) || 0;
+          tqHoy += 1;
+        }
       });
 
       let cuotaK = "Q" + (cuotaMensual / 1000).toFixed(1).replace(/\.0$/, "") + "k";
@@ -1047,21 +1060,27 @@ ${detalleTexto}--------------------------------
     function abrirModalSueldo() { renderizarModalSueldo(); sincronizarDesdeNube(true); }
     function renderizarModalSueldo() {
       const { valorDia } = obtenerParametrosMesJorge(MES_ACTUAL_CLAVE);
-      const ahora = new Date();
-      const diaHoy = ahora.getDate();
-      const mesHoy = ahora.getMonth() + 1;
-      const anioHoy = ahora.getFullYear();
       let ventasHoy = 0;
-      const tks = JSON.parse(localStorage.getItem(ticketsKey)) || [];
-      tks.forEach(t => {
-        if (t.anulado) return;
-        const m = String(t.fecha || "").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-        const esDeHoy = m
-          ? (parseInt(m[1], 10) === diaHoy && parseInt(m[2], 10) === mesHoy && parseInt(m[3], 10) === anioHoy)
-          : String(t.fecha || "").includes(ahora.toLocaleDateString('es-GT'));
-        const monto = parseFloat(t.total) || 0;
-        if (esDeHoy && monto > 0) ventasHoy += monto;
-      });
+
+      if (ventasHoyServidor !== null && !isNaN(ventasHoyServidor)) {
+        ventasHoy = ventasHoyServidor;
+      } else {
+        const ahora = new Date();
+        const diaHoy = ahora.getDate();
+        const mesHoy = ahora.getMonth() + 1;
+        const anioHoy = ahora.getFullYear();
+        const tks = JSON.parse(localStorage.getItem(ticketsKey)) || [];
+        tks.forEach(t => {
+          if (t.anulado) return;
+          const m = String(t.fecha || "").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+          const esDeHoy = m
+            ? (parseInt(m[1], 10) === diaHoy && parseInt(m[2], 10) === mesHoy && parseInt(m[3], 10) === anioHoy)
+            : String(t.fecha || "").includes(ahora.toLocaleDateString('es-GT'));
+          const monto = parseFloat(t.total) || 0;
+          if (esDeHoy && monto > 0) ventasHoy += monto;
+        });
+      }
+
       document.getElementById('sueldo-valor-dia').innerText = "Q " + valorDia.toFixed(2);
       document.getElementById('sueldo-dia-hoy').innerText = "Q " + ventasHoy.toFixed(2);
       document.getElementById('modal-sueldo').style.display = 'flex';
