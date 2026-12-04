@@ -167,10 +167,10 @@
         <div style="margin-top: 6px; display: flex; gap: 4px; align-items: center; justify-content: center;">
           <span style="font-size: 10px; color: #9ca3af;">Mes:</span>
           <select id="filtro-mes" onchange="abrirModalHistorial()" style="background:#333; color:white; border:1px solid #555; padding:3px; border-radius:4px; font-size:11px;">
-            <option value="10/2026">Octubre 2026 (Actual)</option>
-            <option value="09/2026">Septiembre 2026</option>
-            <option value="11/2026">Noviembre 2026</option>
             <option value="12/2026">Diciembre 2026</option>
+            <option value="11/2026">Noviembre 2026</option>
+            <option value="10/2026">Octubre 2026</option>
+            <option value="09/2026">Septiembre 2026</option>
           </select>
         </div>
       </div>
@@ -258,7 +258,9 @@
     const storageKey = "carrito_diprosa_estuardo_v1";
     const ticketsKey = "diprosa_tickets_estuardo_v1";
     const telefonoCorporativo = "50248502382";
-    const MES_ACTUAL_CLAVE = "10/2026";
+    const VENDEDOR_ACTUAL = "Estuardo";
+    const MES_ACTUAL_CLAVE = "12/2026";
+    const urlWebApp = "https://script.google.com/macros/s/AKfycbxIVccsGCTC0CMFR0FrJhksKqm-gpMl5CjIj-kP7-suR-j3D2QQry_bC3UWz07PCC0kag/exec";
     
     const SALDO_INICIAL_ESTUARDO = 41865.03;
     const TIQUETES_BASE_ESTUARDO = 133;
@@ -287,11 +289,84 @@
       {nombre: "1 ciento bolsa para basura # 2 para dar Q.1.00", precio: 50.00}
     ];
 
+    function normalizarProductos(lista) {
+      if (!Array.isArray(lista)) return [];
+      return lista.map(i => {
+        if (!i || typeof i !== "object") return null;
+        const nombre = String(i.nombre || i.producto || i.Nombre || i.Producto || "").trim();
+        const rawPrecio = i.precio ?? i.Precio ?? i.pvp ?? 0;
+        const precio = parseFloat(String(rawPrecio).replace(/[^0-9.-]/g, ""));
+        if (!nombre || isNaN(precio)) return null;
+        return { nombre, precio };
+      }).filter(Boolean);
+    }
+
+    async function cargarInventarioEstuardo() {
+      productos = [...productosRespaldo];
+      productosFiltrados = [...productos];
+      renderizarCatalogo();
+      actualizarUIResumen();
+
+      try {
+        const resJson = await fetch('productos.json?v=' + Date.now());
+        if (resJson.ok) {
+          const dataJson = await resJson.json();
+          const listaJson = Array.isArray(dataJson) ? dataJson : (dataJson.productos || dataJson.items || []);
+          const mapeadosJson = normalizarProductos(listaJson);
+          if (mapeadosJson.length > 0) {
+            productos = mapeadosJson;
+            productosFiltrados = [...productos];
+            renderizarCatalogo();
+          }
+        }
+      } catch (e) {}
+
+      if (productos.length <= productosRespaldo.length) {
+        try {
+          const resCsv = await fetch('catalogo.csv?v=' + Date.now());
+          if (resCsv.ok) {
+            const textoCsv = await resCsv.text();
+            const lineas = textoCsv.split(/\r?\n/).filter(l => l.trim());
+            const mapeadosCsv = [];
+            lineas.forEach((linea, idx) => {
+              const sep = linea.includes(";") ? ";" : ",";
+              const partes = linea.split(sep).map(c => c.replace(/^"|"$/g, "").trim());
+              const nombre = partes[0] || "";
+              const precio = parseFloat((partes[1] || "0").replace(/[^0-9.-]/g, ""));
+              if (idx === 0 && /nombre|producto/i.test(nombre) && isNaN(precio)) return;
+              if (nombre && !isNaN(precio)) mapeadosCsv.push({ nombre, precio });
+            });
+            if (mapeadosCsv.length > 0) {
+              productos = mapeadosCsv;
+              productosFiltrados = [...productos];
+              renderizarCatalogo();
+            }
+          }
+        } catch (e) {}
+      }
+
+      try {
+        const resApp = await fetch(urlWebApp + "?accion=productos&vendedor=" + encodeURIComponent(VENDEDOR_ACTUAL));
+        if (resApp.ok) {
+          const dataApp = await resApp.json();
+          const listaApp = Array.isArray(dataApp) ? dataApp : (dataApp.productos || []);
+          const mapeadosApp = normalizarProductos(listaApp);
+          if (mapeadosApp.length > 0) {
+            const mapaRemoto = new Map(mapeadosApp.map(p => [p.nombre.toLowerCase(), p.precio]));
+            productos = productos.map(p => {
+              const rem = mapaRemoto.get(p.nombre.toLowerCase());
+              return typeof rem === "number" && rem > 0 ? { ...p, precio: rem } : p;
+            });
+            filtrarDebounce();
+          }
+        }
+      } catch (e) {}
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
-      fetch('productos.json?v=' + new Date().getTime())
-        .then(res => res.json())
-        .then(data => { productos = data; productosFiltrados = data; renderizarCatalogo(); actualizarUIResumen(); })
-        .catch(() => { productos = productosRespaldo; productosFiltrados = productos; renderizarCatalogo(); actualizarUIResumen(); });
+      const selMes = document.getElementById('filtro-mes');
+      if (selMes && !selMes.value) selMes.value = MES_ACTUAL_CLAVE;
+      cargarInventarioEstuardo();
     });
 
     function renderizarCatalogo() {
@@ -392,12 +467,20 @@
         detalleTexto += `• (x${item.cantidad}) ${item.nombre} - Q${s.toFixed(2)}\n`;
       }
       
-      tks.push({ id: Date.now(), fecha: fechaHoraActual, mesAnio: mesAnioKey, cliente: r, items: arr, total: sub, anulado: false });
+      const tk = { id: Date.now(), fecha: fechaHoraActual, mesAnio: mesAnioKey, cliente: r, vendedor: VENDEDOR_ACTUAL, items: arr, total: sub, anulado: false };
+      tks.push(tk);
       localStorage.setItem(ticketsKey, JSON.stringify(tks));
 
-      let mensajeWsp = `*DISTRIBUIDORA DIPROSA*\n📦 *Vendedor:* Estuardo\n👤 *Cliente:* ${r}\n📅 *Fecha/Hora:* ${fechaHoraActual}\n--------------------------------\n${detalleTexto}--------------------------------\n*Total a Pagar: Q${sub.toFixed(2)}*\n¡Hola! Confirmo este pedido para despacho.`;
+      fetch(urlWebApp, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ accion: "guardar_ticket", vendedor: VENDEDOR_ACTUAL, ticket: tk })
+      }).catch(() => {});
 
-      window.open(`https://api.whatsapp.com/send?phone=${telefonoCorporativo}&text=` + encodeURIComponent(mensajeWsp), '_blank');
+      let mensajeWsp = `*DISTRIBUIDORA DIPROSA*\n📦 *Vendedor:* ${VENDEDOR_ACTUAL}\n👤 *Cliente:* ${r}\n📅 *Fecha/Hora:* ${fechaHoraActual}\n--------------------------------\n${detalleTexto}--------------------------------\n*Total a Pagar: Q${sub.toFixed(2)}*\n¡Hola! Confirmo este pedido para despacho.`;
+
+      window.open(`https://wa.me/${telefonoCorporativo}?text=` + encodeURIComponent(mensajeWsp), '_blank');
       
       carrito = {}; 
       localStorage.removeItem(storageKey);
@@ -427,9 +510,9 @@
       let deficitTq = Math.max(0, META_TIQUETES_ESTUARDO - tqMes);
       let deficitHoras = Math.max(0, META_HORAS_ESTUARDO - HORAS_BASE_ESTUARDO);
 
-      let mensajeCierre = `📊 *REPORTE DE CIERRE - DIPROSA* 📊\n👤 *Vendedor:* Estuardo\n📅 *Fecha:* ${fechaActualStr}\n----------------------------------------\n☀️ *RESUMEN DE HOY:* \n• Ventas: *Q ${ventasHoy.toFixed(2)}*\n• Tiquetes: *${tqHoy}*\n----------------------------------------\n📈 *ACUMULADO DEL MES:* \n• Total: Q ${ventasMes.toFixed(2)} / Q81k (Faltante: Q ${deficitVentas.toFixed(2)})\n• Tiquetes: ${tqMes} / 324 Tq (Faltante: ${deficitTq})\n• Horas: ${HORAS_BASE_ESTUARDO.toFixed(1)} / 189 Hrs (Faltante: ${deficitHoras.toFixed(1)} hrs)\n----------------------------------------`;
+      let mensajeCierre = `📊 *REPORTE DE CIERRE - DIPROSA* 📊\n👤 *Vendedor:* ${VENDEDOR_ACTUAL}\n📅 *Fecha:* ${fechaActualStr}\n----------------------------------------\n☀️ *RESUMEN DE HOY:* \n• Ventas: *Q ${ventasHoy.toFixed(2)}*\n• Tiquetes: *${tqHoy}*\n----------------------------------------\n📈 *ACUMULADO DEL MES:* \n• Total: Q ${ventasMes.toFixed(2)} / Q81k (Faltante: Q ${deficitVentas.toFixed(2)})\n• Tiquetes: ${tqMes} / 324 Tq (Faltante: ${deficitTq})\n• Horas: ${HORAS_BASE_ESTUARDO.toFixed(1)} / 189 Hrs (Faltante: ${deficitHoras.toFixed(1)} hrs)\n----------------------------------------`;
 
-      window.open(`https://api.whatsapp.com/send?phone=${telefonoCorporativo}&text=` + encodeURIComponent(mensajeCierre), '_blank');
+      window.open(`https://wa.me/${telefonoCorporativo}?text=` + encodeURIComponent(mensajeCierre), '_blank');
     }
 
     function abrirModalMetas() {
@@ -488,14 +571,12 @@
       let comisionSuperavit = 0;
       let bonoMeta = 0;
 
-      // Del 1 al 15 es libre. Del 16 en adelante se descuenta déficit de la base.
       if (diaDelMes >= 16) {
         let diasDescuento = deficit / CUOTA_DIARIA_VENTAS;
         descuento = parseFloat((diasDescuento * SUELDO_DIARIO).toFixed(2));
         if (descuento > QUINCENA_BASE) descuento = QUINCENA_BASE;
       }
 
-      // Al llegar al cierre de mes (día 27 en adelante)
       if (diaDelMes >= 27) {
         comisionSuperavit = parseFloat((superavit * 0.025).toFixed(2)); 
 
