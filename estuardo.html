@@ -150,7 +150,7 @@
           </label>
         </div>
       </div>
-      <button class="btn-modal-wa" style="background:#16a34a;margin-bottom:6px;" onclick="descargarConsolidadoExcelRango()">📊 Descargar Consolidado Excel (.CSV)</button>
+      <button class="btn-modal-wa" style="background:#16a34a;margin-bottom:6px;" onclick="descargarConsolidadoExcelRango()">📊 Descargar Consolidado Excel</button>
       <button class="btn-modal-print" style="margin-bottom:6px;" onclick="imprimirReporteMesActual()">🖨️ Imprimir Consolidado de Compras</button>
       <button id="btn-sync-tickets-nube" class="btn-modal-wa" style="background:#10b981;margin-bottom:8px;" onclick="subirTiquetesMesASheets()">☁️ Subir Tiquetes del Mes a la Hoja</button>
       <div id="lista-historial-tiquetes" style="max-height:180px;overflow-y:auto;"></div>
@@ -425,32 +425,74 @@
       const mesSel = document.getElementById("filtro-mes")?.value || MES_ACTUAL_CLAVE;
       const etiquetaRango = (desdeVal || hastaVal) ? `${desdeVal || "Inicio"} a ${hastaVal || "Fin"}` : `Mes ${mesSel}`;
 
-      const escCsv = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
-      const sep = ";";
-      const filas = [
-        [escCsv("Vendedor"), escCsv(VENDEDOR_ACTUAL), escCsv("Rango"), escCsv(etiquetaRango)],
-        [escCsv("Tiquetes válidos"), escCsv(cons.totalTiquetes), escCsv("Total General (Q)"), escCsv(cons.totalGeneral.toFixed(2))],
-        [],
-        [escCsv("Producto"), escCsv("Cantidad Total"), escCsv("Precio Unitario (Q)"), escCsv("Subtotal (Q)")]
-      ];
+      const escHtml = (v) => String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
 
-      cons.productos.forEach(p => {
-        filas.push([escCsv(p.nombre), escCsv(p.cantidad), escCsv(p.precioUnitario.toFixed(2)), escCsv(p.subtotal.toFixed(2))]);
-      });
+      const totalCantidades = cons.productos.reduce((s, p) => s + (Number(p.cantidad) || 0), 0);
 
-      filas.push([
-        escCsv("TOTAL GENERAL"),
-        escCsv(cons.productos.reduce((s, p) => s + p.cantidad, 0)),
-        escCsv(""),
-        escCsv(cons.totalGeneral.toFixed(2))
-      ]);
+      const filasProductosHtml = cons.productos.map(p => `
+        <tr>
+          <td style="border:1px solid #cbd5e1;padding:6px;">${escHtml(p.nombre)}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;text-align:center;">${Number(p.cantidad) || 0}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;text-align:right;">${(Number(p.precioUnitario) || 0).toFixed(2)}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;text-align:right;">${(Number(p.subtotal) || 0).toFixed(2)}</td>
+        </tr>
+      `).join("");
 
-      const csvContent = "\uFEFF" + filas.map(r => r.join(sep)).join("\r\n");
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const htmlExcel = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:x="urn:schemas-microsoft-com:office:excel"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta http-equiv="content-type" content="application/vnd.ms-excel; charset=UTF-8">
+          <meta charset="UTF-8">
+        </head>
+        <body style="font-family:Arial,sans-serif;font-size:11pt;">
+          <table border="1" cellspacing="0" cellpadding="5" style="border-collapse:collapse;width:100%;">
+            <tr>
+              <td colspan="4" style="background:#0f172a;color:#ffffff;font-weight:bold;text-align:center;">
+                CONSOLIDADO DE VENTAS - DIPROSA
+              </td>
+            </tr>
+            <tr>
+              <td style="font-weight:bold;background:#f1f5f9;">Vendedor</td>
+              <td>${escHtml(VENDEDOR_ACTUAL)}</td>
+              <td style="font-weight:bold;background:#f1f5f9;">Rango</td>
+              <td>${escHtml(etiquetaRango)}</td>
+            </tr>
+            <tr>
+              <td style="font-weight:bold;background:#f1f5f9;">Tiquetes válidos</td>
+              <td>${cons.totalTiquetes}</td>
+              <td style="font-weight:bold;background:#f1f5f9;">Total General (Q)</td>
+              <td style="font-weight:bold;">${cons.totalGeneral.toFixed(2)}</td>
+            </tr>
+            <tr><td colspan="4" style="border:none;height:8px;"></td></tr>
+            <tr style="background:#e2e8f0;font-weight:bold;">
+              <th style="border:1px solid #94a3b8;padding:6px;text-align:left;">Producto</th>
+              <th style="border:1px solid #94a3b8;padding:6px;text-align:center;">Cantidad Total</th>
+              <th style="border:1px solid #94a3b8;padding:6px;text-align:right;">Precio Unitario (Q)</th>
+              <th style="border:1px solid #94a3b8;padding:6px;text-align:right;">Subtotal (Q)</th>
+            </tr>
+            ${filasProductosHtml}
+            <tr style="background:#f8fafc;font-weight:bold;">
+              <td style="border:1px solid #94a3b8;padding:6px;">TOTAL GENERAL</td>
+              <td style="border:1px solid #94a3b8;padding:6px;text-align:center;">${totalCantidades}</td>
+              <td style="border:1px solid #94a3b8;padding:6px;text-align:right;"></td>
+              <td style="border:1px solid #94a3b8;padding:6px;text-align:right;">${cons.totalGeneral.toFixed(2)}</td>
+            </tr>
+          </table>
+        </body>
+        </html>
+      `.trim();
+
+      const blob = new Blob(["\uFEFF", htmlExcel], { type: "application/vnd.ms-excel;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `consolidado_${VENDEDOR_ACTUAL.toLowerCase()}_${etiquetaRango.replace(/[^a-zA-Z0-9_-]+/g, "_")}.csv`;
+      a.download = `consolidado_${VENDEDOR_ACTUAL.toLowerCase()}_${etiquetaRango.replace(/[^a-zA-Z0-9_-]+/g, "_")}.xls`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
