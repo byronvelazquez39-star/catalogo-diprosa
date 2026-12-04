@@ -371,16 +371,59 @@
       productosBaseCargados = [...productosRespaldo];
       reconstruirListaProductos();
       actualizarBarraCarrito();
+
+      try {
+        const resJson = await fetch("./productos.json?v=" + Date.now());
+        if (resJson.ok) {
+          const dataJson = await resJson.json();
+          const listaJson = Array.isArray(dataJson) ? dataJson : (dataJson.productos || dataJson.items || []);
+          const mapeadosJson = listaJson.map(i => ({
+            nombre: i.nombre || i.producto || i.Nombre || i.Producto || "",
+            precio: parseFloat(i.precio ?? i.Precio ?? i.pvp ?? 0) || 0
+          })).filter(p => p.nombre);
+          if (mapeadosJson.length > 0) {
+            productosBaseCargados = mapeadosJson;
+            reconstruirListaProductos();
+          }
+        }
+      } catch (e) {}
+
+      if (productosBaseCargados.length <= productosRespaldo.length) {
+        try {
+          const resCsv = await fetch("./catalogo.csv?v=" + Date.now());
+          if (resCsv.ok) {
+            const textoCsv = await resCsv.text();
+            const lineas = textoCsv.split(/\r?\n/).filter(l => l.trim());
+            const mapeadosCsv = [];
+            lineas.forEach((linea, idx) => {
+              const sep = linea.includes(";") ? ";" : ",";
+              const partes = linea.split(sep).map(c => c.replace(/^"|"$/g, "").trim());
+              const nombre = partes[0] || "";
+              const precio = parseFloat((partes[1] || "0").replace(/[^0-9.-]/g, ""));
+              if (idx === 0 && /nombre|producto/i.test(nombre) && isNaN(precio)) return;
+              if (nombre && !isNaN(precio)) mapeadosCsv.push({ nombre, precio });
+            });
+            if (mapeadosCsv.length > 0) {
+              productosBaseCargados = mapeadosCsv;
+              reconstruirListaProductos();
+            }
+          }
+        } catch (e) {}
+      }
+
       try {
         const res = await fetch(urlWebApp + "?accion=productos&vendedor=" + encodeURIComponent(VENDEDOR_ACTUAL));
         if (res.ok) {
           const data = await res.json();
           const lista = Array.isArray(data) ? data : (data.productos || []);
           if (lista.length > 0) {
-            productosBaseCargados = lista.map(i => ({
-              nombre: i.nombre || i.producto || "",
-              precio: parseFloat(i.precio) || 0
-            })).filter(p => p.nombre);
+            const preciosRemotos = new Map(
+              lista.map(i => [normalizarTexto(i.nombre || i.producto || ""), parseFloat(i.precio) || 0])
+            );
+            productosBaseCargados = productosBaseCargados.map(p => {
+              const rem = preciosRemotos.get(normalizarTexto(p.nombre));
+              return typeof rem === "number" && rem > 0 ? { ...p, precio: rem } : p;
+            });
             reconstruirListaProductos();
           }
           if (data && typeof data.ventasHoy === "number") ventasHoyServidor = data.ventasHoy;
