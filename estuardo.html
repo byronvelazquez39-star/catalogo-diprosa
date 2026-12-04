@@ -131,12 +131,44 @@
   <div id="modal-menu-extra" class="modal-menu">
     <div class="menu-content">
       <div class="ticket-header"><h3>⚙️ MENÚ DE OPCIONES</h3></div>
+      <button class="btn-menu-opcion" style="background:#7c3aed;" onclick="document.getElementById('modal-menu-extra').style.display='none'; abrirModalAgregarProducto();">➕ Agregar Producto</button>
+      <button class="btn-menu-opcion" style="background:#b91c1c;" onclick="document.getElementById('modal-menu-extra').style.display='none'; abrirModalEliminarProducto();">🗑️ Eliminar / Ocultar Productos</button>
       <button class="btn-menu-opcion" style="background:#0284c7;" onclick="document.getElementById('modal-menu-extra').style.display='none'; abrirModalMetas();">📊 Ver Metas - Estuardo</button>
       <button class="btn-menu-opcion" style="background:#059669;" onclick="document.getElementById('modal-menu-extra').style.display='none'; abrirModalSueldo();">💰 Sueldo y Día</button>
       <button class="btn-menu-opcion" style="background:#d97706;" onclick="document.getElementById('modal-menu-extra').style.display='none'; abrirModalComisiones();">📈 Estado Quincena / Cierre</button>
       <button class="btn-menu-opcion" style="background:#4b5563;" onclick="document.getElementById('modal-menu-extra').style.display='none'; abrirModalHistorial();">📂 Tiquetes y Reportes Mes</button>
       <button class="btn-menu-opcion" style="background:#25d366; color:#000; font-weight:bold;" onclick="document.getElementById('modal-menu-extra').style.display='none'; enviarReporteCierreWsp();">📤 Enviar Cierre a Don Byron</button>
       <button class="btn-close" onclick="document.getElementById('modal-menu-extra').style.display='none'">Cerrar Menú</button>
+    </div>
+  </div>
+
+  <div id="modal-agregar-producto" class="modal">
+    <div class="modal-content">
+      <div class="ticket-header">
+        <h3 style="color:#a78bfa; font-size:13px;">➕ INGRESAR PRODUCTO NUEVO</h3>
+        <p style="font-size:10px; color:#9ca3af; margin:2px 0 0;">Candado activo: bloquea productos repetidos</p>
+      </div>
+      <label style="font-size:11px; color:#d1d5db; display:block; margin-bottom:3px;">Nombre o detalle del producto:</label>
+      <input type="text" id="nuevo-prod-nombre" class="client-input" placeholder="Ej: Cubata guaraná (24 latas) para dar Q.6.00">
+      <label style="font-size:11px; color:#d1d5db; display:block; margin-bottom:3px;">Precio en Quetzales (Q):</label>
+      <input type="text" inputmode="decimal" id="nuevo-prod-precio" class="client-input" placeholder="Ej: 110 o 26.50">
+      <button class="btn-modal-wa" style="background:#7c3aed;" onclick="guardarProductoManual()">💾 Guardar Producto</button>
+      <button class="btn-modal-print" style="background:#374151;" onclick="copiarJsonProductos()">📋 Copiar JSON para GitHub</button>
+      <div id="estado-nuevo-prod" style="font-size:10px; color:#34d399; text-align:center; margin-top:6px;"></div>
+      <button class="btn-close" onclick="document.getElementById('modal-agregar-producto').style.display='none'">Cerrar</button>
+    </div>
+  </div>
+
+  <div id="modal-eliminar-producto" class="modal">
+    <div class="modal-content">
+      <div class="ticket-header">
+        <h3 style="color:#f87171; font-size:13px;">🗑️ FILTRO PARA ELIMINAR PRODUCTOS</h3>
+        <p style="font-size:10px; color:#9ca3af; margin:2px 0 0;">Filtra por nombre o precio y oculta los que no quieras</p>
+      </div>
+      <input type="text" id="filtro-eliminar-texto" class="client-input" placeholder="🔍 Filtrar producto a quitar..." oninput="renderizarListaEliminar()">
+      <div id="lista-eliminar-productos" style="max-height:220px; overflow-y:auto; margin-bottom:8px;"></div>
+      <button class="btn-close" style="background:#1f2937; border:1px solid #4b5563;" onclick="restaurarProductosOcultos()">♻️ Restaurar Ocultos (<span id="cant-ocultos-lbl">0</span>)</button>
+      <button class="btn-close" onclick="document.getElementById('modal-eliminar-producto').style.display='none'">Cerrar</button>
     </div>
   </div>
 
@@ -257,6 +289,8 @@
   <script>
     const storageKey = "carrito_diprosa_estuardo_v1";
     const ticketsKey = "diprosa_tickets_estuardo_v1";
+    const customProductsKey = "diprosa_productos_extra_estuardo_v1";
+    const hiddenProductsKey = "diprosa_productos_ocultos_estuardo_v1";
     const telefonoCorporativo = "50248502382";
     const VENDEDOR_ACTUAL = "Estuardo";
     const MES_ACTUAL_CLAVE = "12/2026";
@@ -277,7 +311,7 @@
     const SUELDO_DIARIO = SUELDO_BASE_ESTUARDO / DIAS_TRABAJO_MES; // ~Q133.33
     const CUOTA_DIARIA_VENTAS = META_VENTAS_ESTUARDO / DIAS_TRABAJO_MES; // ~Q3,000.00
 
-    let productos = [], productosFiltrados = [], limiteActual = 40, carrito = {};
+    let productosBaseCargados = [], productos = [], productosFiltrados = [], limiteActual = 40, carrito = {};
     let tiqueteEditandoId = null;
 
     try { carrito = JSON.parse(localStorage.getItem(storageKey)) || {}; } catch(e) { carrito = {}; }
@@ -288,6 +322,10 @@
       {nombre: "1 caja mazola margarina de 5 unidades para dar Q.3.00", precio: 11.50},
       {nombre: "1 ciento bolsa para basura # 2 para dar Q.1.00", precio: 50.00}
     ];
+
+    function normalizarTexto(txt) {
+      return String(txt || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+    }
 
     function normalizarProductos(lista) {
       if (!Array.isArray(lista)) return [];
@@ -301,10 +339,24 @@
       }).filter(Boolean);
     }
 
+    function reconstruirListaProductos() {
+      let extras = [], ocultos = [];
+      try { extras = JSON.parse(localStorage.getItem(customProductsKey)) || []; } catch (e) {}
+      try { ocultos = JSON.parse(localStorage.getItem(hiddenProductsKey)) || []; } catch (e) {}
+      const setOcultos = new Set(ocultos.map(normalizarTexto));
+      const mapa = new Map();
+      [...productosBaseCargados, ...extras].forEach(p => {
+        if (p && p.nombre && !setOcultos.has(normalizarTexto(p.nombre))) {
+          mapa.set(normalizarTexto(p.nombre), { nombre: String(p.nombre).trim(), precio: Number(p.precio) || 0 });
+        }
+      });
+      productos = [...mapa.values()];
+      filtrarDebounce();
+    }
+
     async function cargarInventarioEstuardo() {
-      productos = [...productosRespaldo];
-      productosFiltrados = [...productos];
-      renderizarCatalogo();
+      productosBaseCargados = [...productosRespaldo];
+      reconstruirListaProductos();
       actualizarUIResumen();
 
       try {
@@ -314,14 +366,13 @@
           const listaJson = Array.isArray(dataJson) ? dataJson : (dataJson.productos || dataJson.items || []);
           const mapeadosJson = normalizarProductos(listaJson);
           if (mapeadosJson.length > 0) {
-            productos = mapeadosJson;
-            productosFiltrados = [...productos];
-            renderizarCatalogo();
+            productosBaseCargados = mapeadosJson;
+            reconstruirListaProductos();
           }
         }
       } catch (e) {}
 
-      if (productos.length <= productosRespaldo.length) {
+      if (productosBaseCargados.length <= productosRespaldo.length) {
         try {
           const resCsv = await fetch('catalogo.csv?v=' + Date.now());
           if (resCsv.ok) {
@@ -337,9 +388,8 @@
               if (nombre && !isNaN(precio)) mapeadosCsv.push({ nombre, precio });
             });
             if (mapeadosCsv.length > 0) {
-              productos = mapeadosCsv;
-              productosFiltrados = [...productos];
-              renderizarCatalogo();
+              productosBaseCargados = mapeadosCsv;
+              reconstruirListaProductos();
             }
           }
         } catch (e) {}
@@ -352,12 +402,12 @@
           const listaApp = Array.isArray(dataApp) ? dataApp : (dataApp.productos || []);
           const mapeadosApp = normalizarProductos(listaApp);
           if (mapeadosApp.length > 0) {
-            const mapaRemoto = new Map(mapeadosApp.map(p => [p.nombre.toLowerCase(), p.precio]));
-            productos = productos.map(p => {
-              const rem = mapaRemoto.get(p.nombre.toLowerCase());
+            const mapaRemoto = new Map(mapeadosApp.map(p => [normalizarTexto(p.nombre), p.precio]));
+            productosBaseCargados = productosBaseCargados.map(p => {
+              const rem = mapaRemoto.get(normalizarTexto(p.nombre));
               return typeof rem === "number" && rem > 0 ? { ...p, precio: rem } : p;
             });
-            filtrarDebounce();
+            reconstruirListaProductos();
           }
         }
       } catch (e) {}
@@ -369,6 +419,87 @@
       cargarInventarioEstuardo();
     });
 
+    function abrirModalAgregarProducto() {
+      document.getElementById('nuevo-prod-nombre').value = "";
+      document.getElementById('nuevo-prod-precio').value = "";
+      document.getElementById('estado-nuevo-prod').textContent = "";
+      document.getElementById('modal-agregar-producto').style.display = 'flex';
+    }
+
+    function guardarProductoManual() {
+      const nombre = document.getElementById('nuevo-prod-nombre').value.trim();
+      const precio = parseFloat(document.getElementById('nuevo-prod-precio').value);
+      const est = document.getElementById('estado-nuevo-prod');
+      if (!nombre || isNaN(precio) || precio <= 0) {
+        est.style.color = "#f87171";
+        est.textContent = "⚠️ Ingresa nombre y precio válido.";
+        return;
+      }
+      if (productos.some(p => normalizarTexto(p.nombre) === normalizarTexto(nombre))) {
+        est.style.color = "#f87171";
+        est.textContent = "🔒 Candado activo: ese producto ya existe.";
+        return;
+      }
+      let extras = [];
+      try { extras = JSON.parse(localStorage.getItem(customProductsKey)) || []; } catch (e) {}
+      extras.push({ nombre, precio: Number(precio) });
+      localStorage.setItem(customProductsKey, JSON.stringify(extras));
+      reconstruirListaProductos();
+      document.getElementById('nuevo-prod-nombre').value = "";
+      document.getElementById('nuevo-prod-precio').value = "";
+      est.style.color = "#34d399";
+      est.textContent = "✅ Producto guardado.";
+    }
+
+    function copiarJsonProductos() {
+      const texto = JSON.stringify(productos, null, 2);
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).catch(() => {});
+      const est = document.getElementById('estado-nuevo-prod');
+      if (est) { est.style.color = "#38bdf8"; est.textContent = "📋 JSON listo para copiar."; }
+    }
+
+    function abrirModalEliminarProducto() {
+      document.getElementById('filtro-eliminar-texto').value = "";
+      renderizarListaEliminar();
+      document.getElementById('modal-eliminar-producto').style.display = 'flex';
+    }
+
+    function renderizarListaEliminar() {
+      const q = normalizarTexto(document.getElementById('filtro-eliminar-texto').value);
+      const cont = document.getElementById('lista-eliminar-productos');
+      let ocultos = [];
+      try { ocultos = JSON.parse(localStorage.getItem(hiddenProductsKey)) || []; } catch (e) {}
+      const lbl = document.getElementById('cant-ocultos-lbl');
+      if (lbl) lbl.textContent = ocultos.length;
+      const lista = productos.filter(p => !q || normalizarTexto(p.nombre).includes(q) || String(p.precio).includes(q));
+      if (!lista.length) {
+        cont.innerHTML = '<p style="color:#9ca3af;text-align:center;">Sin coincidencias.</p>';
+        return;
+      }
+      cont.innerHTML = lista.slice(0, 50).map(p => {
+        const b64 = btoa(unescape(encodeURIComponent(p.nombre)));
+        return `<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333;padding:5px 0;gap:6px;"><span style="font-size:11px;">${p.nombre} <strong>(Q ${p.precio.toFixed(2)})</strong></span><button onclick="ocultarProductoManualB64('${b64}')" style="background:#b91c1c;color:#fff;border:none;border-radius:4px;padding:4px 8px;font-size:10px;cursor:pointer;">Ocultar</button></div>`;
+      }).join("");
+    }
+
+    function ocultarProductoManualB64(b64) {
+      const nombre = decodeURIComponent(escape(atob(b64)));
+      let ocultos = [];
+      try { ocultos = JSON.parse(localStorage.getItem(hiddenProductsKey)) || []; } catch (e) {}
+      if (!ocultos.some(n => normalizarTexto(n) === normalizarTexto(nombre))) {
+        ocultos.push(nombre);
+        localStorage.setItem(hiddenProductsKey, JSON.stringify(ocultos));
+      }
+      reconstruirListaProductos();
+      renderizarListaEliminar();
+    }
+
+    function restaurarProductosOcultos() {
+      localStorage.removeItem(hiddenProductsKey);
+      reconstruirListaProductos();
+      renderizarListaEliminar();
+    }
+
     function renderizarCatalogo() {
       document.getElementById('catalogo').innerHTML = productosFiltrados.slice(0, limiteActual).map(p => {
         let key = p.nombre + '_' + p.precio, cant = carrito[key] ? carrito[key].cantidad : 0, b64 = btoa(unescape(encodeURIComponent(p.nombre)));
@@ -379,8 +510,8 @@
 
     function cargarMasProductos() { limiteActual += 40; renderizarCatalogo(); }
     function filtrarDebounce() {
-      let q = document.getElementById('buscar').value.toLowerCase().trim();
-      productosFiltrados = q === "" ? productos : productos.filter(p => p.nombre.toLowerCase().includes(q));
+      let q = normalizarTexto(document.getElementById('buscar').value);
+      productosFiltrados = q === "" ? productos : productos.filter(p => normalizarTexto(p.nombre).includes(q) || String(p.precio).includes(q));
       renderizarCatalogo();
     }
 
