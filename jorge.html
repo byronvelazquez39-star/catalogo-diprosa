@@ -60,16 +60,13 @@
       <button class="btn-pin" onclick="document.getElementById('lock-screen').style.display='none'">INGRESAR AL CATÁLOGO</button>
     </div>
   </div>
-
   <div class="header-bar">
     <h1>📦 CATÁLOGO JORGE</h1>
     <button class="btn-menu-top" onclick="document.getElementById('modal-menu-extra').style.display='flex'">⚙️ Menú ▾</button>
   </div>
-
   <input type="text" id="buscar" class="search-box" placeholder="🔍 Buscar producto..." oninput="filtrarDebounce()">
   <div id="catalogo" class="grid">Cargando inventario...</div>
   <button id="btn-mas" class="btn-cargar-mas" onclick="cargarMasProductos()">Cargar más productos...</button>
-
   <div class="cart-bar">
     <div class="cart-info" onclick="abrirTicket()">
       <div>🛒 <span id="cant-items">0</span> ítems</div>
@@ -77,7 +74,6 @@
     </div>
     <button class="btn-wa" onclick="abrirTicket()">📋 Ver Pedido</button>
   </div>
-
   <div id="modal-menu-extra" class="modal-menu">
     <div class="menu-content">
       <div class="ticket-header"><h3>⚙️ MENÚ DE OPCIONES</h3></div>
@@ -91,127 +87,6 @@
       <button class="btn-close" onclick="document.getElementById('modal-menu-extra').style.display='none'">Cerrar Menú</button>
     </div>
   </div>
-
-  <div id="modal-eliminar-producto" class="modal">
-    <div class="modal-content">
-        <div id="modal-eliminar-producto" class="modal">
-    <div class="modal-content">
-      <div class="ticket-header"><h3 style="color:#f87171;font-size:13px;">🗑️ FILTRO PARA ELIMINAR PRODUCTOS</h3><p style="font-size:10px;color:#9ca3af;margin:2px 0 0;">Filtra por nombre o precio y oculta los que no quieras</p></div>
-      <input type="text" id="filtro-eliminar-texto" class="client-input" placeholder="🔍 Filtrar producto a quitar..." oninput="renderizarListaEliminar()">
-      <div id="lista-eliminar-productos" style="max-height:220px;overflow-y:auto;margin-bottom:8px;"></div>
-      <button class="btn-close" style="background:#1f2937;border:1px solid #4b5563;" onclick="restaurarProductosOcultos()">♻️ Restaurar Ocultos (<span id="cant-ocultos-lbl">0</span>)</button>
-      <button class="btn-close" onclick="document.getElementById('modal-eliminar-producto').style.display='none'">Cerrar</button>
-    </div>
-  </div>
-
-  <div id="modal-agregar-producto" class="modal">
-    <div class="modal-content">
-      <div class="ticket-header"><h3 style="color:#a78bfa;font-size:13px;">➕ INGRESAR PRODUCTO NUEVO</h3><p style="font-size:10px;color:#9ca3af;margin:2px 0 0;">Candado activo: bloquea productos repetidos</p></div>
-      <label style="font-size:11px;color:#d1d5db;display:block;margin-bottom:3px;">Nombre o detalle del producto:</label>
-      <input type="text" id="nuevo-prod-nombre" class="client-input" placeholder="Ej: Cubata guaraná (24 latas) para dar Q.6.00">
-      <label style="font-size:11px;color:#d1d5db;display:block;margin-bottom:3px;">Precio en Quetzales (Q):</label>
-      <input type="text" inputmode="decimal" id="nuevo-prod-precio" class="client-input" placeholder="Ej: 110 o 26.50">
-      <button class="btn-modal-wa" style="background:#7c3aed;" onclick="guardarProductoManual()">💾 Guardar Producto</button>
-      <button class="btn-modal-print" style="background:#374151;" onclick="copiarJsonProductos()">📋 Copiar JSON para GitHub</button>
-      <div id="estado-nuevo-prod" style="font-size:10px;color:#34d399;text-align:center;margin-top:6px;"></div>
-      <button class="btn-close" onclick="document.getElementById('modal-agregar-producto').style.display='none'">Cerrar</button>
-    </div>
-  </div>
-
-  <div id="modal-ticket" class="modal">
-    <div class="modal-content">
-      <div class="ticket-header"><h3 style="color:#ff9800;font-size:13px;">DIPROSA</h3><p style="font-size:11px;color:#34d399;font-weight:bold;">👤 Vendedor: Jorge</p><p style="font-size:10px;color:#888;" id="ticket-fecha"></p></div>
-      <div id="ticket-items" style="max-height:150px;overflow-y:auto;margin-bottom:8px;"></div>
-      <input type="text" id="cliente-receptor" class="client-input" placeholder="Nombre Cliente / Tienda" style="margin-top:4px;">
-      <div style="border-top:1px dashed #555;padding-top:6px;"><div style="display:flex;justify-content:space-between;font-size:14px;font-weight:bold;color:var(--accent-color);"><span>Total:</span><span>Q <span id="ticket-total">0.00</span></span></div></div>
-      <button class="btn-modal-wa" onclick="enviarWhatsAppYLimpiar()">📲 Enviar Pedido por WhatsApp</button>
-      <button class="btn-modal-print" onclick="window.print()">🖨️ Imprimir Recibo Térmico</button>
-      <button class="btn-close" onclick="document.getElementById('modal-ticket').style.display='none'">Seguir Comprando</button>
-    </div>
-  </div>
-
-  <div id="modal-historial" class="modal">
-    <div class="modal-content">
-      <div class="ticket-header">
-        <h3>📂 TIQUETES Y REPORTE</h3>
-        <div style="margin-top:6px;display:flex;gap:4px;align-items:center;justify-content:center;">
-          <span style="font-size:10px;color:#9ca3af;">Mes:</span>
-          <select id="filtro-mes" onchange="abrirModalHistorial()" style="background:#333;color:#fff;border:1px solid #555;padding:3px;border-radius:4px;font-size:11px;">
-            <option value="12/2026">Diciembre 2026</option>
-            <option value="11/2026">Noviembre 2026</option>
-            <option value="10/2026">Octubre 2026</option>
-            <option value="09/2026">Septiembre 2026</option>
-          </select>
-        </div>
-      </div>
-      <button class="btn-modal-print" style="margin-bottom:8px;" onclick="imprimirReporteMesActual()">🖨️ Imprimir Consolidado de Compras</button>
-      <button id="btn-sync-tickets-nube" class="btn-modal-wa" style="background:#10b981;margin-bottom:8px;" onclick="subirTiquetesMesASheets()">☁️ Subir Tiquetes del Mes a la Hoja</button>
-      <div id="lista-historial-tiquetes" style="max-height:180px;overflow-y:auto;"></div>
-      <button class="btn-close" onclick="document.getElementById('modal-historial').style.display='none'">Regresar</button>
-    </div>
-  </div>
-
-  <div id="modal-imprimir-reporte" class="modal">
-    <div class="modal-content">
-      <div class="ticket-header"><h3 style="color:#ff9800;">CONSOLIDADO DE COMPRAS</h3><p style="font-size:10px;color:#aaa;" id="rep-mes-txt"></p></div>
-      <div id="reporte-imprimir-contenido" style="font-size:11px;margin-bottom:8px;max-height:220px;overflow-y:auto;"></div>
-      <button class="btn-modal-print no-print" onclick="window.print()">🖨️ Imprimir en Térmica</button>
-      <button class="btn-close no-print" onclick="document.getElementById('modal-imprimir-reporte').style.display='none'">Cerrar</button>
-    </div>
-  </div>
-
-  <div id="modal-editar-tiquete" class="modal">
-    <div class="modal-content">
-      <div class="ticket-header"><h3 style="color:#38bdf8;">✏️ EDITAR TIQUETE</h3><p style="font-size:11px;color:#aaa;" id="editar-cliente-info"></p></div>
-      <div id="editar-items-lista" style="max-height:160px;overflow-y:auto;margin-bottom:8px;"></div>
-      <div style="border-top:1px dashed #555;padding-top:6px;margin-bottom:8px;"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:bold;color:var(--accent-color);"><span>Nuevo Total:</span><span>Q <span id="editar-total-val">0.00</span></span></div></div>
-      <button class="btn-modal-wa" style="background:#0284c7;" onclick="guardarEdicionTiquete()">💾 Guardar Cambios</button>
-      <button class="btn-close" onclick="cerrarEdicionTiquete()">Cerrar / Regresar</button>
-    </div>
-  </div>
-
-  <div id="modal-metas" class="modal">
-    <div class="modal-content">
-      <div class="ticket-header"><h3 id="meta-titulo-mes">📊 METAS - JORGE</h3></div>
-      <div class="compact-box">
-        <div class="compact-row"><span>💰 Ventas Mes:</span><strong style="color:#34d399;" id="meta-ventas-real">Q 0.00 / Q0.0k</strong></div>
-        <div class="compact-row"><span>📉 Superávit / Déficit:</span><strong style="color:#ef4444;" id="meta-deficit">-Q 0.00</strong></div>
-        <div class="compact-row"><span>🧾 Tiquetes:</span><strong id="meta-tiquetes-real">0 / 300 Tq</strong></div>
-        <div class="compact-row"><span>📉 Déficit Tiquetes:</span><strong style="color:#ef4444;" id="meta-deficit-tq">-300 Tq</strong></div>
-        <div class="compact-row"><span>⏱️ Horas Ruta:</span><strong id="meta-horas-real" style="color:#38bdf8;">0.0 / 175 Hrs</strong></div>
-        <div class="compact-row" style="border:none;margin:0;"><span>📉 Déficit Horas:</span><strong style="color:#ef4444;" id="meta-deficit-horas">-175.0 Hrs</strong></div>
-      </div>
-      <p style="font-size:9px;color:#9ca3af;text-align:center;margin:4px 0 0;" id="meta-info-dias">San Juan Sacatepéquez · Días laborales: 0</p>
-      <button class="btn-close" onclick="document.getElementById('modal-metas').style.display='none'">Cerrar</button>
-    </div>
-  </div>
-
-  <div id="modal-sueldo" class="modal">
-    <div class="modal-content">
-      <div class="ticket-header"><h3>💵 SUELDO (JORGE)</h3></div>
-      <div class="compact-box">
-        <div class="compact-row"><span>Base Mensual:</span><strong>Q 3,600.00</strong></div>
-        <div class="compact-row"><span>Valor Día (Dinámico):</span><strong style="color:#facc15;" id="sueldo-valor-dia">Q 0.00</strong></div>
-        <div class="compact-row"><span>Premio Meta (Bono):</span><strong style="color:#27ae60;">Q 500.00</strong></div>
-        <div class="compact-row"><span>Gasolina / Moto:</span><strong style="color:#38bdf8;">Q 0.00</strong></div>
-        <div class="compact-row" style="color:#38bdf8;border:none;margin:0;"><span>☀️ Ventas de hoy:</span><strong id="sueldo-dia-hoy">Q 0.00</strong></div>
-      </div>
-      <button class="btn-close" onclick="document.getElementById('modal-sueldo').style.display='none'">Cerrar</button>
-    </div>
-  </div>
-
-  <div id="modal-comisiones" class="modal">
-    <div class="modal-content">
-      <div class="ticket-header"><h3>📈 ESTADO QUINCENA / CIERRE</h3></div>
-      <div class="compact-box">
-        <div class="compact-row"><span>Quincena Base:</span><strong id="q2-base-fija">Q 1,800.00</strong></div>
-        <div class="compact-row"><span>Superávit / Déficit Ventas:</span><strong style="color:#ef4444;" id="q2-deficit-val">-Q 0.00</strong></div>
-        <div class="compact-row"><span>Comisión Superávit (2.5%):</span><strong style="color:#34d399;" id="q2-comision-val">Q 0.00</strong></div>
-        <div class="compact-row"><span>Bono Meta (Q500):</span><strong style="color:#34d399;" id="q2-bono-val">Q 0.00</strong></div>
-        <div class="compact-row"><span>Descuento por Déficit:</span><strong style="color:#ef4444;" id="q2-descuento-val">- Q 0.00</strong></div>
-        <div class="compact-row" style="border:none;margin:0;font-size:13px;"><span>NETO A PAGAR:</span><strong id="q2-total-neto" style="color:#27ae60;">Q 0.00</strong></div>
-      </div>
-      <p style="font-size:9px;color:#9ca3af;text-align:center;margin:6px 0 0;" id="q2-info-periodo">Cálculo de quincena (San Juan Sacatepéquez)</p>
   <div id="modal-eliminar-producto" class="modal">
     <div class="modal-content">
       <div class="ticket-header"><h3 style="color:#f87171;font-size:13px;">🗑️ FILTRO PARA ELIMINAR PRODUCTOS</h3><p style="font-size:10px;color:#9ca3af;margin:2px 0 0;">Filtra por nombre o precio y oculta los que no quieras</p></div>
@@ -330,6 +205,91 @@
         <div class="compact-row" style="border:none;margin:0;font-size:13px;"><span>NETO A PAGAR:</span><strong id="q2-total-neto" style="color:#27ae60;">Q 0.00</strong></div>
       </div>
       <p style="font-size:9px;color:#9ca3af;text-align:center;margin:6px 0 0;" id="q2-info-periodo">Cálculo de quincena (San Juan Sacatepéquez)</p>
+      <button class="btn-close" onclick="document.getElementById('modal-comisiones').style.display='none'">Cerrar</button>
+    </div>
+  </div>
+  <script>
+    const storageKey = "carrito_diprosa_jorge_36064204", ticketsKey = "diprosa_tickets_jorge_36064204", anuladosLocalKey = "diprosa_anulados_jorge_36064204", customProductsKey = "diprosa_productos_extra_jorge_36064204", hiddenProductsKey = "diprosa_productos_ocultos_jorge_36064204";
+    const telefonoCorporativo = "50248502382", VENDEDOR_ACTUAL = "Jorge", REGION_ACTUAL = "San Juan Sacatepéquez", MES_ACTUAL_CLAVE = "12/2026";
+    const urlWebApp = "https://google.com";
+    const REPORTE_OFICIAL_POR_MES = { "11/2026": { ventas: 77223.56, tiquetes: 134, horas: 179, descuentoQ1: 0, descuentoQ2: 0 } };
+    const FERIADOS_NACIONALES_GT = ["2026-01-01","2026-04-02","2026-04-03","2026-04-04","2026-05-01","2026-06-29","2026-09-15","2026-10-20","2026-11-01","2026-12-25"];
+    const FERIADOS_LOCALES_SAN_JUAN = [], MEDIOS_DIAS_ACTIVOS = ["2026-12-24"];
+    const CONFIG_JORNADA_HORAS = { horasJornadaCompleta: 8.0, horasAlmuerzo: 1.0, horasPorDiaDeuda: 7.0 };
+    const SALDO_INICIAL_JORGE = 0, TIQUETES_BASE_JORGE = 0, HORAS_BASE_JORGE = 0, META_VENTA_DIARIA_JORGE = 3000, META_TIQUETES_JORGE = 300, META_HORAS_JORGE = 175, SUELDO_BASE_JORGE = 3600, QUINCENA_BASE = 1800, BONO_META_JORGE = 500, COMISION_PCT_JORGE = 0.025;
+    let prestamoJorge = 0, ventasHoyServidor = null, productosBaseCargados = [], productos = [], productosFiltrados = [], limiteActual = 40, carrito = {}, tiqueteEditandoId = null, timerDebounce = null;
+    try { carrito = JSON.parse(localStorage.getItem(storageKey)) || {}; } catch(e) { carrito = {}; }
+
+    const productosRespaldo = [
+      {nombre: "Frijol Ducal (24 unid)", precio: 66.00},
+      {nombre: "1 ciento bolsa para basura # 1 para dar Q.1.00", precio: 76.00},
+      {nombre: "1 caja mazola margarina de 5 unidades para dar Q.3.00", precio: 11.50},
+      {nombre: "1 ciento bolsa para basura # 2 para dar Q.1.00", precio: 50.00}
+    ];
+
+    function obtenerAnuladosLocales() { try { const a = JSON.parse(localStorage.getItem(anuladosLocalKey)) || []; return new Set(Array.isArray(a) ? a.map(String) : []); } catch(e) { return new Set(); } }
+    function marcarIdAnuladoLocal(id) { const s = obtenerAnuladosLocales(); s.add(String(id)); localStorage.setItem(anuladosLocalKey, JSON.stringify([...s])); }
+    function normalizarTexto(txt) { return String(txt || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim(); }
+
+    function obtenerParametrosMesJorge(claveMes) {
+      const m = String(claveMes || MES_ACTUAL_CLAVE).match(/^(\d{1,2})\/(\d{4})$/);
+      const anio = m ? Number(m[2]) : 2026, mesIdx = m ? Number(m[1]) - 1 : 10, ultimoDia = new Date(anio, mesIdx + 1, 0).getDate();
+      const feriados = new Set([...FERIADOS_NACIONALES_GT, ...FERIADOS_LOCALES_SAN_JUAN]), medios = new Set(MEDIOS_DIAS_ACTIVOS);
+      let diasLaborales = 0;
+      for (let d = 1; d <= ultimoDia; d++) {
+        if (new Date(anio, mesIdx, d).getDay() === 0) continue;
+        const iso = `${anio}-${String(mesIdx + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        if (feriados.has(iso)) continue;
+        diasLaborales += medios.has(iso) ? 0.5 : 1;
+      }
+      return { diasLaborales, cuotaMensual: Number((META_VENTA_DIARIA_JORGE * diasLaborales).toFixed(2)), valorDia: Number((SUELDO_BASE_JORGE / diasLaborales).toFixed(2)) };
+    }
+
+    function parsearFechaHoraTiquete(fechaTexto) {
+      const s = String(fechaTexto || "").trim(), mFecha = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (!mFecha) return null;
+      const claveDia = `${mFecha[1].padStart(2, "0")}/${mFecha[2].padStart(2, "0")}/${mFecha[3]}`;
+      let horas = 0, minutos = 0;
+      const mHora = s.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(a\.?\s*m\.?|p\.?\s*m\.?)?/i);
+      if (mHora) {
+        horas = parseInt(mHora[1], 10); minutos = parseInt(mHora[2], 10);
+        const per = (mHora[4] || "").toLowerCase().replace(/\./g, "").replace(/\s+/g, "");
+        if (per === "pm" && horas < 12) horas += 12;
+        if (per === "am" && horas === 12) horas = 0;
+      }
+      return { claveDia, minutosDesdeMedianoche: horas * 60 + minutos };
+    }
+
+    function esDomingoOFeriado(fechaTexto) {
+      const m = String(fechaTexto || "").trim().match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (!m) return false;
+      const dia = parseInt(m[1], 10), mesIdx = parseInt(m[2], 10) - 1, anio = parseInt(m[3], 10);
+      if (new Date(anio, mesIdx, dia).getDay() === 0) return true;
+      const iso = `${anio}-${String(mesIdx + 1).padStart(2, "0")}-${String(dia).padStart(2, "0")}`;
+      return new Set([...FERIADOS_NACIONALES_GT, ...FERIADOS_LOCALES_SAN_JUAN]).has(iso);
+    }
+
+    function calcularDetalleHorasYDeudaMes(tksMes, cfg = CONFIG_JORNADA_HORAS) {
+      const jornadaNeta = Math.max(0.5, cfg.horasJornadaCompleta - cfg.horasAlmuerzo), porDia = new Map();
+      tksMes.forEach(t => {
+        if (t.anulado) return;
+        const info = parsearFechaHoraTiquete(t.fecha);
+        if (!info) return;
+        if (!porDia.has(info.claveDia)) porDia.set(info.claveDia, { minutos: [], esRec: esDomingoOFeriado(t.fecha) });
+        porDia.get(info.claveDia).minutos.push(info.minutosDesdeMedianoche);
+      });
+      let hLab = 0, hRec = 0, defBruto = 0;
+      porDia.forEach(d => {
+        if (!d.minutos.length) return;
+        const hBrutas = d.minutos.length === 1 ? jornadaNeta : Math.min(cfg.horasJornadaCompleta, Math.max(0, (Math.max(...d.minutos) - Math.min(...d.minutos)) / 60));
+        const hNetas = Number((hBrutas > 4 ? Math.max(0, hBrutas - cfg.horasAlmuerzo) : hBrutas).toFixed(1));
+        if (d.esRec) hRec = Number((hRec + hNetas).toFixed(1));
+        else { hLab = Number((hLab + hNetas).toFixed(1)); defBruto = Number((defBruto + Math.max(0, jornadaNeta - hNetas)).toFixed(1)); }
+      });
+      const defPend = Number(Math.max(0, defBruto - hRec).toFixed(1));
+      return { horasTrabajadas: Number((hLab + hRec).toFixed(1)), deficitHoras: defPend, diasAdeudados: cfg.horasPorDiaDeuda > 0 ? Number((defPend / cfg.horasPorDiaDeuda).toFixed(2)) : 0 };
+    }
+
     function esTicketPosteriorAlCierreNov(t) {
       if (t && t._esNuevoPostCierre === true) return true;
       const m = String((t && t.fecha) || "").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
@@ -388,79 +348,3 @@
           const data = await res.json();
           const lista = Array.isArray(data) ? data : (data.productos || []);
           if (lista.length > 0) {
-            productosBaseCargados = lista.map(i => ({ nombre: i.nombre || i.producto || "", precio: parseFloat(i.precio) || 0 })).filter(p => p.nombre);
-            reconstruirListaProductos();
-          }
-          if (data && typeof data.ventasHoy === "number") ventasHoyServidor = data.ventasHoy;
-        }
-      } catch(e) {}
-    }
-
-    function filtrarDebounce() { clearTimeout(timerDebounce); timerDebounce = setTimeout(() => { limiteActual = 40; filtrarProductos(); }, 150); }
-    function filtrarProductos() {
-      const q = normalizarTexto(document.getElementById("buscar").value);
-      productosFiltrados = q ? productos.filter(p => normalizarTexto(p.nombre).includes(q) || String(p.precio).includes(q)) : [...productos];
-      renderizarCatalogo();
-    }
-    function cargarMasProductos() { limiteActual += 40; renderizarCatalogo(); }
-
-    function renderizarCatalogo() {
-      const cont = document.getElementById("catalogo"), btnMas = document.getElementById("btn-mas");
-      if (!productosFiltrados.length) { cont.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#9ca3af;padding:20px;">No se encontraron productos.</div>'; btnMas.style.display = "none"; return; }
-      cont.innerHTML = productosFiltrados.slice(0, limiteActual).map(p => {
-        const cant = carrito[p.nombre] ? carrito[p.nombre].cantidad : 0;
-        const nEsc = p.nombre.replace(/'/g, "\\'").replace(/"/g, "&quot;");
-        return `<div class="card"><div><div class="nombre">${p.nombre}</div><div class="precio">Q ${p.precio.toFixed(2)}</div></div>${cant === 0 ? `<button class="btn-add" onclick="cambiarCantidad('${nEsc}',${p.precio},1)">+ Agregar</button>` : `<div class="qty-controls"><button class="btn-qty" onclick="cambiarCantidad('${nEsc}',${p.precio},-1)">-</button><span class="qty-num">${cant}</span><button class="btn-qty" onclick="cambiarCantidad('${nEsc}',${p.precio},1)">+</button></div>`}</div>`;
-      }).join("");
-      btnMas.style.display = productosFiltrados.length > limiteActual ? "block" : "none";
-    }
-
-    function cambiarCantidad(nombre, precio, delta) {
-      if (!carrito[nombre]) carrito[nombre] = { nombre, precio: Number(precio), cantidad: 0 };
-      carrito[nombre].cantidad += delta;
-      if (carrito[nombre].cantidad <= 0) delete carrito[nombre];
-      localStorage.setItem(storageKey, JSON.stringify(carrito));
-      actualizarBarraCarrito(); renderizarCatalogo();
-    }
-
-    function actualizarBarraCarrito() {
-      let items = 0, total = 0;
-      Object.values(carrito).forEach(it => { items += it.cantidad; total += it.cantidad * it.precio; });
-      document.getElementById("cant-items").textContent = items;
-      document.getElementById("total-precio").textContent = total.toFixed(2);
-    }
-
-    function abrirTicket() {
-      const lista = Object.values(carrito), cont = document.getElementById("ticket-items");
-      document.getElementById("ticket-fecha").textContent = new Date().toLocaleString("es-GT");
-      if (!lista.length) { cont.innerHTML = '<p style="text-align:center;color:#9ca3af;">El carrito está vacío.</p>'; document.getElementById("ticket-total").textContent = "0.00"; }
-      else {
-        let total = 0;
-        cont.innerHTML = lista.map(it => { const sub = it.cantidad * it.precio; total += sub; return `<div style="display:flex;justify-content:space-between;border-bottom:1px dotted #444;padding:4px 0;font-size:11px;"><span>${it.cantidad}x ${it.nombre}</span><strong>Q ${sub.toFixed(2)}</strong></div>`; }).join("");
-        document.getElementById("ticket-total").textContent = total.toFixed(2);
-      }
-      document.getElementById("modal-ticket").style.display = "flex";
-    }
-
-    function enviarWhatsAppYLimpiar() {
-      const lista = Object.values(carrito);
-      if (!lista.length) return alert("Agrega al menos un producto al pedido.");
-      const cliente = document.getElementById("cliente-receptor").value.trim() || "Cliente General", ahora = new Date();
-      const fechaStr = ahora.toLocaleString("es-GT"), mesAnio = `${String(ahora.getMonth() + 1).padStart(2, "0")}/${ahora.getFullYear()}`;
-      let total = 0, lineas = `*PEDIDO DIPROSA - ${VENDEDOR_ACTUAL.toUpperCase()}*\n📍 Ruta: ${REGION_ACTUAL}\n🏪 Cliente: ${cliente}\n📅 Fecha: ${fechaStr}\n\n`;
-      lista.forEach(it => { const sub = it.cantidad * it.precio; total += sub; lineas += `• ${it.cantidad} x ${it.nombre} = Q${sub.toFixed(2)}\n`; });
-      lineas += `\n*TOTAL: Q ${total.toFixed(2)}*`;
-      const tk = { id: "TQ-" + Date.now(), fecha: fechaStr, mesAnio, cliente, vendedor: VENDEDOR_ACTUAL, items: lista, total: Number(total.toFixed(2)), anulado: false, _esNuevoPostCierre: true };
-      const hist = obtenerTiquetesLocales(); hist.unshift(tk); guardarTiquetesLocales(hist);
-      fetch(urlWebApp, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ accion: "guardar_ticket", ticket: tk }) }).catch(() => {});
-      carrito = {}; localStorage.removeItem(storageKey); document.getElementById("cliente-receptor").value = "";
-      actualizarBarraCarrito(); renderizarCatalogo(); document.getElementById("modal-ticket").style.display = "none";
-      window.open("https://wa.me" + telefonoCorporativo + "?text=" + encodeURIComponent(lineas), "_blank");
-    }
-
-    function abrirModalAgregarProducto() { document.getElementById("nuevo-prod-nombre").value = ""; document.getElementById("nuevo-prod-precio").value = ""; document.getElementById("estado-nuevo-prod").textContent = ""; document.getElementById("modal-agregar-producto").style.display = "flex"; }
-    function guardarProductoManual() {
-      const nombre = document.getElementById("nuevo-prod-nombre").value.trim(), precio = parseFloat(document.getElementById("nuevo-prod-precio").value), est = document.getElementById("estado-nuevo-prod");
-      if (!nombre || isNaN(precio) || precio <= 0) { est.style.color = "#f87171"; est.textContent = "⚠️ Ingresa nombre y precio válido."; return; }
-      if (productos.some(p => normalizarTexto(p.nombre) === normalizarTexto(nombre))) { est.style.color = "#f87171"; est.textContent = "🔒 Candado activo: ese producto ya existe."; return; }
-
