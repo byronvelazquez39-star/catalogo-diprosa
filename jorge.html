@@ -246,6 +246,13 @@
     function marcarIdAnuladoLocal(id) { const s = obtenerAnuladosLocales(); s.add(String(id)); localStorage.setItem(anuladosLocalKey, JSON.stringify([...s])); }
     function normalizarTexto(txt) { return String(txt || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim(); }
 
+    function obtenerPrecioCatalogoPorNombre(nombre) {
+      const clave = normalizarTexto(nombre);
+      if (!clave) return 0;
+      const match = productos.find(p => normalizarTexto(p.nombre) === clave);
+      return match ? Number(match.precio) || 0 : 0;
+    }
+
     function obtenerParametrosMesJorge(claveMes) {
       const m = String(claveMes || MES_ACTUAL_CLAVE).match(/^(\d{1,2})\/(\d{4})$/);
       const anio = m ? Number(m[2]) : 2026, mesIdx = m ? Number(m[1]) - 1 : 11, ultimoDia = new Date(anio, mesIdx + 1, 0).getDate();
@@ -389,12 +396,15 @@
       tks.forEach(t => {
         const items = Array.isArray(t.items) ? t.items : [];
         if (items.length > 0) {
+          let sumaItems = 0;
           items.forEach(it => {
             const nombre = String(it.nombre || "Producto").trim();
             const cant = Number(it.cantidad) || 0;
-            const precio = Number(it.precio) || 0;
+            const precioRaw = Number(it.precio);
+            const precioCatalogo = obtenerPrecioCatalogoPorNombre(nombre);
+            const precio = precioRaw > 0 ? precioRaw : precioCatalogo;
             const sub = Number((cant * precio).toFixed(2));
-            totalGeneral += sub;
+            sumaItems = Number((sumaItems + sub).toFixed(2));
             const clave = normalizarTexto(nombre);
             if (!mapa.has(clave)) {
               mapa.set(clave, { nombre, cantidad: 0, precioUnitario: precio, subtotal: 0 });
@@ -404,8 +414,10 @@
             actual.subtotal = Number((actual.subtotal + sub).toFixed(2));
             if (precio > 0) actual.precioUnitario = precio;
           });
+          const totalTicket = Number(t.total) || 0;
+          totalGeneral = Number((totalGeneral + (sumaItems > 0 ? sumaItems : totalTicket)).toFixed(2));
         } else if (Number(t.total) > 0) {
-          totalGeneral += Number(t.total);
+          totalGeneral = Number((totalGeneral + Number(t.total)).toFixed(2));
         }
       });
       return {
