@@ -141,8 +141,17 @@
             <option value="09/2026">Septiembre 2026</option>
           </select>
         </div>
+        <div style="margin-top:8px;display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;">
+          <label style="font-size:10px;color:#9ca3af;">Desde:
+            <input type="date" id="filtro-fecha-desde" onchange="abrirModalHistorial()" style="background:#333;color:#fff;border:1px solid #555;padding:3px;border-radius:4px;font-size:11px;">
+          </label>
+          <label style="font-size:10px;color:#9ca3af;">Hasta:
+            <input type="date" id="filtro-fecha-hasta" onchange="abrirModalHistorial()" style="background:#333;color:#fff;border:1px solid #555;padding:3px;border-radius:4px;font-size:11px;">
+          </label>
+        </div>
       </div>
-      <button class="btn-modal-print" style="margin-bottom:8px;" onclick="imprimirReporteMesActual()">🖨️ Imprimir Consolidado de Compras</button>
+      <button class="btn-modal-wa" style="background:#16a34a;margin-bottom:6px;" onclick="descargarConsolidadoExcelRango()">📊 Descargar Consolidado Excel (.CSV)</button>
+      <button class="btn-modal-print" style="margin-bottom:6px;" onclick="imprimirReporteMesActual()">🖨️ Imprimir Consolidado de Compras</button>
       <button id="btn-sync-tickets-nube" class="btn-modal-wa" style="background:#10b981;margin-bottom:8px;" onclick="subirTiquetesMesASheets()">☁️ Subir Tiquetes del Mes a la Hoja</button>
       <div id="lista-historial-tiquetes" style="max-height:180px;overflow-y:auto;"></div>
       <button class="btn-close" onclick="document.getElementById('modal-historial').style.display='none'">Regresar</button>
@@ -266,6 +275,12 @@
       return { claveDia, minutosDesdeMedianoche: horas * 60 + minutos };
     }
 
+    function parsearFechaAFechaObj(fechaTexto) {
+      const m = String(fechaTexto || "").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (!m) return null;
+      return new Date(parseInt(m[3], 10), parseInt(m[2], 10) - 1, parseInt(m[1], 10), 12, 0, 0);
+    }
+
     function esDomingoOFeriado(fechaTexto) {
       const m = String(fechaTexto || "").trim().match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
       if (!m) return false;
@@ -344,6 +359,102 @@
 
     function guardarTiquetesLocales(l) {
       localStorage.setItem(ticketsKey, JSON.stringify(l));
+    }
+
+    function obtenerTiquetesFiltradosPorRango() {
+      const mesSel = document.getElementById("filtro-mes")?.value || MES_ACTUAL_CLAVE;
+      const desdeStr = document.getElementById("filtro-fecha-desde")?.value || "";
+      const hastaStr = document.getElementById("filtro-fecha-hasta")?.value || "";
+      let tks = obtenerTiquetesLocales().filter(t => !t.anulado);
+
+      if (desdeStr || hastaStr) {
+        const fDesde = desdeStr ? new Date(desdeStr + "T00:00:00") : null;
+        const fHasta = hastaStr ? new Date(hastaStr + "T23:59:59") : null;
+        tks = tks.filter(t => {
+          const dt = parsearFechaAFechaObj(t.fecha);
+          if (!dt) return false;
+          if (fDesde && dt < fDesde) return false;
+          if (fHasta && dt > fHasta) return false;
+          return true;
+        });
+      } else {
+        tks = tks.filter(t => (t.mesAnio || MES_ACTUAL_CLAVE) === mesSel);
+      }
+      return tks;
+    }
+
+    function consolidarProductosDeTiquetes(tks) {
+      const mapa = new Map();
+      let totalGeneral = 0;
+      tks.forEach(t => {
+        const items = Array.isArray(t.items) ? t.items : [];
+        if (items.length > 0) {
+          items.forEach(it => {
+            const nombre = String(it.nombre || "Producto").trim();
+            const cant = Number(it.cantidad) || 0;
+            const precio = Number(it.precio) || 0;
+            const sub = Number((cant * precio).toFixed(2));
+            totalGeneral += sub;
+            const clave = normalizarTexto(nombre);
+            if (!mapa.has(clave)) {
+              mapa.set(clave, { nombre, cantidad: 0, precioUnitario: precio, subtotal: 0 });
+            }
+            const actual = mapa.get(clave);
+            actual.cantidad += cant;
+            actual.subtotal = Number((actual.subtotal + sub).toFixed(2));
+            if (precio > 0) actual.precioUnitario = precio;
+          });
+        } else if (Number(t.total) > 0) {
+          totalGeneral += Number(t.total);
+        }
+      });
+      return {
+        productos: [...mapa.values()].sort((a, b) => b.subtotal - a.subtotal),
+        totalGeneral: Number(totalGeneral.toFixed(2)),
+        totalTiquetes: tks.length
+      };
+    }
+
+    function descargarConsolidadoExcelRango() {
+      const tks = obtenerTiquetesFiltradosPorRango();
+      if (!tks.length) return alert("No hay ventas válidas en el rango de fechas o mes seleccionado.");
+
+      const cons = consolidarProductosDeTiquetes(tks);
+      const desdeVal = document.getElementById("filtro-fecha-desde")?.value || "";
+      const hastaVal = document.getElementById("filtro-fecha-hasta")?.value || "";
+      const mesSel = document.getElementById("filtro-mes")?.value || MES_ACTUAL_CLAVE;
+      const etiquetaRango = (desdeVal || hastaVal) ? `${desdeVal || "Inicio"} a ${hastaVal || "Fin"}` : `Mes ${mesSel}`;
+
+      const escCsv = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+      const sep = ";";
+      const filas = [
+        [escCsv("Vendedor"), escCsv(VENDEDOR_ACTUAL), escCsv("Rango"), escCsv(etiquetaRango)],
+        [escCsv("Tiquetes válidos"), escCsv(cons.totalTiquetes), escCsv("Total General (Q)"), escCsv(cons.totalGeneral.toFixed(2))],
+        [],
+        [escCsv("Producto"), escCsv("Cantidad Total"), escCsv("Precio Unitario (Q)"), escCsv("Subtotal (Q)")]
+      ];
+
+      cons.productos.forEach(p => {
+        filas.push([escCsv(p.nombre), escCsv(p.cantidad), escCsv(p.precioUnitario.toFixed(2)), escCsv(p.subtotal.toFixed(2))]);
+      });
+
+      filas.push([
+        escCsv("TOTAL GENERAL"),
+        escCsv(cons.productos.reduce((s, p) => s + p.cantidad, 0)),
+        escCsv(""),
+        escCsv(cons.totalGeneral.toFixed(2))
+      ]);
+
+      const csvContent = "\uFEFF" + filas.map(r => r.join(sep)).join("\r\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `consolidado_${VENDEDOR_ACTUAL.toLowerCase()}_${etiquetaRango.replace(/[^a-zA-Z0-9_-]+/g, "_")}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
     }
 
     function reconstruirListaProductos() {
@@ -524,7 +635,7 @@
         method: "POST",
         mode: "no-cors",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ accion: "guardar_ticket", vendedor: VENDEDOR_ACTUAL, ticket: tk })
+        body: JSON.stringify({ accion: "guardar_ticket", ticket: tk })
       }).catch(() => {});
       carrito = {};
       localStorage.removeItem(storageKey);
@@ -654,22 +765,37 @@
 
     function abrirModalHistorial() {
       const mesSel = document.getElementById("filtro-mes").value || MES_ACTUAL_CLAVE;
-      const lista = obtenerTiquetesLocales().filter(t => (t.mesAnio || MES_ACTUAL_CLAVE) === mesSel);
+      const desdeVal = document.getElementById("filtro-fecha-desde")?.value || "";
+      const hastaVal = document.getElementById("filtro-fecha-hasta")?.value || "";
+      const lista = obtenerTiquetesFiltradosPorRango();
+      const cons = consolidarProductosDeTiquetes(lista);
       const cont = document.getElementById("lista-historial-tiquetes");
-      cont.innerHTML = lista.length
-        ? lista.map(t => `<div style="border-bottom:1px solid #333;padding:5px 0;font-size:11px;"><div><strong>${t.cliente || "Cliente"}</strong> · Q ${(parseFloat(t.total) || 0).toFixed(2)} ${t.anulado ? "<span style='color:#f87171;'>(Anulado)</span>" : ""}</div><div style="color:#9ca3af;font-size:10px;">${t.fecha || ""}</div></div>`).join("")
-        : `<p style="text-align:center;color:#9ca3af;">No hay tiquetes en ${mesSel}.</p>`;
+
+      const etiqueta = (desdeVal || hastaVal) ? `${desdeVal || "Inicio"} a ${hastaVal || "Fin"}` : `Mes ${mesSel}`;
+      const resumenHtml = lista.length
+        ? `<div class="compact-box" style="margin-bottom:8px;">
+            <div class="compact-row"><span>Rango:</span><strong>${etiqueta}</strong></div>
+            <div class="compact-row"><span>Tiquetes válidos:</span><strong>${cons.totalTiquetes}</strong></div>
+            <div class="compact-row" style="border:none;margin:0;"><span>Total consolidado:</span><strong style="color:#34d399;">Q ${cons.totalGeneral.toFixed(2)}</strong></div>
+          </div>`
+        : "";
+
+      const itemsHtml = lista.length
+        ? lista.map(t => `<div style="border-bottom:1px solid #333;padding:5px 0;font-size:11px;"><div><strong>${t.cliente || "Cliente"}</strong> · Q ${(parseFloat(t.total) || 0).toFixed(2)}</div><div style="color:#9ca3af;font-size:10px;">${t.fecha || ""}</div></div>`).join("")
+        : `<p style="text-align:center;color:#9ca3af;">No hay tiquetes en ${etiqueta}.</p>`;
+
+      cont.innerHTML = resumenHtml + itemsHtml;
       document.getElementById("modal-historial").style.display = "flex";
     }
 
     function imprimirReporteMesActual() {
       const mesSel = document.getElementById("filtro-mes").value || MES_ACTUAL_CLAVE;
-      const lista = obtenerTiquetesLocales().filter(t => !t.anulado && (t.mesAnio || MES_ACTUAL_CLAVE) === mesSel);
-      const totalMes = lista.reduce((acc, t) => acc + (parseFloat(t.total) || 0), 0);
-      document.getElementById("rep-mes-txt").textContent = `Mes: ${mesSel} · Tiquetes: ${lista.length}`;
-      document.getElementById("reporte-imprimir-contenido").innerHTML = lista.length
-        ? lista.map(t => `<div style="display:flex;justify-content:space-between;border-bottom:1px dotted #ccc;padding:3px 0;"><span>${t.cliente || "Cliente"} (${t.fecha || ""})</span><strong>Q ${(parseFloat(t.total) || 0).toFixed(2)}</strong></div>`).join("") + `<div style="margin-top:6px;font-weight:bold;">Total Mes: Q ${totalMes.toFixed(2)}</div>`
-        : `<p>Sin ventas registradas en ${mesSel}.</p>`;
+      const lista = obtenerTiquetesFiltradosPorRango();
+      const cons = consolidarProductosDeTiquetes(lista);
+      document.getElementById("rep-mes-txt").textContent = `Mes: ${mesSel} · Tiquetes: ${cons.totalTiquetes}`;
+      document.getElementById("reporte-imprimir-contenido").innerHTML = cons.productos.length
+        ? cons.productos.map(p => `<div style="display:flex;justify-content:space-between;border-bottom:1px dotted #ccc;padding:3px 0;"><span>${p.cantidad}x ${p.nombre}</span><strong>Q ${p.subtotal.toFixed(2)}</strong></div>`).join("") + `<div style="margin-top:6px;font-weight:bold;">Total Consolidado: Q ${cons.totalGeneral.toFixed(2)}</div>`
+        : `<p>Sin ventas registradas en el filtro seleccionado.</p>`;
       document.getElementById("modal-imprimir-reporte").style.display = "flex";
     }
 
@@ -682,7 +808,7 @@
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ accion: "guardar_ticket", vendedor: VENDEDOR_ACTUAL, ticket: tk })
+          body: JSON.stringify({ accion: "guardar_ticket", ticket: tk })
         }).catch(() => {});
       });
       alert(`Se enviaron ${lista.length} tiquetes de ${mesSel} a la hoja.`);
