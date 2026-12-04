@@ -425,74 +425,92 @@
       const mesSel = document.getElementById("filtro-mes")?.value || MES_ACTUAL_CLAVE;
       const etiquetaRango = (desdeVal || hastaVal) ? `${desdeVal || "Inicio"} a ${hastaVal || "Fin"}` : `Mes ${mesSel}`;
 
-      const escHtml = (v) => String(v ?? "")
+      const escXml = (v) => String(v ?? "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
 
+      const filaXml = (celdas) => `<Row>${celdas.map(c => {
+        const tipo = typeof c.val === "number" ? "Number" : "String";
+        const styleAttr = c.styleId ? ` ss:StyleID="${c.styleId}"` : "";
+        return `<Cell${styleAttr}><Data ss:Type="${tipo}">${escXml(c.val)}</Data></Cell>`;
+      }).join("")}</Row>`;
+
       const totalCantidades = cons.productos.reduce((s, p) => s + (Number(p.cantidad) || 0), 0);
+      const rows = [
+        filaXml([{ val: "CONSOLIDADO DE VENTAS - DIPROSA", styleId: "sTitulo" }]),
+        filaXml([
+          { val: "Vendedor", styleId: "sLabel" },
+          { val: VENDEDOR_ACTUAL, styleId: "sDato" },
+          { val: "Rango", styleId: "sLabel" },
+          { val: etiquetaRango, styleId: "sDato" }
+        ]),
+        filaXml([
+          { val: "Tiquetes válidos", styleId: "sLabel" },
+          { val: cons.totalTiquetes, styleId: "sNum" },
+          { val: "Total General (Q)", styleId: "sLabel" },
+          { val: cons.totalGeneral, styleId: "sMoney" }
+        ]),
+        filaXml([]),
+        filaXml([
+          { val: "Producto", styleId: "sHeader" },
+          { val: "Cantidad Total", styleId: "sHeader" },
+          { val: "Precio Unitario (Q)", styleId: "sHeader" },
+          { val: "Subtotal (Q)", styleId: "sHeader" }
+        ])
+      ];
 
-      const filasProductosHtml = cons.productos.map(p => `
-        <tr>
-          <td style="border:1px solid #cbd5e1;padding:6px;">${escHtml(p.nombre)}</td>
-          <td style="border:1px solid #cbd5e1;padding:6px;text-align:center;">${Number(p.cantidad) || 0}</td>
-          <td style="border:1px solid #cbd5e1;padding:6px;text-align:right;">${(Number(p.precioUnitario) || 0).toFixed(2)}</td>
-          <td style="border:1px solid #cbd5e1;padding:6px;text-align:right;">${(Number(p.subtotal) || 0).toFixed(2)}</td>
-        </tr>
-      `).join("");
+      cons.productos.forEach(p => {
+        rows.push(filaXml([
+          { val: p.nombre, styleId: "sDato" },
+          { val: Number(p.cantidad) || 0, styleId: "sNum" },
+          { val: Number((Number(p.precioUnitario) || 0).toFixed(2)), styleId: "sMoney" },
+          { val: Number((Number(p.subtotal) || 0).toFixed(2)), styleId: "sMoney" }
+        ]));
+      });
 
-      const htmlExcel = `
-        <html xmlns:o="urn:schemas-microsoft-com:office:office"
-              xmlns:x="urn:schemas-microsoft-com:office:excel"
-              xmlns="http://www.w3.org/TR/REC-html40">
-        <head>
-          <meta http-equiv="content-type" content="application/vnd.ms-excel; charset=UTF-8">
-          <meta charset="UTF-8">
-        </head>
-        <body style="font-family:Arial,sans-serif;font-size:11pt;">
-          <table border="1" cellspacing="0" cellpadding="5" style="border-collapse:collapse;width:100%;">
-            <tr>
-              <td colspan="4" style="background:#0f172a;color:#ffffff;font-weight:bold;text-align:center;">
-                CONSOLIDADO DE VENTAS - DIPROSA
-              </td>
-            </tr>
-            <tr>
-              <td style="font-weight:bold;background:#f1f5f9;">Vendedor</td>
-              <td>${escHtml(VENDEDOR_ACTUAL)}</td>
-              <td style="font-weight:bold;background:#f1f5f9;">Rango</td>
-              <td>${escHtml(etiquetaRango)}</td>
-            </tr>
-            <tr>
-              <td style="font-weight:bold;background:#f1f5f9;">Tiquetes válidos</td>
-              <td>${cons.totalTiquetes}</td>
-              <td style="font-weight:bold;background:#f1f5f9;">Total General (Q)</td>
-              <td style="font-weight:bold;">${cons.totalGeneral.toFixed(2)}</td>
-            </tr>
-            <tr><td colspan="4" style="border:none;height:8px;"></td></tr>
-            <tr style="background:#e2e8f0;font-weight:bold;">
-              <th style="border:1px solid #94a3b8;padding:6px;text-align:left;">Producto</th>
-              <th style="border:1px solid #94a3b8;padding:6px;text-align:center;">Cantidad Total</th>
-              <th style="border:1px solid #94a3b8;padding:6px;text-align:right;">Precio Unitario (Q)</th>
-              <th style="border:1px solid #94a3b8;padding:6px;text-align:right;">Subtotal (Q)</th>
-            </tr>
-            ${filasProductosHtml}
-            <tr style="background:#f8fafc;font-weight:bold;">
-              <td style="border:1px solid #94a3b8;padding:6px;">TOTAL GENERAL</td>
-              <td style="border:1px solid #94a3b8;padding:6px;text-align:center;">${totalCantidades}</td>
-              <td style="border:1px solid #94a3b8;padding:6px;text-align:right;"></td>
-              <td style="border:1px solid #94a3b8;padding:6px;text-align:right;">${cons.totalGeneral.toFixed(2)}</td>
-            </tr>
-          </table>
-        </body>
-        </html>
-      `.trim();
+      rows.push(filaXml([
+        { val: "TOTAL GENERAL", styleId: "sTotal" },
+        { val: totalCantidades, styleId: "sTotalNum" },
+        { val: "", styleId: "sTotal" },
+        { val: cons.totalGeneral, styleId: "sTotalMoney" }
+      ]));
 
-      const blob = new Blob(["\uFEFF", htmlExcel], { type: "application/vnd.ms-excel;charset=utf-8;" });
+      const xmlExcel = `<?xml version="1.0" encoding="UTF-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+  <Styles>
+    <Style ss:ID="Default"><Font ss:FontName="Arial" ss:Size="10"/></Style>
+    <Style ss:ID="sTitulo"><Font ss:FontName="Arial" ss:Size="12" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#0F172A" ss:Pattern="Solid"/></Style>
+    <Style ss:ID="sLabel"><Font ss:FontName="Arial" ss:Size="10" ss:Bold="1"/><Interior ss:Color="#F1F5F9" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
+    <Style ss:ID="sDato"><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
+    <Style ss:ID="sNum"><Alignment ss:Horizontal="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
+    <Style ss:ID="sMoney"><NumberFormat ss:Format="#,##0.00"/><Alignment ss:Horizontal="Right"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
+    <Style ss:ID="sHeader"><Font ss:FontName="Arial" ss:Size="10" ss:Bold="1"/><Interior ss:Color="#E2E8F0" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
+    <Style ss:ID="sTotal"><Font ss:FontName="Arial" ss:Size="10" ss:Bold="1"/><Interior ss:Color="#F8FAFC" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
+    <Style ss:ID="sTotalNum"><Font ss:FontName="Arial" ss:Size="10" ss:Bold="1"/><Alignment ss:Horizontal="Center"/><Interior ss:Color="#F8FAFC" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
+    <Style ss:ID="sTotalMoney"><Font ss:FontName="Arial" ss:Size="10" ss:Bold="1"/><NumberFormat ss:Format="#,##0.00"/><Alignment ss:Horizontal="Right"/><Interior ss:Color="#F8FAFC" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
+  </Styles>
+  <Worksheet ss:Name="Consolidado">
+    <Table>
+      <Column ss:Width="260"/>
+      <Column ss:Width="95"/>
+      <Column ss:Width="115"/>
+      <Column ss:Width="115"/>
+      ${rows.join("\n      ")}
+    </Table>
+  </Worksheet>
+</Workbook>`;
+
+      const ahora = new Date();
+      const stamp = `${String(ahora.getHours()).padStart(2, "0")}${String(ahora.getMinutes()).padStart(2, "0")}`;
+      const blob = new Blob([xmlExcel], { type: "application/vnd.ms-excel;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `consolidado_${VENDEDOR_ACTUAL.toLowerCase()}_${etiquetaRango.replace(/[^a-zA-Z0-9_-]+/g, "_")}.xls`;
+      a.download = `consolidado_${VENDEDOR_ACTUAL.toLowerCase()}_${etiquetaRango.replace(/[^a-zA-Z0-9_-]+/g, "_")}_${stamp}.xls`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
