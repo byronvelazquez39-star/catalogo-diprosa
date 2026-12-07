@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tickets Jorge - Control y Cierre</title>
+  <title>Tickets Estuardo - Central y Cierre</title>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
@@ -36,6 +36,8 @@
     .modal-box { max-width: 520px; margin: 20px auto; background: #151924; border: 1px solid #2c354b; border-radius: 14px; padding: 16px; }
     .menu-stack { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
     .m-blue { background: #0284c7; }
+    .m-indigo { background: #4f46e5; }
+    .m-teal { background: #0d9488; }
     .m-green { background: #15803d; }
     .m-orange { background: #d97706; }
     .m-slate { background: #475569; }
@@ -46,11 +48,10 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <div id="tituloVendedorTop" class="title">🎟️ TICKETS JORGE</div>
+    <div class="title">🎟️ TICKETS ESTUARDO</div>
     <button class="btn btn-menu" onclick="abrirMenu()">⚙️ Menú ▾</button>
   </div>
 
-  <!-- INGRESO DE TICKET -->
   <div class="card">
     <input type="file" id="inputFotoTicket" accept="image/*" style="display:none;" onchange="procesarOCR(event)" />
     <button class="btn btn-ocr" onclick="document.getElementById('inputFotoTicket').click()">
@@ -77,7 +78,6 @@
     <div id="estadoIngreso" class="status-msg"></div>
   </div>
 
-  <!-- RESUMEN EN TIEMPO REAL -->
   <div class="card">
     <div style="font-weight:700; margin-bottom:10px;">📊 Resumen en Tiempo Real</div>
     <div class="kpi-grid">
@@ -100,29 +100,28 @@
     </div>
   </div>
 
-  <!-- ÚLTIMOS TICKETS REGISTRADOS -->
   <div class="card">
     <div style="font-weight:700; margin-bottom:8px;">🗂️ Últimos Tickets Registrados</div>
     <div id="listaUltimosTickets"></div>
   </div>
 </div>
 
-<!-- MODAL MENÚ PRINCIPAL (INDIVIDUAL JORGE - SIN CENTRAL) -->
 <div id="modalMenu" class="modal-backdrop">
   <div class="modal-box">
     <div style="text-align:center; font-weight:800; font-size:17px;">⚙️ MENÚ DE OPCIONES</div>
     <div class="menu-stack">
-      <button id="btnVerMetas" class="btn m-blue" onclick="abrirModalInfo('metas')">📊 Ver Metas - Jorge</button>
+      <button class="btn m-blue" onclick="abrirModalInfo('metas')">📊 Ver Metas - Estuardo</button>
       <button class="btn m-green" onclick="abrirModalInfo('sueldo')">💰 Sueldo y Día</button>
       <button class="btn m-orange" onclick="abrirModalInfo('quincena')">📈 Estado Quincena / Cierre</button>
-      <button class="btn m-slate" onclick="abrirImportadorReporte()">📥 Cargar Reporte Completo del Mes</button>
+      <button class="btn m-slate" onclick="abrirImportadorReporte()">📥 Cargar Reporte Mes (Estuardo)</button>
+      <button class="btn m-teal" onclick="abrirImportadorGeneral()">🔄 Cargar Reporte General (Todos)</button>
+      <button class="btn m-indigo" onclick="abrirConsolidadoCentral()">🌐 Consolidado Central (Todos)</button>
       <button class="btn m-bright-green" onclick="enviarReporteCierreWsp()">📤 Enviar Cierre a Don Byron</button>
       <button class="btn m-slate" onclick="cerrarModal('modalMenu')">Cerrar Menú</button>
     </div>
   </div>
 </div>
 
-<!-- MODAL METAS / SUELDO / QUINCENA -->
 <div id="modalInfo" class="modal-backdrop">
   <div class="modal-box">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -133,16 +132,15 @@
   </div>
 </div>
 
-<!-- MODAL CARGA MASIVA DESDE REPORTE -->
 <div id="modalReporte" class="modal-backdrop">
   <div class="modal-box">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <div style="font-weight:800; font-size:16px;">📥 Cargar Reporte del Mes</div>
+      <div style="font-weight:800; font-size:16px;">📥 Cargar Reporte Mes (Estuardo)</div>
       <button class="btn m-slate" style="padding:6px 10px;" onclick="cerrarModal('modalReporte')">Cerrar</button>
     </div>
 
     <label for="textoReporte">Pega aquí el texto copiado del Listado de Comprobantes:</label>
-    <textarea id="textoReporte" rows="7" placeholder="Pega aquí las filas del reporte de Jorge..."></textarea>
+    <textarea id="textoReporte" rows="7" placeholder="Pega aquí las filas del reporte de Estuardo..."></textarea>
 
     <button class="btn btn-add" style="margin-top:10px;" onclick="importarReporteTexto()">⚡ Llenar Todos los Tickets del Reporte</button>
     <div id="estadoImportacion" class="status-msg"></div>
@@ -163,10 +161,59 @@
   </div>
 </div>
 
+<div id="modalImportadorGeneral" class="modal-backdrop">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <div style="font-weight:800; font-size:16px;">🔄 Reporte General Factoa · Todos</div>
+      <button class="btn m-slate" style="padding:6px 10px;" onclick="cerrarModal('modalImportadorGeneral')">Cerrar</button>
+    </div>
+
+    <label for="textoReporteGeneral">Pega aquí el reporte completo de Factoa con las ventas de todos los vendedores:</label>
+    <textarea id="textoReporteGeneral" rows="7" placeholder="Pega aquí todas las filas del reporte general de Factoa..."></textarea>
+
+    <button class="btn btn-add" style="margin-top:10px;" onclick="importarReporteTodosVendedores()">⚡ Actualizar Automáticamente Todos los Vendedores</button>
+    <div id="estadoImportacionGeneral" class="status-msg"></div>
+
+    <div id="detalleIngresoGeneral" style="margin-top:10px; background:#0f131c; border:1px solid #22293a; border-radius:10px; padding:10px; font-size:12px; max-height:220px; overflow-y:auto;"></div>
+  </div>
+</div>
+
+<div id="modalConsolidadoCentral" class="modal-backdrop">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <div style="font-weight:800; font-size:16px;">🌐 Consolidado Central · Equipo</div>
+      <button class="btn m-slate" style="padding:6px 10px;" onclick="cerrarModal('modalConsolidadoCentral')">Cerrar</button>
+    </div>
+
+    <div class="row2" style="margin-bottom:12px;">
+      <div class="kpi">
+        <div class="kpi-label">Venta Total Equipo</div>
+        <div id="cenVentaTotal" class="kpi-val green">Q 0.00</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Tickets Válidos Equipo</div>
+        <div id="cenTicketsTotal" class="kpi-val blue">0</div>
+      </div>
+    </div>
+
+    <div style="font-weight:700; font-size:13px; margin-bottom:6px;">Desglose por Vendedor</div>
+    <div id="cenDetalleVendedores" style="background:#0f131c; border:1px solid #22293a; border-radius:10px; padding:10px; margin-bottom:12px; font-size:13px;"></div>
+
+    <div style="font-weight:700; font-size:13px; margin-bottom:6px;">Texto Listo para Compartir</div>
+    <textarea id="cenTextoReporte" rows="8" readonly style="margin-bottom:10px; font-size:12px;"></textarea>
+
+    <div class="row2" style="margin-bottom:0;">
+      <button class="btn m-slate" onclick="copiarReporteCentral()">📋 Copiar Reporte</button>
+      <button class="btn m-bright-green" onclick="enviarReporteCentralWsp()">📤 Enviar WhatsApp</button>
+    </div>
+    <div id="cenEstadoMsg" class="status-msg"></div>
+  </div>
+</div>
+
 <script>
 const VENDEDOR = {
-  nombre: "Jorge",
-  codigo: "JORGE",
+  nombre: "Estuardo",
+  codigo: "36064204",
   telDonByron: "50248502382",
   cuotaMensual: 76500,
   metaTicketsMes: 300,
@@ -176,6 +223,13 @@ const VENDEDOR = {
   bonoMeta: 500,
   comisionPct: 0.025
 };
+
+const EQUIPO_CENTRAL = [
+  { nombre: "Estuardo", codigo: "36064204", cuotaMensual: 76500, metaTicketsMes: 300, comisionPct: 0.025 },
+  { nombre: "Cristian", codigo: "CRISTIAN", cuotaMensual: 76500, metaTicketsMes: 300, comisionPct: 0.025 },
+  { nombre: "Eleazar",  codigo: "ELEAZAR",  cuotaMensual: 76500, metaTicketsMes: 300, comisionPct: 0.025 },
+  { nombre: "Jorge",    codigo: "JORGE",    cuotaMensual: 76500, metaTicketsMes: 300, comisionPct: 0.025 }
+];
 
 const STORAGE_TICKETS = `diprosa_tickets_${VENDEDOR.nombre.toLowerCase()}_${VENDEDOR.codigo}`;
 const STORAGE_ANULADOS = `diprosa_anulados_${VENDEDOR.nombre.toLowerCase()}_${VENDEDOR.codigo}`;
@@ -196,7 +250,24 @@ function guardarDatos() {
   localStorage.setItem(STORAGE_ANULADOS, JSON.stringify(anuladosIds));
 }
 
-function esAnulado(t) { return Boolean(t.anulado) || anuladosIds.includes(String(t.id)); }
+function esAnulado(t, listaAnulados = anuladosIds) {
+  return Boolean(t.anulado) || listaAnulados.includes(String(t.id));
+}
+
+function normalizarNumTicket(num) {
+  const limpio = String(num || "").trim().replace(/\s+/g, "");
+  if (/^\d+$/.test(limpio)) {
+    const sinCeros = limpio.replace(/^0+/, "");
+    return sinCeros || "0";
+  }
+  return limpio.toUpperCase();
+}
+
+function existeTicketRegistrado(num) {
+  const clave = normalizarNumTicket(num);
+  if (!clave) return false;
+  return tickets.some(t => !esAnulado(t) && normalizarNumTicket(t.numero) === clave);
+}
 
 function obtenerFechaHoyStr() {
   const hoy = new Date();
@@ -259,14 +330,28 @@ function registrarTicket() {
     return;
   }
 
-  tickets.push({ id: `${num}_${Date.now()}`, numero: num, fecha, hora: new Date().toLocaleTimeString("es-GT"), total, anulado: false });
+  if (existeTicketRegistrado(num)) {
+    msg.style.color = "#f87171";
+    msg.textContent = `⚠️ El ticket #${normalizarNumTicket(num)} ya está registrado y no se sumó duplicado.`;
+    return;
+  }
+
+  const numGuardado = normalizarNumTicket(num);
+  tickets.push({
+    id: `${numGuardado}_${Date.now()}`,
+    numero: numGuardado,
+    fecha,
+    hora: new Date().toLocaleTimeString("es-GT"),
+    total,
+    anulado: false
+  });
   guardarDatos();
   actualizarTodo();
 
   document.getElementById("numTicket").value = "";
   document.getElementById("totalTicket").value = "";
   msg.style.color = "#4ade80";
-  msg.textContent = `✅ Ticket #${num} por Q ${total.toFixed(2)} sumado.`;
+  msg.textContent = `✅ Ticket #${numGuardado} por Q ${total.toFixed(2)} sumado.`;
 }
 
 function anularTicket(id) {
@@ -277,47 +362,59 @@ function anularTicket(id) {
   renderDetalleReporte();
 }
 
+function extraerFilaComprobante(linea) {
+  const cols = linea.includes("\t") ? linea.split("\t") : linea.split(/\s{2,}/);
+  const fechaMatch = linea.match(/\b(\d{2}-\d{2}-\d{4})\b/);
+  if (!fechaMatch) return null;
+
+  let numDoc = "";
+  let fechaStr = normalizarFechaReporte(fechaMatch[1]);
+  let marcaAnul = "No";
+  let totalVal = 0;
+  let horaStr = "";
+  let receptorTexto = linea;
+
+  if (cols.length >= 21) {
+    numDoc = String(cols[5] || "").trim();
+    fechaStr = normalizarFechaReporte(cols[1] || fechaMatch[1]);
+    receptorTexto = `${cols[9] || ""} ${cols[7] || ""} ${cols[38] || ""} ${linea}`;
+    marcaAnul = String(cols[12] || "No").trim().toLowerCase();
+    totalVal = parsearMonto(cols[20]);
+    horaStr = String(cols[28] || "").trim();
+  } else {
+    const nums = linea.match(/\b\d{4,7}\b/g) || [];
+    numDoc = nums.find(n => !/^\d{4}$/.test(n) || Number(n) > 2030) || nums[0] || "";
+    const montos = linea.match(/\b[\d,]+\.\d{2,3}\b/g) || [];
+    totalVal = montos.length ? parsearMonto(montos[montos.length - 1]) : 0;
+    marcaAnul = /\b(si|sí|anulado)\b/i.test(linea) ? "si" : "no";
+  }
+
+  if (!numDoc || totalVal <= 0) return null;
+  const anulado = marcaAnul === "si" || marcaAnul === "sí" || marcaAnul === "anulado";
+  return { numDoc, fechaStr, horaStr, totalVal, anulado, receptorTexto };
+}
+
 function importarReporteTexto() {
   const raw = document.getElementById("textoReporte").value || "";
   const msg = document.getElementById("estadoImportacion");
   const lineas = raw.split(/\r?\n/).filter(l => l.trim().length > 0);
-  const numerosExistentes = new Set(tickets.map(t => String(t.numero).trim()));
+  const numerosExistentes = new Set(tickets.filter(t => !esAnulado(t)).map(t => normalizarNumTicket(t.numero)));
   let agregados = 0;
   let sumaAgregada = 0;
 
   for (const linea of lineas) {
-    const cols = linea.includes("\t") ? linea.split("\t") : linea.split(/\s{2,}/);
-    const fechaMatch = linea.match(/\b(\d{2}-\d{2}-\d{4})\b/);
-    if (!fechaMatch) continue;
-
-    let numDoc = "";
-    let fechaStr = normalizarFechaReporte(fechaMatch[1]);
-    let marcaAnul = "No";
-    let totalVal = 0;
-    let horaStr = "";
-
-    if (cols.length >= 21) {
-      numDoc = String(cols[5] || "").trim();
-      fechaStr = normalizarFechaReporte(cols[1] || fechaMatch[1]);
-      marcaAnul = String(cols[12] || "No").trim().toLowerCase();
-      totalVal = parsearMonto(cols[20]);
-      horaStr = String(cols[28] || "").trim();
-    } else {
-      const nums = linea.match(/\b\d{4,7}\b/g) || [];
-      numDoc = nums.find(n => !/^\d{4}$/.test(n) || Number(n) > 2030) || nums[0] || "";
-      const montos = linea.match(/\b[\d,]+\.\d{2,3}\b/g) || [];
-      totalVal = montos.length ? parsearMonto(montos[montos.length - 1]) : 0;
-      marcaAnul = /\b(si|sí|anulado)\b/i.test(linea) ? "si" : "no";
+    const fila = extraerFilaComprobante(linea);
+    if (!fila) continue;
+    const claveDoc = normalizarNumTicket(fila.numDoc);
+    if (!claveDoc || numerosExistentes.has(claveDoc)) continue;
+    const id = `rep_${claveDoc}`;
+    tickets.push({ id, numero: claveDoc, fecha: fila.fechaStr, hora: fila.horaStr, total: fila.totalVal, anulado: fila.anulado });
+    if (fila.anulado && !anuladosIds.includes(id)) anuladosIds.push(id);
+    if (!fila.anulado) {
+      numerosExistentes.add(claveDoc);
+      sumaAgregada += fila.totalVal;
     }
-
-    if (!numDoc || totalVal <= 0 || numerosExistentes.has(numDoc)) continue;
-    const anulado = marcaAnul === "si" || marcaAnul === "sí" || marcaAnul === "anulado";
-    const id = `rep_${numDoc}`;
-    tickets.push({ id, numero: numDoc, fecha: fechaStr, hora: horaStr, total: totalVal, anulado });
-    if (anulado && !anuladosIds.includes(id)) anuladosIds.push(id);
-    numerosExistentes.add(numDoc);
     agregados++;
-    if (!anulado) sumaAgregada += totalVal;
   }
 
   if (agregados === 0) {
@@ -332,6 +429,105 @@ function importarReporteTexto() {
   renderDetalleReporte();
   msg.style.color = "#4ade80";
   msg.innerHTML = `¡Listo! Se cargaron <b>${agregados}</b> tickets (<b>Q ${sumaAgregada.toFixed(2)}</b> válidos sumados).`;
+}
+
+function detectarVendedorEnTexto(texto) {
+  const limpio = String(texto || "").toLowerCase();
+  for (const v of EQUIPO_CENTRAL) {
+    if (new RegExp(`\\b${v.nombre.toLowerCase()}\\b`, "i").test(limpio)) return v;
+  }
+  return null;
+}
+
+function importarReporteTodosVendedores() {
+  const raw = document.getElementById("textoReporteGeneral").value || "";
+  const msg = document.getElementById("estadoImportacionGeneral");
+  const detalleDiv = document.getElementById("detalleIngresoGeneral");
+  const lineas = raw.split(/\r?\n/).filter(l => l.trim().length > 0);
+
+  const resumenPorVendedor = {};
+  const estadoAlmacen = {};
+  for (const v of EQUIPO_CENTRAL) {
+    const claveTickets = `diprosa_tickets_${v.nombre.toLowerCase()}_${v.codigo}`;
+    const claveAnulados = `diprosa_anulados_${v.nombre.toLowerCase()}_${v.codigo}`;
+    resumenPorVendedor[v.nombre] = { ticketsAgregados: [], duplicadosOmitidos: 0, sumaValida: 0, claveTickets, claveAnulados };
+    let lista = [];
+    let anulados = [];
+    try { lista = JSON.parse(localStorage.getItem(claveTickets) || "[]"); } catch (e) {}
+    try { anulados = JSON.parse(localStorage.getItem(claveAnulados) || "[]"); } catch (e) {}
+    const listaSegura = Array.isArray(lista) ? lista : [];
+    const anuladosSegura = Array.isArray(anulados) ? anulados : [];
+    estadoAlmacen[v.nombre] = {
+      lista: listaSegura,
+      anulados: anuladosSegura,
+      existentes: new Set(listaSegura.filter(t => !esAnulado(t, anuladosSegura)).map(t => normalizarNumTicket(t.numero)))
+    };
+  }
+
+  let totalIngresadosGlobal = 0;
+  let totalDuplicadosGlobal = 0;
+
+  for (const linea of lineas) {
+    const fila = extraerFilaComprobante(linea);
+    if (!fila) continue;
+    const vendedorDetectado = detectarVendedorEnTexto(fila.receptorTexto);
+    if (!vendedorDetectado) continue;
+
+    const store = estadoAlmacen[vendedorDetectado.nombre];
+    const info = resumenPorVendedor[vendedorDetectado.nombre];
+    const claveDoc = normalizarNumTicket(fila.numDoc);
+    if (!claveDoc) continue;
+
+    if (store.existentes.has(claveDoc)) {
+      info.duplicadosOmitidos++;
+      totalDuplicadosGlobal++;
+      continue;
+    }
+
+    const id = `factoa_${claveDoc}`;
+    store.lista.push({ id, numero: claveDoc, fecha: fila.fechaStr, hora: fila.horaStr, total: fila.totalVal, anulado: fila.anulado });
+    if (fila.anulado && !store.anulados.includes(id)) store.anulados.push(id);
+    if (!fila.anulado) {
+      store.existentes.add(claveDoc);
+      info.sumaValida += fila.totalVal;
+    }
+    info.ticketsAgregados.push(`#${claveDoc}`);
+    totalIngresadosGlobal++;
+  }
+
+  for (const v of EQUIPO_CENTRAL) {
+    const info = resumenPorVendedor[v.nombre];
+    const store = estadoAlmacen[v.nombre];
+    localStorage.setItem(info.claveTickets, JSON.stringify(store.lista));
+    localStorage.setItem(info.claveAnulados, JSON.stringify(store.anulados));
+  }
+
+  tickets = estadoAlmacen[VENDEDOR.nombre].lista;
+  anuladosIds = estadoAlmacen[VENDEDOR.nombre].anulados;
+  actualizarTodo();
+
+  if (totalIngresadosGlobal === 0) {
+    msg.style.color = "#fbbf24";
+    msg.textContent = `¡Listo! No había tickets nuevos (${totalDuplicadosGlobal} duplicados omitidos).`;
+  } else {
+    msg.style.color = "#4ade80";
+    msg.innerHTML = `¡Listo! Se ingresaron <b>${totalIngresadosGlobal}</b> tickets nuevos (<b>${totalDuplicadosGlobal}</b> duplicados omitidos).`;
+  }
+
+  detalleDiv.innerHTML = EQUIPO_CENTRAL.map(v => {
+    const info = resumenPorVendedor[v.nombre];
+    const listaTxt = info.ticketsAgregados.length ? info.ticketsAgregados.join(", ") : "Sin tickets nuevos";
+    const dupTxt = info.duplicadosOmitidos > 0 ? ` · ${info.duplicadosOmitidos} dup. omitidos` : "";
+    return `
+      <div style="padding:7px 0; border-bottom:1px solid #1e2536;">
+        <div style="display:flex; justify-content:space-between; font-weight:700;">
+          <span>${v.nombre} (${info.ticketsAgregados.length} nuevos${dupTxt})</span>
+          <span class="green">+Q ${info.sumaValida.toFixed(2)}</span>
+        </div>
+        <div style="font-size:11px; color:#9ca3af; margin-top:2px;">Tickets: ${listaTxt}</div>
+      </div>
+    `;
+  }).join("");
 }
 
 function renderDetalleReporte() {
@@ -349,14 +545,81 @@ function renderDetalleReporte() {
     : `<div style="color:#9ca3af;">No hay tickets válidos en el mes (${m.mesStr}).</div>`;
 }
 
-function aplicarEtiquetasVendedor() {
-  document.title = `Tickets ${VENDEDOR.nombre} - Control y Cierre`;
-  document.getElementById("tituloVendedorTop").textContent = `🎟️ TICKETS ${VENDEDOR.nombre.toUpperCase()}`;
-  document.getElementById("btnVerMetas").textContent = `📊 Ver Metas - ${VENDEDOR.nombre}`;
+function leerTicketsVendedor(v) {
+  let lista = [];
+  let anulados = [];
+  try { lista = JSON.parse(localStorage.getItem(`diprosa_tickets_${v.nombre.toLowerCase()}_${v.codigo}`) || "[]"); } catch (e) {}
+  try { anulados = JSON.parse(localStorage.getItem(`diprosa_anulados_${v.nombre.toLowerCase()}_${v.codigo}`) || "[]"); } catch (e) {}
+
+  const mesActual = obtenerMesActualStr();
+  const validosMes = (Array.isArray(lista) ? lista : []).filter(t => !esAnulado(t, Array.isArray(anulados) ? anulados : []) && extraerMesAnio(t.fecha) === mesActual);
+  const venta = validosMes.reduce((acc, t) => acc + (parseFloat(t.total) || 0), 0);
+  const ticketsCount = validosMes.length;
+  const superoCuota = venta >= v.cuotaMensual;
+  const comision25 = superoCuota ? venta * v.comisionPct : 0;
+  return { ...v, venta, ticketsCount, superoCuota, comision25 };
+}
+
+function construirConsolidadoEquipo() {
+  const mesActual = obtenerMesActualStr();
+  const resultados = EQUIPO_CENTRAL.map(leerTicketsVendedor);
+  const ventaTotal = resultados.reduce((acc, r) => acc + r.venta, 0);
+  const ticketsTotal = resultados.reduce((acc, r) => acc + r.ticketsCount, 0);
+  const cuotaGlobal = resultados.reduce((acc, r) => acc + r.cuotaMensual, 0);
+  const lineas = [
+    `*CONSOLIDADO CENTRAL DIPROSA (${mesActual})*`,
+    `• Venta Equipo: Q ${ventaTotal.toFixed(2)} / Q ${cuotaGlobal.toFixed(2)}`,
+    `• Tickets Válidos Equipo: ${ticketsTotal}`,
+    `-------------------------`
+  ];
+  for (const r of resultados) {
+    const estadoCom = r.superoCuota ? `Com. 2.5%: Q ${r.comision25.toFixed(2)}` : `Com: Q 0.00`;
+    lineas.push(`*${r.nombre}:* Q ${r.venta.toFixed(2)} (${r.ticketsCount} tks) · ${estadoCom}`);
+  }
+  return { mesActual, resultados, ventaTotal, ticketsTotal, textoReporte: lineas.join("\n") };
+}
+
+function abrirConsolidadoCentral() {
+  cerrarModal("modalMenu");
+  const data = construirConsolidadoEquipo();
+  document.getElementById("cenVentaTotal").textContent = `Q ${data.ventaTotal.toFixed(2)}`;
+  document.getElementById("cenTicketsTotal").textContent = data.ticketsTotal;
+  document.getElementById("cenDetalleVendedores").innerHTML = data.resultados.map(r => {
+    const dif = r.venta - r.cuotaMensual;
+    const difTxt = dif >= 0 ? `+Q ${dif.toFixed(2)}` : `-Q ${Math.abs(dif).toFixed(2)}`;
+    return `
+      <div style="padding:7px 0; border-bottom:1px solid #1e2536;">
+        <div style="display:flex; justify-content:space-between; font-weight:700;">
+          <span>${r.nombre}</span>
+          <span class="green">Q ${r.venta.toFixed(2)}</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:12px; color:#9ca3af; margin-top:2px;">
+          <span>Tickets: ${r.ticketsCount}/${r.metaTicketsMes} · Dif: ${difTxt}</span>
+          <span class="${r.superoCuota ? "green" : "amber"}">Com 2.5%: Q ${r.comision25.toFixed(2)}</span>
+        </div>
+      </div>
+    `;
+  }).join("");
+  document.getElementById("cenTextoReporte").value = data.textoReporte;
+  document.getElementById("cenEstadoMsg").textContent = "";
+  document.getElementById("modalConsolidadoCentral").style.display = "block";
+}
+
+function copiarReporteCentral() {
+  const textarea = document.getElementById("cenTextoReporte");
+  textarea.select();
+  document.execCommand("copy");
+  const msg = document.getElementById("cenEstadoMsg");
+  msg.style.color = "#4ade80";
+  msg.textContent = "✅ Reporte consolidado copiado al portapapeles.";
+}
+
+function enviarReporteCentralWsp() {
+  const data = construirConsolidadoEquipo();
+  window.open(`https://wa.me/${VENDEDOR.telDonByron}?text=${encodeURIComponent(data.textoReporte)}`, "_blank");
 }
 
 function actualizarTodo() {
-  aplicarEtiquetasVendedor();
   const m = calcularMetricas();
   document.getElementById("etiquetaMes").textContent = m.mesStr;
   document.getElementById("kpiTicketsHoy").textContent = m.ticketsHoy;
@@ -391,6 +654,12 @@ function actualizarTodo() {
 function abrirMenu() { document.getElementById("modalMenu").style.display = "block"; }
 function cerrarModal(id) { document.getElementById(id).style.display = "none"; }
 function abrirImportadorReporte() { cerrarModal("modalMenu"); renderDetalleReporte(); document.getElementById("modalReporte").style.display = "block"; }
+function abrirImportadorGeneral() {
+  cerrarModal("modalMenu");
+  document.getElementById("estadoImportacionGeneral").textContent = "";
+  document.getElementById("detalleIngresoGeneral").innerHTML = "";
+  document.getElementById("modalImportadorGeneral").style.display = "block";
+}
 
 function abrirModalInfo(tipo) {
   cerrarModal("modalMenu");
