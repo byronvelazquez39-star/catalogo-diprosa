@@ -14,7 +14,9 @@
     .btn { border: none; border-radius: 10px; padding: 10px 14px; font-weight: 700; cursor: pointer; color: #fff; }
     .btn-menu { background: #ea580c; }
     .btn-ocr { width: 100%; background: #172554; border: 1px solid #2563eb; color: #93c5fd; margin-bottom: 10px; }
+    .action-row { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }
     .btn-add { width: 100%; background: #16a34a; font-size: 15px; padding: 12px; }
+    .btn-clear { width: 100%; background: #334155; font-size: 14px; padding: 12px; }
     .card { background: #151924; border: 1px solid #252c3d; border-radius: 14px; padding: 14px; margin-bottom: 14px; }
     .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
     label { display: block; font-size: 12px; color: #9ca3af; margin-bottom: 4px; }
@@ -75,7 +77,10 @@
       <input id="totalTicket" type="number" step="0.01" placeholder="Ej: 245.50" />
     </div>
 
-    <button class="btn btn-add" onclick="registrarTicket()">➕ Registrar y Sumar Ticket</button>
+    <div class="action-row">
+      <button class="btn btn-add" onclick="registrarTicket()">➕ Registrar y Sumar Ticket</button>
+      <button type="button" class="btn btn-clear" onclick="limpiarFormularioIngreso()">🧹 Limpiar</button>
+    </div>
     <div id="estadoIngreso" class="status-msg"></div>
   </div>
 
@@ -268,8 +273,29 @@ function guardarDatos() {
   localStorage.setItem(STORAGE_ANULADOS, JSON.stringify(anuladosIds));
 }
 
-function esAnulado(t) {
-  return Boolean(t.anulado) || anuladosIds.includes(String(t.id));
+function esAnulado(t, listaAnulados = anuladosIds) {
+  return Boolean(t.anulado) || listaAnulados.includes(String(t.id));
+}
+
+function normalizarNumTicket(num) {
+  const limpio = String(num || "").trim().replace(/\s+/g, "");
+  if (/^\d+$/.test(limpio)) {
+    const sinCeros = limpio.replace(/^0+/, "");
+    return sinCeros || "0";
+  }
+  return limpio.toUpperCase();
+}
+
+function existeTicketRegistrado(num) {
+  const clave = normalizarNumTicket(num);
+  if (!clave) return false;
+  return tickets.some(t => normalizarNumTicket(t.numero) === clave);
+}
+
+function limpiarFormularioIngreso() {
+  document.getElementById("numTicket").value = "";
+  document.getElementById("totalTicket").value = "";
+  document.getElementById("estadoIngreso").textContent = "";
 }
 
 function obtenerFechaHoyStr() {
@@ -358,9 +384,18 @@ function registrarTicket() {
     return;
   }
 
+  const numGuardado = normalizarNumTicket(num);
+  if (existeTicketRegistrado(numGuardado)) {
+    document.getElementById("numTicket").value = "";
+    document.getElementById("totalTicket").value = "";
+    msg.style.color = "#f87171";
+    msg.textContent = `⚠️ El ticket #${numGuardado} ya existe y está bloqueado para evitar duplicados.`;
+    return;
+  }
+
   const nuevo = {
-    id: `${num}_${Date.now()}`,
-    numero: num,
+    id: `${numGuardado}_${Date.now()}`,
+    numero: numGuardado,
     fecha: fecha,
     hora: new Date().toLocaleTimeString("es-GT"),
     total: total,
@@ -374,7 +409,7 @@ function registrarTicket() {
   document.getElementById("numTicket").value = "";
   document.getElementById("totalTicket").value = "";
   msg.style.color = "#4ade80";
-  msg.textContent = `✅ Ticket #${num} por Q ${total.toFixed(2)} sumado.`;
+  msg.textContent = `✅ Ticket #${numGuardado} por Q ${total.toFixed(2)} sumado.`;
 }
 
 function anularTicket(id) {
@@ -425,19 +460,25 @@ function importarReporteTexto() {
   const msg = document.getElementById("estadoImportacion");
   const lineas = raw.split(/\r?\n/).filter(l => l.trim().length > 0);
 
-  const numerosExistentes = new Set(tickets.map(t => String(t.numero).trim()));
+  const numerosExistentes = new Set(tickets.map(t => normalizarNumTicket(t.numero)));
   let agregados = 0;
   let sumaAgregada = 0;
+  let omitidos = 0;
 
   for (const linea of lineas) {
     const fila = extraerFilaComprobante(linea);
     if (!fila) continue;
-    if (numerosExistentes.has(fila.numDoc)) continue;
+    const claveDoc = normalizarNumTicket(fila.numDoc);
+    if (!claveDoc) continue;
+    if (numerosExistentes.has(claveDoc)) {
+      omitidos++;
+      continue;
+    }
 
-    const id = `rep_${fila.numDoc}`;
+    const id = `rep_${claveDoc}`;
     tickets.push({
       id,
-      numero: fila.numDoc,
+      numero: claveDoc,
       fecha: fila.fechaStr,
       hora: fila.horaStr,
       total: fila.totalVal,
@@ -448,14 +489,16 @@ function importarReporteTexto() {
       anuladosIds.push(id);
     }
 
-    numerosExistentes.add(fila.numDoc);
+    numerosExistentes.add(claveDoc);
     agregados++;
     if (!fila.anulado) sumaAgregada += fila.totalVal;
   }
 
   if (agregados === 0) {
     msg.style.color = "#fbbf24";
-    msg.textContent = "No se encontraron comprobantes nuevos para agregar en el texto pegado.";
+    msg.textContent = omitidos > 0
+      ? `No había tickets nuevos (${omitidos} duplicados omitidos).`
+      : "No se encontraron comprobantes nuevos para agregar en el texto pegado.";
     renderDetalleReporte();
     return;
   }
@@ -465,7 +508,7 @@ function importarReporteTexto() {
   renderDetalleReporte();
 
   msg.style.color = "#4ade80";
-  msg.innerHTML = `¡Listo! Se cargaron <b>${agregados}</b> tickets (<b>Q ${sumaAgregada.toFixed(2)}</b> válidos sumados).`;
+  msg.innerHTML = `¡Listo! Se cargaron <b>${agregados}</b> tickets (<b>Q ${sumaAgregada.toFixed(2)}</b> válidos sumados · ${omitidos} duplicados omitidos).`;
 }
 
 function detectarVendedorEnTexto(texto) {
@@ -489,6 +532,7 @@ function importarReporteTodosVendedores() {
   for (const v of EQUIPO_CENTRAL) {
     resumenPorVendedor[v.nombre] = {
       ticketsAgregados: [],
+      duplicadosOmitidos: 0,
       sumaValida: 0,
       claveTickets: `diprosa_tickets_${v.nombre.toLowerCase()}_${v.codigo}`,
       claveAnulados: `diprosa_anulados_${v.nombre.toLowerCase()}_${v.codigo}`
@@ -502,14 +546,17 @@ function importarReporteTodosVendedores() {
     let anulados = [];
     try { lista = JSON.parse(localStorage.getItem(info.claveTickets) || "[]"); } catch (e) { lista = []; }
     try { anulados = JSON.parse(localStorage.getItem(info.claveAnulados) || "[]"); } catch (e) { anulados = []; }
+    const listaSegura = Array.isArray(lista) ? lista : [];
+    const anuladosSegura = Array.isArray(anulados) ? anulados : [];
     estadoAlmacen[v.nombre] = {
-      lista: Array.isArray(lista) ? lista : [],
-      anulados: Array.isArray(anulados) ? anulados : [],
-      existentes: new Set((Array.isArray(lista) ? lista : []).map(t => String(t.numero).trim()))
+      lista: listaSegura,
+      anulados: anuladosSegura,
+      existentes: new Set(listaSegura.map(t => normalizarNumTicket(t.numero)))
     };
   }
 
   let totalIngresadosGlobal = 0;
+  let totalDuplicadosGlobal = 0;
 
   for (const linea of lineas) {
     const fila = extraerFilaComprobante(linea);
@@ -520,13 +567,19 @@ function importarReporteTodosVendedores() {
 
     const store = estadoAlmacen[vendedorDetectado.nombre];
     const info = resumenPorVendedor[vendedorDetectado.nombre];
+    const claveDoc = normalizarNumTicket(fila.numDoc);
+    if (!claveDoc) continue;
 
-    if (store.existentes.has(fila.numDoc)) continue;
+    if (store.existentes.has(claveDoc)) {
+      info.duplicadosOmitidos++;
+      totalDuplicadosGlobal++;
+      continue;
+    }
 
-    const id = `factoa_${fila.numDoc}`;
+    const id = `factoa_${claveDoc}`;
     store.lista.push({
       id,
-      numero: fila.numDoc,
+      numero: claveDoc,
       fecha: fila.fechaStr,
       hora: fila.horaStr,
       total: fila.totalVal,
@@ -537,8 +590,8 @@ function importarReporteTodosVendedores() {
       store.anulados.push(id);
     }
 
-    store.existentes.add(fila.numDoc);
-    info.ticketsAgregados.push(`#${fila.numDoc}`);
+    store.existentes.add(claveDoc);
+    info.ticketsAgregados.push(`#${claveDoc}`);
     if (!fila.anulado) info.sumaValida += fila.totalVal;
     totalIngresadosGlobal++;
   }
@@ -556,10 +609,10 @@ function importarReporteTodosVendedores() {
 
   if (totalIngresadosGlobal === 0) {
     msg.style.color = "#fbbf24";
-    msg.textContent = "¡Listo! No había tickets nuevos pendientes por ingresar en el reporte general.";
+    msg.textContent = `¡Listo! No había tickets nuevos (${totalDuplicadosGlobal} duplicados omitidos).`;
   } else {
     msg.style.color = "#4ade80";
-    msg.innerHTML = `¡Listo! Se ingresaron automáticamente <b>${totalIngresadosGlobal}</b> tickets en el equipo.`;
+    msg.innerHTML = `¡Listo! Se ingresaron automáticamente <b>${totalIngresadosGlobal}</b> tickets (<b>${totalDuplicadosGlobal}</b> duplicados omitidos).`;
   }
 
   detalleDiv.innerHTML = EQUIPO_CENTRAL
@@ -568,10 +621,11 @@ function importarReporteTodosVendedores() {
       const listaTxt = info.ticketsAgregados.length
         ? info.ticketsAgregados.join(", ")
         : "Sin tickets nuevos";
+      const dupTxt = info.duplicadosOmitidos > 0 ? ` · ${info.duplicadosOmitidos} dup. omitidos` : "";
       return `
         <div style="padding:7px 0; border-bottom:1px solid #1e2536;">
           <div style="display:flex; justify-content:space-between; font-weight:700;">
-            <span>${v.nombre} (${info.ticketsAgregados.length} nuevos)</span>
+            <span>${v.nombre} (${info.ticketsAgregados.length} nuevos${dupTxt})</span>
             <span class="green">+Q ${info.sumaValida.toFixed(2)}</span>
           </div>
           <div style="font-size:11px; color:#9ca3af; margin-top:2px;">Tickets: ${listaTxt}</div>
@@ -623,7 +677,7 @@ function leerTicketsVendedor(v) {
 
   const mesActual = obtenerMesActualStr();
   const validosMes = (Array.isArray(lista) ? lista : []).filter(t => {
-    const anulado = Boolean(t.anulado) || anulados.includes(String(t.id));
+    const anulado = esAnulado(t, Array.isArray(anulados) ? anulados : []);
     return !anulado && extraerMesAnio(t.fecha) === mesActual;
   });
 
@@ -840,14 +894,18 @@ async function procesarOCR(event) {
 
   try {
     const res = await Tesseract.recognize(file, "spa");
-    const texto = res.data.text || "";
+    const texto = (res.data.text || "").replace(/\s+/g, " ");
 
-    const matchNum = texto.match(/(?:Tiquete\s*(?:Venta)?\s*#?\s*|#\s*)(\d{4,10})/i);
-    const matchFecha = texto.match(/(\d{2}\/\d{2}\/\d{4})/);
-    const matchTotal = texto.match(/(?:Total\s*Bruto|Total|Sub\s*Total)[:\s]*Q?\s*([\d,]+\.\d{2})/i);
+    const matchNum =
+      texto.match(/(?:Tiquete|Ticket|Comprobante)(?:\s+Venta)?\s*#?\s*0*(\d{4,10})/i) ||
+      texto.match(/#\s*0*(\d{4,10})/);
+    const matchFecha = texto.match(/(\d{2}[/-]\d{2}[/-]\d{4})/);
+    const matchTotal =
+      texto.match(/Total\s*(?:a\s*)?Pagar\s*:?\s*Q\.?\s*([\d,]+\.\d{2})/i) ||
+      texto.match(/Total\s*Bruto\s*:?\s*Q\.?\s*([\d,]+\.\d{2})/i);
 
     if (matchNum) document.getElementById("numTicket").value = matchNum[1];
-    if (matchFecha) document.getElementById("fechaTicket").value = matchFecha[1];
+    if (matchFecha) document.getElementById("fechaTicket").value = normalizarFechaReporte(matchFecha[1]);
     if (matchTotal) {
       document.getElementById("totalTicket").value = matchTotal[1].replace(/,/g, "");
     }
