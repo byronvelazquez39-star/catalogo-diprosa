@@ -34,7 +34,6 @@
     .btn-menu-opcion { color:#fff; border:none; padding:10px; border-radius:6px; font-weight:bold; font-size:12px; cursor:pointer; text-align:left; }
     .modal-content { background:#1e1e1e; border-radius:10px; padding:12px; width:100%; max-width:340px; max-height:85vh; overflow-y:auto; border:1px solid #444; color:#fff; font-size:12px; }
     .ticket-header { text-align:center; border-bottom:1px dashed #555; padding-bottom:6px; margin-bottom:8px; }
-    .client-input { width:100%; background:#333; color:#fff; border:1px solid #555; padding:7px; border-radius:5px; font-size:12px; box-sizing:border-box; margin-bottom:8px; }
     .btn-close { background:#444; color:#fff; border:none; padding:7px; border-radius:5px; font-weight:bold; cursor:pointer; width:100%; margin-top:6px; font-size:12px; }
     .btn-modal-wa { background:var(--wa-color); color:#fff; border:none; width:100%; text-align:center; padding:8px; border-radius:5px; font-weight:bold; margin-top:5px; font-size:13px; cursor:pointer; }
     .btn-modal-print { background:#0284c7; color:#fff; border:none; width:100%; text-align:center; padding:8px; border-radius:5px; font-weight:bold; margin-top:5px; font-size:13px; cursor:pointer; }
@@ -128,14 +127,15 @@
     <div class="modal-content">
       <div class="ticket-header">
         <h3>📂 TIQUETES Y REPORTE</h3>
-        <div style="margin-top:6px;display:flex;gap:4px;align-items:center;justify-content:center;">
+        <div style="margin-top:6px;display:flex;gap:6px;align-items:center;justify-content:center;">
           <span style="font-size:10px;color:#9ca3af;">Mes:</span>
-          <select id="filtro-mes" onchange="abrirModalHistorial()" style="background:#333;color:#fff;border:1px solid #555;padding:3px;border-radius:4px;font-size:11px;">
+          <select id="filtro-mes" onchange="abrirModalHistorial()" style="background:#333;color:#fff;border:1px solid #555;padding:4px;border-radius:4px;font-size:11px;">
             <option value="12/2026">Diciembre 2026</option>
             <option value="11/2026">Noviembre 2026</option>
             <option value="10/2026">Octubre 2026</option>
             <option value="09/2026">Septiembre 2026</option>
           </select>
+          <button onclick="limpiarFiltrosReporte()" style="background:#374151;color:#fff;border:1px solid #4b5563;padding:4px 7px;border-radius:4px;font-size:10px;cursor:pointer;">Limpiar</button>
         </div>
         <div style="margin-top:8px;display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;">
           <label style="font-size:10px;color:#9ca3af;">Desde:
@@ -145,11 +145,16 @@
             <input type="date" id="filtro-fecha-hasta" onchange="abrirModalHistorial()" style="background:#333;color:#fff;border:1px solid #555;padding:3px;border-radius:4px;font-size:11px;">
           </label>
         </div>
+        <div style="margin-top:6px;">
+          <input type="text" id="filtro-num-ticket" oninput="abrirModalHistorial()" placeholder="🔍 Filtrar por No. de Ticket..." style="width:100%;background:#111827;color:#fff;border:1px solid #4b5563;padding:6px 8px;border-radius:5px;font-size:11px;box-sizing:border-box;">
+        </div>
       </div>
+
       <button class="btn-modal-wa" style="background:#16a34a;margin-bottom:6px;" onclick="descargarConsolidadoExcelRango()">📊 Descargar Consolidado (.CSV)</button>
-      <button class="btn-modal-print" style="margin-bottom:6px;" onclick="imprimirReporteMesActual()">🖨️ Imprimir Consolidado de Ventas</button>
+      <button class="btn-modal-print" style="margin-bottom:6px;" onclick="imprimirReporteMesActual()">🖨️ Imprimir Consolidado de Resultados</button>
       <button id="btn-sync-tickets-nube" class="btn-modal-wa" style="background:#10b981;margin-bottom:8px;" onclick="subirTiquetesMesASheets()">☁️ Subir Tiquetes del Mes a la Hoja</button>
-      <div id="lista-historial-tiquetes" style="max-height:180px;overflow-y:auto;"></div>
+
+      <div id="lista-historial-tiquetes" style="max-height:240px;overflow-y:auto;"></div>
       <button class="btn-close" onclick="document.getElementById('modal-historial').style.display='none'">Regresar</button>
     </div>
   </div>
@@ -217,13 +222,24 @@
     const FERIADOS_NACIONALES_GT = ["2026-01-01","2026-04-02","2026-04-03","2026-04-04","2026-05-01","2026-06-29","2026-09-15","2026-10-20","2026-11-01","2026-12-25"];
     const FERIADOS_LOCALES_SAN_JUAN = [], MEDIOS_DIAS_ACTIVOS = ["2026-12-24"];
     const CONFIG_JORNADA_HORAS = { horasJornadaCompleta: 8.0, horasAlmuerzo: 1.0, horasPorDiaDeuda: 7.0 };
-    const SALDO_INICIAL_ESTUARDO = 0, TIQUETES_BASE_ESTUARDO = 0, HORAS_BASE_ESTUARDO = 0, META_VENTA_DIARIA_ESTUARDO = 3000, META_TIQUETES_ESTUARDO = 300, META_HORAS_ESTUARDO = 175, SUELDO_BASE_ESTUARDO = 3600, QUINCENA_BASE = 1800, BONO_META_ESTUARDO = 500, COMISION_PCT_ESTUARDO = 0.025;
+    const SALDO_INICIAL_ESTUARDO = 0, TIQUETES_BASE_ESTUARDO = 0, HORAS_BASE_ESTUARDO = 0;
+    const META_VENTA_DIARIA_ESTUARDO = 3000, META_TIQUETES_ESTUARDO = 300, META_HORAS_ESTUARDO = 175;
+    const SUELDO_BASE_ESTUARDO = 3600, QUINCENA_BASE = 1800, BONO_META_ESTUARDO = 500, COMISION_PCT_ESTUARDO = 0.025;
     let prestamoEstuardo = 0, ventasHoyServidor = null;
 
     function fechaHoyISO() {
       const h = new Date();
       const off = h.getTimezoneOffset() * 60000;
       return new Date(h - off).toISOString().split("T")[0];
+    }
+
+    function esFechaDeHoy(fechaTexto) {
+      const m = String(fechaTexto || "").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (!m) return false;
+      const hoy = new Date();
+      return m[1].padStart(2, "0") === String(hoy.getDate()).padStart(2, "0") &&
+             m[2].padStart(2, "0") === String(hoy.getMonth() + 1).padStart(2, "0") &&
+             m[3] === String(hoy.getFullYear());
     }
 
     function isoAFechaGt(isoStr) {
@@ -239,8 +255,18 @@
       return m ? `${m[2]}/${m[1]}` : MES_ACTUAL_CLAVE;
     }
 
-    function obtenerAnuladosLocales() { try { const a = JSON.parse(localStorage.getItem(anuladosLocalKey)) || []; return new Set(Array.isArray(a) ? a.map(String) : []); } catch(e) { return new Set(); } }
-    function marcarIdAnuladoLocal(id) { const s = obtenerAnuladosLocales(); s.add(String(id)); localStorage.setItem(anuladosLocalKey, JSON.stringify([...s])); }
+    function obtenerAnuladosLocales() {
+      try {
+        const a = JSON.parse(localStorage.getItem(anuladosLocalKey)) || [];
+        return new Set(Array.isArray(a) ? a.map(String) : []);
+      } catch (e) { return new Set(); }
+    }
+
+    function marcarIdAnuladoLocal(id) {
+      const s = obtenerAnuladosLocales();
+      s.add(String(id));
+      localStorage.setItem(anuladosLocalKey, JSON.stringify([...s]));
+    }
 
     function obtenerParametrosMesEstuardo(claveMes) {
       const m = String(claveMes || MES_ACTUAL_CLAVE).match(/^(\d{1,2})\/(\d{4})$/);
@@ -253,7 +279,11 @@
         if (feriados.has(iso)) continue;
         diasLaborales += medios.has(iso) ? 0.5 : 1;
       }
-      return { diasLaborales, cuotaMensual: Number((META_VENTA_DIARIA_ESTUARDO * diasLaborales).toFixed(2)), valorDia: Number((SUELDO_BASE_ESTUARDO / diasLaborales).toFixed(2)) };
+      return {
+        diasLaborales,
+        cuotaMensual: Number((META_VENTA_DIARIA_ESTUARDO * diasLaborales).toFixed(2)),
+        valorDia: Number((SUELDO_BASE_ESTUARDO / diasLaborales).toFixed(2))
+      };
     }
 
     function parsearFechaHoraTiquete(fechaTexto) {
@@ -263,7 +293,8 @@
       let horas = 0, minutos = 0;
       const mHora = s.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(a\.?\s*m\.?|p\.?\s*m\.?)?/i);
       if (mHora) {
-        horas = parseInt(mHora[1], 10); minutos = parseInt(mHora[2], 10);
+        horas = parseInt(mHora[1], 10);
+        minutos = parseInt(mHora[2], 10);
         const per = (mHora[4] || "").toLowerCase().replace(/\./g, "").replace(/\s+/g, "");
         if (per === "pm" && horas < 12) horas += 12;
         if (per === "am" && horas === 12) horas = 0;
@@ -292,36 +323,61 @@
         if (t.anulado) return;
         const info = parsearFechaHoraTiquete(t.fecha);
         if (!info) return;
-        if (!porDia.has(info.claveDia)) porDia.set(info.claveDia, { minutos: [], esRec: esDomingoOFeriado(t.fecha) });
-        porDia.get(info.claveDia).minutos.push(info.minutosDesdeMedianoche);
+        if (!porDia.has(info.claveDia)) {
+          porDia.set(info.claveDia, { minutos: [], esRec: esDomingoOFeriado(t.fecha), tickets: 0, venta: 0 });
+        }
+        const reg = porDia.get(info.claveDia);
+        reg.minutos.push(info.minutosDesdeMedianoche);
+        reg.tickets += 1;
+        reg.venta = Number((reg.venta + (parseFloat(t.total) || 0)).toFixed(2));
       });
+
       let hLab = 0, hRec = 0, defBruto = 0;
-      porDia.forEach(d => {
+      const detallePorDia = [];
+
+      porDia.forEach((d, diaClave) => {
         if (!d.minutos.length) return;
-        const hBrutas = d.minutos.length === 1 ? jornadaNeta : Math.min(cfg.horasJornadaCompleta, Math.max(0, (Math.max(...d.minutos) - Math.min(...d.minutos)) / 60));
+        const hBrutas = d.minutos.length === 1
+          ? jornadaNeta
+          : Math.min(cfg.horasJornadaCompleta, Math.max(0, (Math.max(...d.minutos) - Math.min(...d.minutos)) / 60));
         const hNetas = Number((hBrutas > 4 ? Math.max(0, hBrutas - cfg.horasAlmuerzo) : hBrutas).toFixed(1));
         if (d.esRec) hRec = Number((hRec + hNetas).toFixed(1));
-        else { hLab = Number((hLab + hNetas).toFixed(1)); defBruto = Number((defBruto + Math.max(0, jornadaNeta - hNetas)).toFixed(1)); }
+        else {
+          hLab = Number((hLab + hNetas).toFixed(1));
+          defBruto = Number((defBruto + Math.max(0, jornadaNeta - hNetas)).toFixed(1));
+        }
+        detallePorDia.push({ fecha: diaClave, tickets: d.tickets, venta: d.venta, horas: hNetas });
       });
+
       const defPend = Number(Math.max(0, defBruto - hRec).toFixed(1));
-      return { horasTrabajadas: Number((hLab + hRec).toFixed(1)), deficitHoras: defPend, diasAdeudados: cfg.horasPorDiaDeuda > 0 ? Number((defPend / cfg.horasPorDiaDeuda).toFixed(2)) : 0 };
+      return {
+        horasTrabajadas: Number((hLab + hRec).toFixed(1)),
+        deficitHoras: defPend,
+        diasAdeudados: cfg.horasPorDiaDeuda > 0 ? Number((defPend / cfg.horasPorDiaDeuda).toFixed(2)) : 0,
+        detallePorDia
+      };
     }
 
     function obtenerMetricasMesEstuardo(claveMes, tks) {
       const tksMes = tks.filter(t => !t.anulado && (t.mesAnio || MES_ACTUAL_CLAVE) === claveMes);
       const rep = REPORTE_OFICIAL_POR_MES[claveMes];
+      const det = calcularDetalleHorasYDeudaMes(tksMes);
       if (rep) {
-        const det = calcularDetalleHorasYDeudaMes(tksMes);
         return {
           ventasMes: Number(((Number(rep.ventas) || 0) + tksMes.reduce((a, t) => a + (parseFloat(t.total) || 0), 0)).toFixed(2)),
           tiquetesMes: (Number(rep.tiquetes) || 0) + tksMes.length,
-          horasMes: Number(((Number(rep.horas) || 0) + det.horasTrabajadas).toFixed(1))
+          horasMes: Number(((Number(rep.horas) || 0) + det.horasTrabajadas).toFixed(1)),
+          detallePorDia: det.detallePorDia
         };
       }
-      const det = calcularDetalleHorasYDeudaMes(tksMes);
       let ventasMes = SALDO_INICIAL_ESTUARDO, tiquetesMes = TIQUETES_BASE_ESTUARDO;
       tksMes.forEach(t => { if (t.total) ventasMes += parseFloat(t.total); tiquetesMes++; });
-      return { ventasMes: Number(ventasMes.toFixed(2)), tiquetesMes, horasMes: Number((det.horasTrabajadas + HORAS_BASE_ESTUARDO).toFixed(1)) };
+      return {
+        ventasMes: Number(ventasMes.toFixed(2)),
+        tiquetesMes,
+        horasMes: Number((det.horasTrabajadas + HORAS_BASE_ESTUARDO).toFixed(1)),
+        detallePorDia: det.detallePorDia
+      };
     }
 
     function calcularDescuentosQuincenasPorTiquetes(tksMes, valorDia, claveMes) {
@@ -348,9 +404,7 @@
       try {
         const t = JSON.parse(localStorage.getItem(ticketsKey)) || [], a = obtenerAnuladosLocales();
         return t.map(x => ({ ...x, anulado: Boolean(x.anulado) || a.has(String(x.id)) }));
-      } catch (e) {
-        return [];
-      }
+      } catch (e) { return []; }
     }
 
     function guardarTiquetesLocales(l) {
@@ -397,7 +451,6 @@
         mesAnio: isoAMesAnio(fechaIso),
         cliente: `Ticket #${numTicket}`,
         vendedor: VENDEDOR_ACTUAL,
-        items: [],
         total: Number(total.toFixed(2)),
         anulado: false,
         _esNuevoPostCierre: true
@@ -436,8 +489,7 @@
 
     function renderizarResumenYLista() {
       const tks = obtenerTiquetesLocales().filter(t => !t.anulado);
-      const hoyStr = new Date().toLocaleDateString("es-GT");
-      const tksHoy = tks.filter(t => String(t.fecha || "").startsWith(hoyStr));
+      const tksHoy = tks.filter(t => esFechaDeHoy(t.fecha));
       const ventaHoy = tksHoy.reduce((acc, t) => acc + (parseFloat(t.total) || 0), 0);
       const metMes = obtenerMetricasMesEstuardo(MES_ACTUAL_CLAVE, tks);
 
@@ -466,10 +518,19 @@
       }).join("");
     }
 
+    function limpiarFiltrosReporte() {
+      document.getElementById("filtro-fecha-desde").value = "";
+      document.getElementById("filtro-fecha-hasta").value = "";
+      document.getElementById("filtro-num-ticket").value = "";
+      abrirModalHistorial();
+    }
+
     function obtenerTiquetesFiltradosPorRango() {
       const mesSel = document.getElementById("filtro-mes")?.value || MES_ACTUAL_CLAVE;
       const desdeStr = document.getElementById("filtro-fecha-desde")?.value || "";
       const hastaStr = document.getElementById("filtro-fecha-hasta")?.value || "";
+      const buscaNum = String(document.getElementById("filtro-num-ticket")?.value || "").trim().toLowerCase();
+
       let tks = obtenerTiquetesLocales().filter(t => !t.anulado);
 
       if (desdeStr || hastaStr) {
@@ -485,27 +546,70 @@
       } else {
         tks = tks.filter(t => (t.mesAnio || MES_ACTUAL_CLAVE) === mesSel);
       }
+
+      if (buscaNum) {
+        tks = tks.filter(t =>
+          String(t.numeroTicket || "").toLowerCase().includes(buscaNum) ||
+          String(t.cliente || "").toLowerCase().includes(buscaNum)
+        );
+      }
+
       return tks;
     }
 
+    function construirConsolidadoParalelo(tks, mesSel) {
+      const params = obtenerParametrosMesEstuardo(mesSel);
+      const detHoras = calcularDetalleHorasYDeudaMes(tks);
+      const totalVentas = Number(tks.reduce((s, t) => s + (parseFloat(t.total) || 0), 0).toFixed(2));
+      const totalTickets = tks.length;
+      const horasTrab = detHoras.horasTrabajadas;
+
+      const difVentas = Number((totalVentas - params.cuotaMensual).toFixed(2));
+      const difTickets = totalTickets - META_TIQUETES_ESTUARDO;
+      const difHoras = Number((horasTrab - META_HORAS_ESTUARDO).toFixed(1));
+
+      return {
+        totalVentas,
+        cuotaVentas: params.cuotaMensual,
+        difVentas,
+        totalTickets,
+        metaTickets: META_TIQUETES_ESTUARDO,
+        difTickets,
+        horasTrab,
+        metaHoras: META_HORAS_ESTUARDO,
+        difHoras,
+        detallePorDia: detHoras.detallePorDia
+      };
+    }
+
     function descargarConsolidadoExcelRango() {
+      const mesSel = document.getElementById("filtro-mes")?.value || MES_ACTUAL_CLAVE;
       const tks = obtenerTiquetesFiltradosPorRango();
-      if (!tks.length) return alert("No hay tickets válidos en el rango de fechas o mes seleccionado.");
+      if (!tks.length) return alert("No hay tickets válidos en el filtro seleccionado.");
 
       const desdeVal = document.getElementById("filtro-fecha-desde")?.value || "";
       const hastaVal = document.getElementById("filtro-fecha-hasta")?.value || "";
-      const mesSel = document.getElementById("filtro-mes")?.value || MES_ACTUAL_CLAVE;
       const etiquetaRango = (desdeVal || hastaVal) ? `${desdeVal || "Inicio"} a ${hastaVal || "Fin"}` : `Mes ${mesSel}`;
-      const totalGeneral = tks.reduce((s, t) => s + (parseFloat(t.total) || 0), 0);
+      const res = construirConsolidadoParalelo(tks, mesSel);
 
       const escCsv = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
       const filas = [
-        [escCsv("Vendedor"), escCsv(VENDEDOR_ACTUAL), escCsv("Rango"), escCsv(etiquetaRango)],
-        [escCsv("Tickets válidos"), escCsv(tks.length), escCsv("Total General (Q)"), escCsv(totalGeneral.toFixed(2))],
+        [escCsv("Vendedor"), escCsv(VENDEDOR_ACTUAL), escCsv("Filtro"), escCsv(etiquetaRango)],
         [],
-        [escCsv("No. Ticket"), escCsv("Fecha / Hora"), escCsv("Total (Q)")]
+        [escCsv("INDICADOR"), escCsv("REAL"), escCsv("META / CUOTA"), escCsv("SUPERÁVIT / DÉFICIT")],
+        [escCsv("Ventas (Q)"), escCsv(res.totalVentas.toFixed(2)), escCsv(res.cuotaVentas.toFixed(2)), escCsv(res.difVentas.toFixed(2))],
+        [escCsv("Tickets"), escCsv(res.totalTickets), escCsv(res.metaTickets), escCsv(res.difTickets)],
+        [escCsv("Horas Trabajadas"), escCsv(res.horasTrab.toFixed(1)), escCsv(res.metaHoras.toFixed(1)), escCsv(res.difHoras.toFixed(1))],
+        [],
+        [escCsv("RESUMEN POR DÍA"), escCsv("Tickets Día"), escCsv("Venta Día (Q)"), escCsv("Horas Trabajadas")]
       ];
 
+      res.detallePorDia.forEach(d => {
+        filas.push([escCsv(d.fecha), escCsv(d.tickets), escCsv(d.venta.toFixed(2)), escCsv(d.horas.toFixed(1))]);
+      });
+
+      filas.push([]);
+      filas.push([escCsv("No. Ticket"), escCsv("Fecha y Hora"), escCsv("Total Ticket (Q)")]);
       tks.forEach(t => {
         filas.push([
           escCsv(t.numeroTicket || t.cliente || t.id),
@@ -519,7 +623,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `tickets_${VENDEDOR_ACTUAL.toLowerCase()}_${etiquetaRango.replace(/[^a-zA-Z0-9_-]+/g, "_")}.csv`;
+      a.download = `resultados_${VENDEDOR_ACTUAL.toLowerCase()}_${etiquetaRango.replace(/[^a-zA-Z0-9_-]+/g, "_")}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -543,8 +647,8 @@
     }
 
     function abrirModalSueldo() {
-      const params = obtenerParametrosMesEstuardo(MES_ACTUAL_CLAVE), tks = obtenerTiquetesLocales(), hoyStr = new Date().toLocaleDateString("es-GT");
-      const ventasHoyLocal = tks.filter(t => !t.anulado && String(t.fecha || "").startsWith(hoyStr)).reduce((acc, t) => acc + (parseFloat(t.total) || 0), 0);
+      const params = obtenerParametrosMesEstuardo(MES_ACTUAL_CLAVE), tks = obtenerTiquetesLocales();
+      const ventasHoyLocal = tks.filter(t => !t.anulado && esFechaDeHoy(t.fecha)).reduce((acc, t) => acc + (parseFloat(t.total) || 0), 0);
       const hoyVal = typeof ventasHoyServidor === "number" ? ventasHoyServidor : ventasHoyLocal;
       document.getElementById("sueldo-valor-dia").textContent = `Q ${params.valorDia.toFixed(2)}`;
       document.getElementById("sueldo-dia-hoy").textContent = `Q ${hoyVal.toFixed(2)}`;
@@ -574,40 +678,72 @@
       const desdeVal = document.getElementById("filtro-fecha-desde")?.value || "";
       const hastaVal = document.getElementById("filtro-fecha-hasta")?.value || "";
       const lista = obtenerTiquetesFiltradosPorRango();
-      const totalGeneral = lista.reduce((s, t) => s + (parseFloat(t.total) || 0), 0);
+      const res = construirConsolidadoParalelo(lista, mesSel);
       const cont = document.getElementById("lista-historial-tiquetes");
       const etiqueta = (desdeVal || hastaVal) ? `${desdeVal || "Inicio"} a ${hastaVal || "Fin"}` : `Mes ${mesSel}`;
 
-      const resumenHtml = lista.length
+      const colorDif = (v) => v >= 0 ? "#34d399" : "#ef4444";
+      const fmtSignoQ = (v) => `${v >= 0 ? "+" : "-"}Q ${Math.abs(v).toFixed(2)}`;
+      const fmtSignoNum = (v, suf) => `${v >= 0 ? "+" : ""}${v} ${suf}`;
+
+      const resumenHtml = `
+        <div class="compact-box" style="margin-bottom:8px;">
+          <div class="compact-row"><span>Filtro:</span><strong>${etiqueta}</strong></div>
+          <div class="compact-row"><span>💰 Ventas vs Cuota:</span><strong style="color:#34d399;">Q ${res.totalVentas.toFixed(2)} / Q ${res.cuotaVentas.toFixed(2)}</strong></div>
+          <div class="compact-row"><span>📉 Déficit / Sup. Ventas:</span><strong style="color:${colorDif(res.difVentas)};">${fmtSignoQ(res.difVentas)}</strong></div>
+          <div class="compact-row"><span>🧾 Tickets vs Meta:</span><strong>${res.totalTickets} / ${res.metaTickets} Tq</strong></div>
+          <div class="compact-row"><span>📉 Déficit / Sup. Tickets:</span><strong style="color:${colorDif(res.difTickets)};">${fmtSignoNum(res.difTickets, "Tq")}</strong></div>
+          <div class="compact-row"><span>⏱️ Horas Trabajadas:</span><strong style="color:#38bdf8;">${res.horasTrab.toFixed(1)} / ${res.metaHoras.toFixed(1)} Hrs</strong></div>
+          <div class="compact-row" style="border:none;margin:0;"><span>📉 Déficit / Sup. Horas:</span><strong style="color:${colorDif(res.difHoras)};">${fmtSignoNum(res.difHoras.toFixed(1), "Hrs")}</strong></div>
+        </div>`;
+
+      const diasHtml = res.detallePorDia.length
         ? `<div class="compact-box" style="margin-bottom:8px;">
-            <div class="compact-row"><span>Rango:</span><strong>${etiqueta}</strong></div>
-            <div class="compact-row"><span>Tickets válidos:</span><strong>${lista.length}</strong></div>
-            <div class="compact-row" style="border:none;margin:0;"><span>Total acumulado:</span><strong style="color:#34d399;">Q ${totalGeneral.toFixed(2)}</strong></div>
+            <div style="font-size:11px;color:#38bdf8;font-weight:bold;margin-bottom:4px;">📅 Desglose por Día Trabajado</div>
+            ${res.detallePorDia.map(d => `
+              <div class="compact-row" style="font-size:11px;">
+                <span>${d.fecha} (${d.tickets} Tq · ${d.horas.toFixed(1)}h)</span>
+                <strong style="color:#34d399;">Q ${d.venta.toFixed(2)}</strong>
+              </div>
+            `).join("")}
           </div>`
         : "";
 
       const itemsHtml = lista.length
         ? lista.map(t => {
             const nro = t.numeroTicket ? `Ticket #${t.numeroTicket}` : (t.cliente || "Ticket");
-            return `<div style="border-bottom:1px solid #333;padding:5px 0;font-size:11px;"><div><strong>${nro}</strong> · Q ${(parseFloat(t.total) || 0).toFixed(2)}</div><div style="color:#9ca3af;font-size:10px;">${t.fecha || ""}</div></div>`;
+            return `<div style="border-bottom:1px solid #333;padding:5px 0;font-size:11px;">
+              <div><strong style="color:#ff9800;">${nro}</strong> · <strong style="color:#34d399;">Q ${(parseFloat(t.total) || 0).toFixed(2)}</strong></div>
+              <div style="color:#9ca3af;font-size:10px;">${t.fecha || ""}</div>
+            </div>`;
           }).join("")
         : `<p style="text-align:center;color:#9ca3af;">No hay tickets en ${etiqueta}.</p>`;
 
-      cont.innerHTML = resumenHtml + itemsHtml;
+      cont.innerHTML = resumenHtml + diasHtml + itemsHtml;
       document.getElementById("modal-historial").style.display = "flex";
     }
 
     function imprimirReporteMesActual() {
       const mesSel = document.getElementById("filtro-mes").value || MES_ACTUAL_CLAVE;
       const lista = obtenerTiquetesFiltradosPorRango();
-      const totalGeneral = lista.reduce((s, t) => s + (parseFloat(t.total) || 0), 0);
-      document.getElementById("rep-mes-txt").textContent = `Mes: ${mesSel} · Tickets: ${lista.length}`;
-      document.getElementById("reporte-imprimir-contenido").innerHTML = lista.length
+      const res = construirConsolidadoParalelo(lista, mesSel);
+      document.getElementById("rep-mes-txt").textContent = `Vendedor: ${VENDEDOR_ACTUAL} · Mes: ${mesSel}`;
+
+      const bloqueParalelo = `
+        <div style="border-bottom:1px dashed #666;padding-bottom:6px;margin-bottom:6px;">
+          <div>Ventas: <strong>Q ${res.totalVentas.toFixed(2)}</strong> / Cuota: Q ${res.cuotaVentas.toFixed(2)} (Dif: ${res.difVentas >= 0 ? "+" : "-"}Q ${Math.abs(res.difVentas).toFixed(2)})</div>
+          <div>Tickets: <strong>${res.totalTickets}</strong> / Meta: ${res.metaTickets} (Dif: ${res.difTickets >= 0 ? "+" : ""}${res.difTickets} Tq)</div>
+          <div>Horas: <strong>${res.horasTrab.toFixed(1)}</strong> / Meta: ${res.metaHoras.toFixed(1)} (Dif: ${res.difHoras >= 0 ? "+" : ""}${res.difHoras.toFixed(1)} Hrs)</div>
+        </div>`;
+
+      const listado = lista.length
         ? lista.map(t => {
             const nro = t.numeroTicket ? `#${t.numeroTicket}` : (t.cliente || "Ticket");
             return `<div style="display:flex;justify-content:space-between;border-bottom:1px dotted #ccc;padding:3px 0;"><span>${nro} (${t.fecha || ""})</span><strong>Q ${(parseFloat(t.total) || 0).toFixed(2)}</strong></div>`;
-          }).join("") + `<div style="margin-top:6px;font-weight:bold;">Total Consolidado: Q ${totalGeneral.toFixed(2)}</div>`
+          }).join("")
         : `<p>Sin tickets registrados en el filtro seleccionado.</p>`;
+
+      document.getElementById("reporte-imprimir-contenido").innerHTML = bloqueParalelo + listado;
       document.getElementById("modal-imprimir-reporte").style.display = "flex";
     }
 
@@ -627,8 +763,17 @@
     }
 
     function enviarReporteCierreWsp() {
-      const tks = obtenerTiquetesLocales(), met = obtenerMetricasMesEstuardo(MES_ACTUAL_CLAVE, tks);
-      const txt = `*CIERRE ${VENDEDOR_ACTUAL.toUpperCase()} (${MES_ACTUAL_CLAVE})*\nVentas: Q ${met.ventasMes.toFixed(2)}\nTiquetes: ${met.tiquetesMes}\nHoras: ${met.horasMes.toFixed(1)}`;
+      const tks = obtenerTiquetesLocales(), params = obtenerParametrosMesEstuardo(MES_ACTUAL_CLAVE), met = obtenerMetricasMesEstuardo(MES_ACTUAL_CLAVE, tks);
+      const difVentas = Number((met.ventasMes - params.cuotaMensual).toFixed(2));
+      const difTq = met.tiquetesMes - META_TIQUETES_ESTUARDO;
+      const difHrs = Number((met.horasMes - META_HORAS_ESTUARDO).toFixed(1));
+
+      const txt =
+`*CIERRE ${VENDEDOR_ACTUAL.toUpperCase()} (${MES_ACTUAL_CLAVE})*
+💰 Ventas: Q ${met.ventasMes.toFixed(2)} / Q ${params.cuotaMensual.toFixed(2)} (Dif: ${difVentas >= 0 ? "+" : "-"}Q ${Math.abs(difVentas).toFixed(2)})
+🧾 Tickets: ${met.tiquetesMes} / ${META_TIQUETES_ESTUARDO} (Dif: ${difTq >= 0 ? "+" : ""}${difTq})
+⏱️ Horas: ${met.horasMes.toFixed(1)} / ${META_HORAS_ESTUARDO} (Dif: ${difHrs >= 0 ? "+" : ""}${difHrs.toFixed(1)})`;
+
       window.open(`https://wa.me/${telefonoCorporativo}?text=${encodeURIComponent(txt)}`, "_blank");
     }
 
