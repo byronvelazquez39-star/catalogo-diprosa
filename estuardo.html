@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Control de Tickets DIPROSA - Estuardo</title>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root { --bg-color:#121212; --card-bg:#1e1e1e; --text-color:#fff; --accent-color:#27ae60; --wa-color:#25d366; --danger-color:#e74c3c; }
     body { font-family:Arial,sans-serif; background:var(--bg-color); color:var(--text-color); margin:0; padding:8px 8px 36px; box-sizing:border-box; }
@@ -21,6 +22,7 @@
     .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px; }
     .field-label { display:block; font-size:11px; color:#cbd5e1; margin-bottom:4px; }
     .field-input { width:100%; padding:9px; font-size:13px; border:1px solid #475569; border-radius:6px; background:#111827; color:#fff; box-sizing:border-box; }
+    .btn-ocr { width:100%; padding:8px; border-radius:6px; border:1px solid #0284c7; background:#0c4a6e; color:#e0f2fe; font-weight:bold; font-size:12px; cursor:pointer; margin-bottom:8px; }
     .btn-add { background:var(--accent-color); color:#fff; border:none; padding:10px; border-radius:6px; font-weight:bold; cursor:pointer; width:100%; font-size:13px; }
     .resumen-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
     .kpi-box { background:#111827; border:1px solid #374151; border-radius:8px; padding:10px; }
@@ -66,6 +68,12 @@
 
   <div class="card">
     <div class="card-title">➕ Ingresar Ticket del Día</div>
+
+    <input type="file" id="input-foto-ticket" accept="image/*" style="display:none;" onchange="procesarFotoTicket(this)">
+    <button type="button" class="btn-ocr" onclick="document.getElementById('input-foto-ticket').click()">
+      📷 Leer Captura / Foto de Ticket (Auto-rellenar)
+    </button>
+
     <div class="grid-2">
       <div>
         <label class="field-label" for="num-ticket">1. Número de Ticket</label>
@@ -253,6 +261,53 @@
     function isoAMesAnio(isoStr) {
       const m = String(isoStr || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
       return m ? `${m[2]}/${m[1]}` : MES_ACTUAL_CLAVE;
+    }
+
+    async function procesarFotoTicket(input) {
+      const archivo = input.files && input.files[0];
+      const estEl = document.getElementById("estado-registro-ticket");
+      if (!archivo) return;
+
+      estEl.style.color = "#38bdf8";
+      estEl.textContent = "⏳ Leyendo captura del ticket...";
+
+      try {
+        if (typeof Tesseract === "undefined") {
+          throw new Error("OCR no cargado");
+        }
+        const { data } = await Tesseract.recognize(archivo, "spa+eng");
+        const texto = String(data.text || "");
+
+        const mNum = texto.match(/(?:ticket|tiquete|no\.?|nro\.?|fac(?:tura)?|doc\.?)[\s:#-]*([A-Z0-9-]{2,15})/i);
+        if (mNum && mNum[1]) {
+          document.getElementById("num-ticket").value = mNum[1].trim();
+        }
+
+        const mFechaGt = texto.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](20\d{2})/);
+        if (mFechaGt) {
+          const dd = mFechaGt[1].padStart(2, "0");
+          const mm = mFechaGt[2].padStart(2, "0");
+          const yyyy = mFechaGt[3];
+          document.getElementById("fecha-ticket").value = `${yyyy}-${mm}-${dd}`;
+        }
+
+        const montos = [...texto.matchAll(/(?:Q\s*)?(\d{1,5}(?:,\d{3})*\.\d{2})/gi)]
+          .map(m => parseFloat(m[1].replace(/,/g, "")))
+          .filter(n => !isNaN(n) && n > 0);
+
+        if (montos.length > 0) {
+          const totalDetectado = Math.max(...montos);
+          document.getElementById("total-ticket").value = totalDetectado.toFixed(2);
+        }
+
+        estEl.style.color = "#34d399";
+        estEl.textContent = "✅ Lectura lista. Verifica los 3 campos y pulsa Registrar.";
+      } catch (e) {
+        estEl.style.color = "#f87171";
+        estEl.textContent = "⚠️ No se pudo leer la imagen. Ingresa los datos manualmente.";
+      } finally {
+        input.value = "";
+      }
     }
 
     function obtenerAnuladosLocales() {
