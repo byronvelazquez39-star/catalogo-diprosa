@@ -69,7 +69,7 @@
       pointer-events: none;
       position: absolute;
       inset: 14px;
-      border: 2px solid rgba(74, 222, 128, 0.75);
+      border: 2px solid rgba(74, 222, 128, 0.85);
       border-radius: 8px;
       box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35);
     }
@@ -102,8 +102,8 @@
         <div class="lupa-reticula"></div>
       </div>
       <div class="lupa-controls">
-        <span style="font-size:12px; color:#9ca3af;">Zoom: <b id="lupaZoomLbl">1.5x</b></span>
-        <input id="lupaZoom" type="range" min="1" max="3.5" step="0.1" value="1.5" oninput="cambiarZoomLupa(this.value)" />
+        <span style="font-size:12px; color:#9ca3af;">Zoom: <b id="lupaZoomLbl">1.8x</b></span>
+        <input id="lupaZoom" type="range" min="1" max="4" step="0.1" value="1.8" oninput="cambiarZoomLupa(this.value)" />
       </div>
       <div class="lupa-actions">
         <button type="button" class="btn m-slate" onclick="cerrarLupa()">Cancelar Foto</button>
@@ -238,7 +238,7 @@ let tickets = cargarTickets();
 let anuladosIds = cargarAnulados();
 
 // Estado de la lupa
-let lupaScale = 1.5;
+let lupaScale = 1.8;
 let lupaOffsetX = 0;
 let lupaOffsetY = 0;
 let lupaBaseWidth = 0;
@@ -511,7 +511,7 @@ function aplicarTransformLupa() {
 }
 
 function cambiarZoomLupa(val) {
-  lupaScale = parseFloat(val) || 1.5;
+  lupaScale = parseFloat(val) || 1.8;
   document.getElementById("lupaZoomLbl").textContent = `${lupaScale.toFixed(1)}x`;
   aplicarTransformLupa();
 }
@@ -537,9 +537,9 @@ function cargarFotoParaLupa(event) {
       img.style.width = `${lupaBaseWidth}px`;
       img.style.height = `${lupaBaseHeight}px`;
 
-      lupaScale = 1.6;
-      document.getElementById("lupaZoom").value = "1.6";
-      document.getElementById("lupaZoomLbl").textContent = "1.6x";
+      lupaScale = 1.8;
+      document.getElementById("lupaZoom").value = "1.8";
+      document.getElementById("lupaZoomLbl").textContent = "1.8x";
       lupaOffsetX = (stageW - lupaBaseWidth * lupaScale) / 2;
       lupaOffsetY = (stageH - lupaBaseHeight * lupaScale) / 2;
       aplicarTransformLupa();
@@ -600,13 +600,40 @@ function extraerCanvasLupa() {
   const sh = interH * scaleNatY;
 
   const canvas = document.createElement("canvas");
-  canvas.width = Math.round(sw * 1.5);
-  canvas.height = Math.round(sh * 1.5);
+  canvas.width = Math.round(sw * 2);
+  canvas.height = Math.round(sh * 2);
   const ctx = canvas.getContext("2d");
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
+  ctx.filter = "contrast(1.35) brightness(1.05)";
   ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
   return canvas;
+}
+
+function extraerNumeroTicketOCR(texto) {
+  const m1 = texto.match(/Tiquete(?:\s+Venta)?\s*#?\s*0*(\d{4,10})/i);
+  if (m1) return m1[1];
+  const m2 = texto.match(/#\s*0*(\d{4,10})/);
+  if (m2) return m2[1];
+  const m3 = texto.match(/\b0+(\d{4,10})\b/);
+  if (m3) return m3[1];
+  const candidatos = texto.match(/\b\d{5,10}\b/g) || [];
+  return candidatos.find(n => !/^\d{2}\d{2}\d{4}$/.test(n)) || "";
+}
+
+function extraerTotalTicketOCR(texto) {
+  const m1 = texto.match(/Total\s*(?:a\s*)?Pagar\s*:?\s*Q\.?\s*([\d,]+\.\d{2})/i);
+  if (m1) return m1[1].replace(/,/g, "");
+  const m2 = texto.match(/Total\s*Bruto\s*:?\s*Q\.?\s*([\d,]+\.\d{2})/i);
+  if (m2) return m2[1].replace(/,/g, "");
+  const montos = [];
+  const re = /Q\.?\s*([\d,]+\.\d{2})/gi;
+  let match;
+  while ((match = re.exec(texto)) !== null) {
+    const val = parseFloat(match[1].replace(/,/g, ""));
+    if (!isNaN(val) && val > 0) montos.push(match[1].replace(/,/g, ""));
+  }
+  return montos.length ? montos[montos.length - 1] : "";
 }
 
 async function leerConLupaOCR() {
@@ -625,33 +652,30 @@ async function leerConLupaOCR() {
     const res = await Tesseract.recognize(canvas, "spa");
     const texto = (res.data.text || "").replace(/\s+/g, " ");
 
-    const matchNum = texto.match(/Tiquete(?:\s+Venta)?\s*#?\s*0*(\d{4,10})/i) || texto.match(/#\s*0*(\d{4,10})/);
-    const matchFecha = texto.match(/(\d{2}\/\d{2}\/\d{4})/);
-    const matchTotal =
-      texto.match(/Total\s*(?:a\s*)?Pagar\s*:?\s*Q\.?\s*([\d,]+\.\d{2})/i) ||
-      texto.match(/Total\s*Bruto\s*:?\s*Q\.?\s*([\d,]+\.\d{2})/i) ||
-      texto.match(/Q\.?\s*([\d,]+\.\d{2})/i);
+    const numDetectado = extraerNumeroTicketOCR(texto);
+    const fechaMatch = texto.match(/(\d{2}[/-]\d{2}[/-]\d{4})/);
+    const totalDetectado = extraerTotalTicketOCR(texto);
 
     let relleno = 0;
-    if (matchNum) {
-      document.getElementById("numTicket").value = matchNum[1];
+    if (numDetectado) {
+      document.getElementById("numTicket").value = numDetectado;
       relleno++;
     }
-    if (matchFecha) {
-      document.getElementById("fechaTicket").value = matchFecha[1];
+    if (fechaMatch) {
+      document.getElementById("fechaTicket").value = normalizarFechaReporte(fechaMatch[1]);
       relleno++;
     }
-    if (matchTotal) {
-      document.getElementById("totalTicket").value = matchTotal[1].replace(/,/g, "");
+    if (totalDetectado) {
+      document.getElementById("totalTicket").value = totalDetectado;
       relleno++;
     }
 
     if (relleno > 0) {
       msg.style.color = "#4ade80";
-      msg.textContent = "✅ Zona leída con lupa. Revisa los campos y pulsa Registrar.";
+      msg.textContent = `✅ Leído (${texto.trim().slice(0, 45)}...). Revisa y pulsa Registrar.`;
     } else {
       msg.style.color = "#fbbf24";
-      msg.textContent = "La lupa leyó la imagen pero no detectó número o monto; escríbelo en el campo.";
+      msg.textContent = "La lupa no detectó número, fecha o monto; acerca más el recuadro o escríbelo.";
     }
   } catch (e) {
     msg.style.color = "#f87171";
