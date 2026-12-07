@@ -41,6 +41,41 @@
     .m-slate { background: #475569; }
     .m-bright-green { background: #22c55e; color: #052e16; }
     .kv-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #232a3c; font-size: 14px; }
+
+    /* ESTILOS DE LA LUPA / VISOR OCR */
+    .lupa-box { display: none; background: #0f131c; border: 1px solid #2563eb; border-radius: 12px; padding: 10px; margin-bottom: 12px; }
+    .lupa-stage {
+      position: relative;
+      width: 100%;
+      height: 240px;
+      overflow: hidden;
+      border-radius: 9px;
+      background: #07090e;
+      border: 1px dashed #60a5fa;
+      touch-action: none;
+      cursor: grab;
+    }
+    .lupa-stage:active { cursor: grabbing; }
+    .lupa-img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      user-select: none;
+      -webkit-user-drag: none;
+      max-width: none;
+    }
+    .lupa-reticula {
+      pointer-events: none;
+      position: absolute;
+      inset: 14px;
+      border: 2px solid rgba(74, 222, 128, 0.75);
+      border-radius: 8px;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35);
+    }
+    .lupa-controls { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+    .lupa-controls input[type="range"] { flex: 1; padding: 0; }
+    .lupa-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
   </style>
 </head>
 <body>
@@ -50,11 +85,31 @@
     <button class="btn btn-menu" onclick="abrirMenu()">⚙️ Menú ▾</button>
   </div>
 
+  <!-- INGRESO DE TICKET -->
   <div class="card">
-    <input type="file" id="inputFotoTicket" accept="image/*" style="display:none;" onchange="procesarOCR(event)" />
+    <input type="file" id="inputFotoTicket" accept="image/*" style="display:none;" onchange="cargarFotoParaLupa(event)" />
     <button class="btn btn-ocr" onclick="document.getElementById('inputFotoTicket').click()">
-      📷 Leer Captura / Foto de Ticket (Auto-rellenar)
+      🔍 Abrir Captura / Foto con Lupa (OCR)
     </button>
+
+    <!-- VISOR CON LUPA -->
+    <div id="panelLupa" class="lupa-box">
+      <div style="font-size:12px; color:#93c5fd; font-weight:700; margin-bottom:6px;">
+        Arrastra la imagen dentro del marco verde y ajusta el zoom de la lupa:
+      </div>
+      <div id="lupaStage" class="lupa-stage">
+        <img id="lupaImg" class="lupa-img" alt="Vista previa con lupa" />
+        <div class="lupa-reticula"></div>
+      </div>
+      <div class="lupa-controls">
+        <span style="font-size:12px; color:#9ca3af;">Zoom: <b id="lupaZoomLbl">1.5x</b></span>
+        <input id="lupaZoom" type="range" min="1" max="3.5" step="0.1" value="1.5" oninput="cambiarZoomLupa(this.value)" />
+      </div>
+      <div class="lupa-actions">
+        <button type="button" class="btn m-slate" onclick="cerrarLupa()">Cancelar Foto</button>
+        <button type="button" class="btn m-blue" onclick="leerConLupaOCR()">🔎 Leer Zona con Lupa</button>
+      </div>
+    </div>
 
     <div class="row2">
       <div>
@@ -76,6 +131,7 @@
     <div id="estadoIngreso" class="status-msg"></div>
   </div>
 
+  <!-- RESUMEN EN TIEMPO REAL -->
   <div class="card">
     <div style="font-weight:700; margin-bottom:10px;">📊 Resumen en Tiempo Real</div>
     <div class="kpi-grid">
@@ -98,12 +154,14 @@
     </div>
   </div>
 
+  <!-- ÚLTIMOS TICKETS REGISTRADOS -->
   <div class="card">
     <div style="font-weight:700; margin-bottom:8px;">🗂️ Últimos Tickets Registrados</div>
     <div id="listaUltimosTickets"></div>
   </div>
 </div>
 
+<!-- MODAL MENÚ PRINCIPAL (INDIVIDUAL JORGE - SIN CENTRAL) -->
 <div id="modalMenu" class="modal-backdrop">
   <div class="modal-box">
     <div style="text-align:center; font-weight:800; font-size:17px;">⚙️ MENÚ DE OPCIONES</div>
@@ -118,6 +176,7 @@
   </div>
 </div>
 
+<!-- MODAL METAS / SUELDO / QUINCENA -->
 <div id="modalInfo" class="modal-backdrop">
   <div class="modal-box">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -128,6 +187,7 @@
   </div>
 </div>
 
+<!-- MODAL CARGA MASIVA DESDE REPORTE -->
 <div id="modalReporte" class="modal-backdrop">
   <div class="modal-box">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -176,6 +236,16 @@ const STORAGE_ANULADOS = `diprosa_anulados_${VENDEDOR.nombre.toLowerCase()}_${VE
 
 let tickets = cargarTickets();
 let anuladosIds = cargarAnulados();
+
+// Estado de la lupa
+let lupaScale = 1.5;
+let lupaOffsetX = 0;
+let lupaOffsetY = 0;
+let lupaBaseWidth = 0;
+let lupaBaseHeight = 0;
+let arrastrandoLupa = false;
+let ptrStartX = 0;
+let ptrStartY = 0;
 
 function cargarTickets() {
   try { const raw = localStorage.getItem(STORAGE_TICKETS); return raw ? JSON.parse(raw) : []; } catch (e) { return []; }
@@ -435,29 +505,157 @@ function enviarReporteCierreWsp() {
   window.open(`https://wa.me/${VENDEDOR.telDonByron}?text=${encodeURIComponent(texto)}`, "_blank");
 }
 
-async function procesarOCR(event) {
+function aplicarTransformLupa() {
+  const img = document.getElementById("lupaImg");
+  img.style.transform = `translate(${lupaOffsetX}px, ${lupaOffsetY}px) scale(${lupaScale})`;
+}
+
+function cambiarZoomLupa(val) {
+  lupaScale = parseFloat(val) || 1.5;
+  document.getElementById("lupaZoomLbl").textContent = `${lupaScale.toFixed(1)}x`;
+  aplicarTransformLupa();
+}
+
+function cerrarLupa() {
+  document.getElementById("panelLupa").style.display = "none";
+  document.getElementById("inputFotoTicket").value = "";
+}
+
+function cargarFotoParaLupa(event) {
   const file = event.target.files[0];
   if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = document.getElementById("lupaImg");
+    const stage = document.getElementById("lupaStage");
+    img.onload = function() {
+      const stageW = stage.clientWidth || 320;
+      const stageH = stage.clientHeight || 240;
+      const ratio = Math.min(stageW / img.naturalWidth, stageH / img.naturalHeight);
+      lupaBaseWidth = img.naturalWidth * ratio;
+      lupaBaseHeight = img.naturalHeight * ratio;
+      img.style.width = `${lupaBaseWidth}px`;
+      img.style.height = `${lupaBaseHeight}px`;
+
+      lupaScale = 1.6;
+      document.getElementById("lupaZoom").value = "1.6";
+      document.getElementById("lupaZoomLbl").textContent = "1.6x";
+      lupaOffsetX = (stageW - lupaBaseWidth * lupaScale) / 2;
+      lupaOffsetY = (stageH - lupaBaseHeight * lupaScale) / 2;
+      aplicarTransformLupa();
+      document.getElementById("panelLupa").style.display = "block";
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+(function inicializarArrastreLupa() {
+  const stage = document.getElementById("lupaStage");
+  stage.addEventListener("pointerdown", function(e) {
+    arrastrandoLupa = true;
+    ptrStartX = e.clientX - lupaOffsetX;
+    ptrStartY = e.clientY - lupaOffsetY;
+    stage.setPointerCapture(e.pointerId);
+  });
+  stage.addEventListener("pointermove", function(e) {
+    if (!arrastrandoLupa) return;
+    lupaOffsetX = e.clientX - ptrStartX;
+    lupaOffsetY = e.clientY - ptrStartY;
+    aplicarTransformLupa();
+  });
+  stage.addEventListener("pointerup", function() {
+    arrastrandoLupa = false;
+  });
+})();
+
+function extraerCanvasLupa() {
+  const img = document.getElementById("lupaImg");
+  const stage = document.getElementById("lupaStage");
+  if (!img.naturalWidth || !lupaBaseWidth) return null;
+
+  const stageW = stage.clientWidth;
+  const stageH = stage.clientHeight;
+  const pad = 14;
+  const cropLeftStage = pad;
+  const cropTopStage = pad;
+  const cropWStage = Math.max(40, stageW - pad * 2);
+  const cropHStage = Math.max(40, stageH - pad * 2);
+
+  const imgX1 = Math.max(cropLeftStage, lupaOffsetX);
+  const imgY1 = Math.max(cropTopStage, lupaOffsetY);
+  const imgX2 = Math.min(cropLeftStage + cropWStage, lupaOffsetX + lupaBaseWidth * lupaScale);
+  const imgY2 = Math.min(cropTopStage + cropHStage, lupaOffsetY + lupaBaseHeight * lupaScale);
+
+  const interW = imgX2 - imgX1;
+  const interH = imgY2 - imgY1;
+  if (interW <= 5 || interH <= 5) return null;
+
+  const scaleNatX = img.naturalWidth / (lupaBaseWidth * lupaScale);
+  const scaleNatY = img.naturalHeight / (lupaBaseHeight * lupaScale);
+
+  const sx = (imgX1 - lupaOffsetX) * scaleNatX;
+  const sy = (imgY1 - lupaOffsetY) * scaleNatY;
+  const sw = interW * scaleNatX;
+  const sh = interH * scaleNatY;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(sw * 1.5);
+  canvas.height = Math.round(sh * 1.5);
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+  return canvas;
+}
+
+async function leerConLupaOCR() {
   const msg = document.getElementById("estadoIngreso");
+  const canvas = extraerCanvasLupa();
+  if (!canvas) {
+    msg.style.color = "#f87171";
+    msg.textContent = "Centra el comprobante dentro del marco verde para leer con lupa.";
+    return;
+  }
+
   msg.style.color = "#fbbf24";
-  msg.textContent = "Leyendo captura con OCR...";
+  msg.textContent = "Leyendo zona ampliada con lupa (OCR)...";
+
   try {
-    const res = await Tesseract.recognize(file, "spa");
+    const res = await Tesseract.recognize(canvas, "spa");
     const texto = (res.data.text || "").replace(/\s+/g, " ");
+
     const matchNum = texto.match(/Tiquete(?:\s+Venta)?\s*#?\s*0*(\d{4,10})/i) || texto.match(/#\s*0*(\d{4,10})/);
     const matchFecha = texto.match(/(\d{2}\/\d{2}\/\d{4})/);
     const matchTotal =
-      texto.match(/Total\s*Pagar\s*:?\s*Q\.?\s*([\d,]+\.\d{2})/i) ||
-      texto.match(/Total\s*Bruto\s*:?\s*Q\.?\s*([\d,]+\.\d{2})/i);
+      texto.match(/Total\s*(?:a\s*)?Pagar\s*:?\s*Q\.?\s*([\d,]+\.\d{2})/i) ||
+      texto.match(/Total\s*Bruto\s*:?\s*Q\.?\s*([\d,]+\.\d{2})/i) ||
+      texto.match(/Q\.?\s*([\d,]+\.\d{2})/i);
 
-    if (matchNum) document.getElementById("numTicket").value = matchNum[1];
-    if (matchFecha) document.getElementById("fechaTicket").value = matchFecha[1];
-    if (matchTotal) document.getElementById("totalTicket").value = matchTotal[1].replace(/,/g, "");
-    msg.style.color = "#4ade80";
-    msg.textContent = "✅ Datos extraídos de la captura. Revisa y pulsa Registrar.";
+    let relleno = 0;
+    if (matchNum) {
+      document.getElementById("numTicket").value = matchNum[1];
+      relleno++;
+    }
+    if (matchFecha) {
+      document.getElementById("fechaTicket").value = matchFecha[1];
+      relleno++;
+    }
+    if (matchTotal) {
+      document.getElementById("totalTicket").value = matchTotal[1].replace(/,/g, "");
+      relleno++;
+    }
+
+    if (relleno > 0) {
+      msg.style.color = "#4ade80";
+      msg.textContent = "✅ Zona leída con lupa. Revisa los campos y pulsa Registrar.";
+    } else {
+      msg.style.color = "#fbbf24";
+      msg.textContent = "La lupa leyó la imagen pero no detectó número o monto; escríbelo en el campo.";
+    }
   } catch (e) {
     msg.style.color = "#f87171";
-    msg.textContent = "No se pudo leer la captura; ingresa los datos manualmente.";
+    msg.textContent = "No se pudo leer con lupa; ingresa los datos manualmente.";
   }
 }
 
