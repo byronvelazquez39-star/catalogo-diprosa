@@ -131,7 +131,7 @@
 <div id="modalReporte" class="modal-backdrop">
   <div class="modal-box">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <div style="font-weight:800; font-size:16px;">📥 Cargar Reporte del Mes</div>
+      <div id="tituloModalReporte" style="font-weight:800; font-size:16px;">📥 Cargar Reporte del Mes</div>
       <button class="btn m-slate" style="padding:6px 10px;" onclick="cerrarModal('modalReporte')">Cerrar</button>
     </div>
 
@@ -204,7 +204,7 @@ function normalizarNumTicket(num) {
 function existeTicketRegistrado(num) {
   const clave = normalizarNumTicket(num);
   if (!clave) return false;
-  return tickets.some(t => !esAnulado(t) && normalizarNumTicket(t.numero) === clave);
+  return tickets.some(t => normalizarNumTicket(t.numero) === clave);
 }
 
 function obtenerFechaHoyStr() {
@@ -268,13 +268,13 @@ function registrarTicket() {
     return;
   }
 
-  if (existeTicketRegistrado(num)) {
+  const numGuardado = normalizarNumTicket(num);
+  if (existeTicketRegistrado(numGuardado)) {
     msg.style.color = "#f87171";
-    msg.textContent = `⚠️ El ticket #${normalizarNumTicket(num)} ya está registrado y no se sumó duplicado.`;
+    msg.textContent = `⚠️ El ticket #${numGuardado} ya existe y está bloqueado para evitar duplicados.`;
     return;
   }
 
-  const numGuardado = normalizarNumTicket(num);
   tickets.push({
     id: `${numGuardado}_${Date.now()}`,
     numero: numGuardado,
@@ -304,9 +304,10 @@ function importarReporteTexto() {
   const raw = document.getElementById("textoReporte").value || "";
   const msg = document.getElementById("estadoImportacion");
   const lineas = raw.split(/\r?\n/).filter(l => l.trim().length > 0);
-  const numerosExistentes = new Set(tickets.filter(t => !esAnulado(t)).map(t => normalizarNumTicket(t.numero)));
+  const numerosExistentes = new Set(tickets.map(t => normalizarNumTicket(t.numero)));
   let agregados = 0;
   let sumaAgregada = 0;
+  let omitidos = 0;
 
   for (const linea of lineas) {
     const cols = linea.includes("\t") ? linea.split("\t") : linea.split(/\s{2,}/);
@@ -334,21 +335,26 @@ function importarReporteTexto() {
     }
 
     const claveDoc = normalizarNumTicket(numDoc);
-    if (!claveDoc || totalVal <= 0 || numerosExistentes.has(claveDoc)) continue;
+    if (!claveDoc || totalVal <= 0) continue;
+    if (numerosExistentes.has(claveDoc)) {
+      omitidos++;
+      continue;
+    }
+
     const anulado = marcaAnul === "si" || marcaAnul === "sí" || marcaAnul === "anulado";
     const id = `rep_${claveDoc}`;
     tickets.push({ id, numero: claveDoc, fecha: fechaStr, hora: horaStr, total: totalVal, anulado });
     if (anulado && !anuladosIds.includes(id)) anuladosIds.push(id);
-    if (!anulado) {
-      numerosExistentes.add(claveDoc);
-      sumaAgregada += totalVal;
-    }
+    numerosExistentes.add(claveDoc);
     agregados++;
+    if (!anulado) sumaAgregada += totalVal;
   }
 
   if (agregados === 0) {
     msg.style.color = "#fbbf24";
-    msg.textContent = "No se encontraron comprobantes nuevos para agregar en el texto pegado.";
+    msg.textContent = omitidos > 0
+      ? `No había tickets nuevos (${omitidos} duplicados omitidos).`
+      : "No se encontraron comprobantes nuevos para agregar en el texto pegado.";
     renderDetalleReporte();
     return;
   }
@@ -357,7 +363,7 @@ function importarReporteTexto() {
   actualizarTodo();
   renderDetalleReporte();
   msg.style.color = "#4ade80";
-  msg.innerHTML = `¡Listo! Se cargaron <b>${agregados}</b> tickets (<b>Q ${sumaAgregada.toFixed(2)}</b> válidos sumados).`;
+  msg.innerHTML = `¡Listo! Se cargaron <b>${agregados}</b> tickets (<b>Q ${sumaAgregada.toFixed(2)}</b> válidos sumados · ${omitidos} duplicados omitidos).`;
 }
 
 function renderDetalleReporte() {
@@ -379,6 +385,8 @@ function aplicarEtiquetasVendedor() {
   document.title = `Tickets ${VENDEDOR.nombre} - Control y Cierre`;
   document.getElementById("tituloVendedorTop").textContent = `🎟️ TICKETS ${VENDEDOR.nombre.toUpperCase()}`;
   document.getElementById("btnVerMetas").textContent = `📊 Ver Metas - ${VENDEDOR.nombre}`;
+  document.getElementById("tituloModalReporte").textContent = `📥 Cargar Reporte Mes (${VENDEDOR.nombre})`;
+  document.getElementById("textoReporte").placeholder = `Pega aquí las filas del reporte de ${VENDEDOR.nombre}...`;
 }
 
 function actualizarTodo() {
