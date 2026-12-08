@@ -73,7 +73,7 @@
       </div>
       <div>
         <label for="fechaTicket">2. Fecha de Venta</label>
-        <input id="fechaTicket" type="text" value="07/12/2026" />
+        <input id="fechaTicket" type="text" />
       </div>
     </div>
 
@@ -194,6 +194,21 @@
       <div style="font-weight:800; font-size:16px;">🌐 Consolidado Central · Equipo</div>
       <button class="btn m-slate" style="padding:6px 10px;" onclick="cerrarModal('modalConsolidado')">Cerrar</button>
     </div>
+
+    <div class="row2" style="margin-bottom:10px;">
+      <div>
+        <label for="filtroPeriodoConsolidado">Periodo a Consolidar</label>
+        <select id="filtroPeriodoConsolidado" onchange="renderConsolidadoCentral()">
+          <option value="hoy" selected>📅 Venta de Hoy (Todos)</option>
+          <option value="mes">🗓️ Acumulado del Mes (Todos)</option>
+        </select>
+      </div>
+      <div>
+        <label for="fechaFiltroConsolidado">Fecha (DD/MM/AAAA)</label>
+        <input id="fechaFiltroConsolidado" type="text" oninput="renderConsolidadoCentral()" />
+      </div>
+    </div>
+
     <div id="contenidoConsolidado"></div>
   </div>
 </div>
@@ -214,10 +229,10 @@ const VENDEDOR = {
 };
 
 const EQUIPO_CONFIG = [
-  { nombre: "Stuardo", codigo: "ESTUARDO", cuotaMensual: 76500, metaTicketsMes: 300, comisionPct: 0.025, alias: ["stuardo", "estuardo", "est", "v01"] },
-  { nombre: "Cristian", codigo: "CRISTIAN", cuotaMensual: 76500, metaTicketsMes: 300, comisionPct: 0.025, alias: ["cristian", "cris", "v02"] },
-  { nombre: "Eleazar", codigo: "ELEAZAR", cuotaMensual: 76500, metaTicketsMes: 300, comisionPct: 0.025, alias: ["eleazar", "elea", "v03"] },
-  { nombre: "Jorge", codigo: "JORGE", cuotaMensual: 76500, metaTicketsMes: 300, comisionPct: 0.025, alias: ["jorge", "jor", "v04"] }
+  { nombre: "Stuardo", codigo: "ESTUARDO", cuotaMensual: 76500, metaTicketsMes: 300, metaVentaDia: 3000, comisionPct: 0.025, alias: ["stuardo", "estuardo", "est", "v01"] },
+  { nombre: "Cristian", codigo: "CRISTIAN", cuotaMensual: 76500, metaTicketsMes: 300, metaVentaDia: 3000, comisionPct: 0.025, alias: ["cristian", "cris", "v02"] },
+  { nombre: "Eleazar", codigo: "ELEAZAR", cuotaMensual: 76500, metaTicketsMes: 300, metaVentaDia: 3000, comisionPct: 0.025, alias: ["eleazar", "elea", "v03"] },
+  { nombre: "Jorge", codigo: "JORGE", cuotaMensual: 76500, metaTicketsMes: 300, metaVentaDia: 3000, comisionPct: 0.025, alias: ["jorge", "jor", "v04"] }
 ];
 
 function clavesStorage(vend) {
@@ -584,6 +599,10 @@ function aplicarEtiquetasVendedor() {
   document.getElementById("btnVerMetas").textContent = `📊 Ver Metas - ${VENDEDOR.nombre}`;
   document.getElementById("tituloModalReporte").textContent = `📥 Cargar Reporte Mes (${VENDEDOR.nombre})`;
   document.getElementById("textoReporte").placeholder = `Pega aquí las filas del reporte de ${VENDEDOR.nombre}...`;
+  const inputFecha = document.getElementById("fechaTicket");
+  if (inputFecha && !inputFecha.value.trim()) {
+    inputFecha.value = obtenerFechaHoyStr();
+  }
 }
 
 function actualizarTodo() {
@@ -626,41 +645,85 @@ function abrirReporteGeneral() { cerrarModal("modalMenu"); document.getElementBy
 
 function abrirConsolidadoCentral() {
   cerrarModal("modalMenu");
-  const mesStr = obtenerMesActualStr();
-  let ventaEquipo = 0;
-  let ticketsEquipo = 0;
-  let cuotaEquipo = 0;
+  const inputFecha = document.getElementById("fechaFiltroConsolidado");
+  if (inputFecha && !inputFecha.value.trim()) {
+    inputFecha.value = obtenerFechaHoyStr();
+  }
+  const selPeriodo = document.getElementById("filtroPeriodoConsolidado");
+  if (selPeriodo) selPeriodo.value = "hoy";
+
+  renderConsolidadoCentral();
+  document.getElementById("modalConsolidado").style.display = "block";
+}
+
+function renderConsolidadoCentral() {
+  const selPeriodo = document.getElementById("filtroPeriodoConsolidado");
+  const inputFecha = document.getElementById("fechaFiltroConsolidado");
+  const modo = selPeriodo ? selPeriodo.value : "hoy";
+  const fechaElegida = (inputFecha && inputFecha.value.trim()) ? inputFecha.value.trim() : obtenerFechaHoyStr();
+  const mesStr = extraerMesAnio(fechaElegida);
+
+  let totalVenta = 0;
+  let totalTickets = 0;
   const lineasShare = [];
 
   const tarjetas = EQUIPO_CONFIG.map(v => {
     const lista = v.codigo === VENDEDOR.codigo ? tickets : leerTicketsDe(v);
     const anul = v.codigo === VENDEDOR.codigo ? anuladosIds : leerAnuladosDe(v);
     const m = calcularMetricasDe(v, lista, anul);
-    ventaEquipo += m.ventaMes;
-    ticketsEquipo += m.ticketsMes;
-    cuotaEquipo += v.cuotaMensual;
-    const difTxt = m.diferenciaVenta >= 0 ? `+Q ${m.diferenciaVenta.toFixed(2)}` : `-Q ${Math.abs(m.diferenciaVenta).toFixed(2)}`;
-    lineasShare.push(`*${v.nombre}:* Q ${m.ventaMes.toFixed(2)} (${m.ticketsMes} tks) · Com: Q ${m.comision25.toFixed(2)}`);
+
+    const validosPeriodo = modo === "hoy"
+      ? (lista || []).filter(t => !esAnuladoId(t, anul) && t.fecha === fechaElegida)
+      : (lista || []).filter(t => !esAnuladoId(t, anul) && extraerMesAnio(t.fecha) === mesStr);
+
+    const ventaPeriodo = validosPeriodo.reduce((s, t) => s + (parseFloat(t.total) || 0), 0);
+    const ticketsPeriodo = validosPeriodo.length;
+    const metaRefVend = modo === "hoy" ? (v.metaVentaDia || 3000) : v.cuotaMensual;
+
+    totalVenta += ventaPeriodo;
+    totalTickets += ticketsPeriodo;
+
+    const difTxt = modo === "hoy"
+      ? (ventaPeriodo >= metaRefVend ? `+Q ${(ventaPeriodo - metaRefVend).toFixed(2)}` : `-Q ${(metaRefVend - ventaPeriodo).toFixed(2)}`)
+      : (m.diferenciaVenta >= 0 ? `+Q ${m.diferenciaVenta.toFixed(2)}` : `-Q ${Math.abs(m.diferenciaVenta).toFixed(2)}`);
+
+    const extraShare = modo === "hoy"
+      ? `*${v.nombre}:* Q ${ventaPeriodo.toFixed(2)} (${ticketsPeriodo} tks)`
+      : `*${v.nombre}:* Q ${ventaPeriodo.toFixed(2)} (${ticketsPeriodo} tks) · Com: Q ${m.comision25.toFixed(2)}`;
+    lineasShare.push(extraShare);
+
     return `
       <div class="cons-box">
         <div class="cons-row">
           <div>
             <b>${v.nombre}</b>
-            <div style="font-size:12px; color:#9ca3af;">Tickets: ${m.ticketsMes}/${v.metaTicketsMes} · Dif: ${difTxt}</div>
+            <div style="font-size:12px; color:#9ca3af;">
+              ${modo === "hoy" ? `Tickets hoy: ${ticketsPeriodo} · Meta día: Q ${metaRefVend.toFixed(0)} (${difTxt})` : `Tickets: ${ticketsPeriodo}/${v.metaTicketsMes} · Dif: ${difTxt}`}
+            </div>
           </div>
           <div style="text-align:right;">
-            <b class="green">Q ${m.ventaMes.toFixed(2)}</b>
-            <div style="font-size:12px; color:#fbbf24;">Com 2.5%: Q ${m.comision25.toFixed(2)}</div>
+            <b class="green">Q ${ventaPeriodo.toFixed(2)}</b>
+            <div style="font-size:12px; color:#fbbf24;">
+              ${modo === "hoy" ? `Tks: ${ticketsPeriodo}` : `Com 2.5%: Q ${m.comision25.toFixed(2)}`}
+            </div>
           </div>
         </div>
       </div>
     `;
   }).join("");
 
+  const encabezadoShare = modo === "hoy"
+    ? `*CONSOLIDADO VENTA DEL DÍA (${fechaElegida})*`
+    : `*CONSOLIDADO CENTRAL DIPROSA (${mesStr})*`;
+
+  const etiquetaTotal = modo === "hoy"
+    ? `Venta Hoy (${fechaElegida})`
+    : `Venta Total (${mesStr})`;
+
   const textoCompartir = [
-    `*CONSOLIDADO CENTRAL DIPROSA (${mesStr})*`,
-    `• Venta Equipo: Q ${ventaEquipo.toFixed(2)} / Q ${cuotaEquipo.toFixed(2)}`,
-    `• Tickets Válidos Equipo: ${ticketsEquipo}`,
+    encabezadoShare,
+    `• Venta Equipo: Q ${totalVenta.toFixed(2)}`,
+    `• Tickets Válidos: ${totalTickets}`,
     `--------------------------------`,
     ...lineasShare
   ].join("\n");
@@ -668,12 +731,12 @@ function abrirConsolidadoCentral() {
   document.getElementById("contenidoConsolidado").innerHTML = `
     <div class="row2">
       <div class="kpi">
-        <div class="kpi-label">Venta Total Equipo</div>
-        <div class="kpi-val green">Q ${ventaEquipo.toFixed(2)}</div>
+        <div class="kpi-label">${etiquetaTotal}</div>
+        <div class="kpi-val green">Q ${totalVenta.toFixed(2)}</div>
       </div>
       <div class="kpi">
-        <div class="kpi-label">Tickets Válidos Equipo</div>
-        <div class="kpi-val blue">${ticketsEquipo}</div>
+        <div class="kpi-label">Tickets Válidos</div>
+        <div class="kpi-val blue">${totalTickets}</div>
       </div>
     </div>
     <div style="font-weight:700; font-size:13px; margin-bottom:6px;">Desglose por Vendedor</div>
@@ -681,7 +744,6 @@ function abrirConsolidadoCentral() {
     <div style="font-weight:700; font-size:13px; margin:8px 0 4px;">Texto Listo para Compartir</div>
     <textarea rows="7" readonly>${textoCompartir}</textarea>
   `;
-  document.getElementById("modalConsolidado").style.display = "block";
 }
 
 function abrirModalInfo(tipo) {
