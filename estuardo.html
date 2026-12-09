@@ -25,7 +25,7 @@
     .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
     label { display: block; font-size: 12px; color: #9ca3af; margin-bottom: 4px; }
     input, select, textarea { width: 100%; padding: 10px; border-radius: 9px; border: 1px solid #2d364d; background: #0f131c; color: #fff; font-size: 14px; }
-    .status-msg { margin-top: 8px; font-size: 13px; color: #4ade80; min-height: 18px; }
+    .status-msg { margin-top: 8px; font-size: 13px; color: #4ade80; min-height: 18px; word-break: break-word; }
     .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .kpi { background: #10141d; border: 1px solid #22293a; border-radius: 10px; padding: 10px; }
     .kpi-label { font-size: 12px; color: #9ca3af; }
@@ -62,26 +62,12 @@
 
   <div class="card">
     <input type="file" id="inputFotoTicket" accept="image/*" style="display:none;" onchange="procesarOCR(event)" />
-    <button class="btn btn-ocr" onclick="document.getElementById('inputFotoTicket').click()">
-      📷 Leer Captura / Foto de Ticket (Auto-rellenar)
-    </button>
-
+    <button class="btn btn-ocr" onclick="document.getElementById('inputFotoTicket').click()">📷 Leer Captura / Foto de Ticket (Auto-rellenar)</button>
     <div class="row2">
-      <div>
-        <label for="numTicket">1. Número de Ticket</label>
-        <input id="numTicket" type="text" placeholder="Ej: 17845" />
-      </div>
-      <div>
-        <label for="fechaTicket">2. Fecha de Venta</label>
-        <input id="fechaTicket" type="text" />
-      </div>
+      <div><label for="numTicket">1. Número de Ticket</label><input id="numTicket" type="text" placeholder="Ej: 17845" /></div>
+      <div><label for="fechaTicket">2. Fecha de Venta</label><input id="fechaTicket" type="text" /></div>
     </div>
-
-    <div style="margin-bottom: 10px;">
-      <label for="totalTicket">3. Total del Ticket (Q)</label>
-      <input id="totalTicket" type="number" step="0.01" placeholder="Ej: 245.50" />
-    </div>
-
+    <div style="margin-bottom:10px;"><label for="totalTicket">3. Total del Ticket (Q)</label><input id="totalTicket" type="number" step="0.01" placeholder="Ej: 245.50" /></div>
     <div class="action-row">
       <button class="btn btn-add" onclick="registrarTicket()">➕ Registrar y Sumar Ticket</button>
       <button type="button" class="btn btn-clear" onclick="limpiarFormularioIngreso()">🧹 Limpiar</button>
@@ -92,22 +78,10 @@
   <div class="card">
     <div style="font-weight:700; margin-bottom:10px;">📊 Resumen en Tiempo Real</div>
     <div class="kpi-grid">
-      <div class="kpi">
-        <div class="kpi-label">Tickets Hoy</div>
-        <div id="kpiTicketsHoy" class="kpi-val amber">0</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-label">Venta Hoy</div>
-        <div id="kpiVentaHoy" class="kpi-val green">Q 0.00</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-label">Tickets Mes (<span id="etiquetaMes">12/2026</span>)</div>
-        <div id="kpiTicketsMes" class="kpi-val blue">0</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-label">Venta Acumulada Mes</div>
-        <div id="kpiVentaMes" class="kpi-val green">Q 0.00</div>
-      </div>
+      <div class="kpi"><div class="kpi-label">Tickets Hoy</div><div id="kpiTicketsHoy" class="kpi-val amber">0</div></div>
+      <div class="kpi"><div class="kpi-label">Venta Hoy</div><div id="kpiVentaHoy" class="kpi-val green">Q 0.00</div></div>
+      <div class="kpi"><div class="kpi-label">Tickets Mes (<span id="etiquetaMes">12/2026</span>)</div><div id="kpiTicketsMes" class="kpi-val blue">0</div></div>
+      <div class="kpi"><div class="kpi-label">Venta Acumulada Mes</div><div id="kpiVentaMes" class="kpi-val green">Q 0.00</div></div>
     </div>
   </div>
 
@@ -117,14 +91,8 @@
       <input id="fechaFiltroHoras" type="text" style="max-width:140px; padding:6px 8px; font-size:12px;" oninput="actualizarHorasDia()" />
     </div>
     <div class="kpi-grid">
-      <div class="kpi">
-        <div class="kpi-label">Primer → Último Ticket</div>
-        <div id="kpiRangoHorasDia" class="kpi-val blue" style="font-size:15px;">--:-- → --:--</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-label">Horas en Ruta / Día</div>
-        <div id="kpiHorasTrabajadasDia" class="kpi-val amber">0h 00m</div>
-      </div>
+      <div class="kpi"><div class="kpi-label">Primer → Último Ticket</div><div id="kpiRangoHorasDia" class="kpi-val blue" style="font-size:15px;">--:-- → --:--</div></div>
+      <div class="kpi"><div class="kpi-label">Horas en Ruta / Día</div><div id="kpiHorasTrabajadasDia" class="kpi-val amber">0h 00m</div></div>
     </div>
     <div id="kpiDeficitHorasDia" style="margin-top:8px; font-size:13px; font-weight:700;"></div>
     <div id="kpiDeficitVentaDia" style="margin-top:4px; font-size:13px; font-weight:700;"></div>
@@ -137,989 +105,78 @@
   </div>
 </div>
 
-<div id="modalMenu" class="modal-backdrop">
-  <div class="modal-box">
-    <div style="text-align:center; font-weight:800; font-size:17px;">⚙️ MENÚ DE OPCIONES</div>
-    <div style="margin-top:10px;">
-      <label for="selectorVendedorActivo">Vendedor Activo en Este Panel</label>
-      <select id="selectorVendedorActivo" onchange="cambiarVendedorActivo(this.value)">
-        <option value="ESTUARDO" selected>Stuardo (ESTUARDO)</option>
-        <option value="CRISTIAN">Cristian (CRISTIAN)</option>
-        <option value="JORGE">Jorge (JORGE)</option>
-        <option value="ELEAZAR">Eleazar (ELEAZAR)</option>
+<div id="modalMenu" class="modal-backdrop"><div class="modal-box">
+  <div style="text-align:center; font-weight:800; font-size:17px;">⚙️ MENÚ DE OPCIONES</div>
+  <div style="margin-top:10px;"><label for="selectorVendedorActivo">Vendedor Activo en Este Panel</label>
+    <select id="selectorVendedorActivo" onchange="cambiarVendedorActivo(this.value)">
+      <option value="ESTUARDO" selected>Stuardo (ESTUARDO)</option>
+      <option value="CRISTIAN">Cristian (CRISTIAN)</option>
+      <option value="JORGE">Jorge (JORGE)</option>
+      <option value="ELEAZAR">Eleazar (ELEAZAR)</option>
+    </select>
+  </div>
+  <div class="menu-stack">
+    <button id="btnVerMetas" class="btn m-blue" onclick="abrirModalInfo('metas')">📊 Ver Metas - Stuardo</button>
+    <button class="btn m-green" onclick="abrirModalInfo('sueldo')">💰 Sueldo y Día</button>
+    <button class="btn m-orange" onclick="abrirModalInfo('quincena')">📈 Estado Quincena / Cierre</button>
+    <button id="btnCargarReporteVend" class="btn m-slate" onclick="abrirImportadorReporte()">📥 Cargar Reporte Mes (Stuardo)</button>
+    <button class="btn m-teal" onclick="abrirReporteGeneral()">🔄 Cargar Reporte General (Todos)</button>
+    <button class="btn m-indigo" onclick="abrirConsolidadoCentral()">🌐 Consolidado Central (Todos)</button>
+    <button class="btn m-bright-green" onclick="enviarReporteCierreWsp()">📤 Enviar Cierre a Don Byron</button>
+    <button class="btn m-slate" onclick="cerrarModal('modalMenu')">Cerrar Menú</button>
+  </div>
+</div></div>
+
+<div id="modalInfo" class="modal-backdrop"><div class="modal-box">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+    <div id="tituloModalInfo" style="font-weight:800; font-size:16px;">Detalle</div>
+    <button class="btn m-slate" style="padding:6px 10px;" onclick="cerrarModal('modalInfo')">Cerrar</button>
+  </div>
+  <div id="contenidoModalInfo"></div>
+</div></div>
+
+<div id="modalReporte" class="modal-backdrop"><div class="modal-box">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+    <div id="tituloModalReporte" style="font-weight:800; font-size:16px;">📥 Cargar Reporte Mes (Stuardo)</div>
+    <button class="btn m-slate" style="padding:6px 10px;" onclick="cerrarModal('modalReporte')">Cerrar</button>
+  </div>
+  <label for="textoReporte">Pega aquí el texto copiado del Listado de Comprobantes:</label>
+  <textarea id="textoReporte" rows="7" placeholder="Pega aquí las filas del reporte..."></textarea>
+  <button class="btn btn-add" style="margin-top:10px;" onclick="importarReporteTexto()">⚡ Llenar Todos los Tickets del Reporte</button>
+  <div id="estadoImportacion" class="status-msg"></div>
+  <div class="row2" style="margin-top:12px;">
+    <div class="kpi"><div class="kpi-label">Venta Válida Mes</div><div id="repVentaMes" class="kpi-val green">Q 0.00</div></div>
+    <div class="kpi"><div class="kpi-label">Tickets Válidos Mes</div><div id="repTicketsMes" class="kpi-val blue">0</div></div>
+  </div>
+  <div style="font-weight:700; font-size:13px; margin-bottom:6px;">Detalle de Tickets Válidos del Mes</div>
+  <div id="detalleTicketsMes" style="max-height:220px; overflow-y:auto; background:#0f131c; border-radius:9px; padding:8px; font-size:12px;"></div>
+</div></div>
+
+<div id="modalGeneral" class="modal-backdrop"><div class="modal-box">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+    <div style="font-weight:800; font-size:16px;">🔄 Reporte General Factoa · Todos</div>
+    <button class="btn m-slate" style="padding:6px 10px;" onclick="cerrarModal('modalGeneral')">Cerrar</button>
+  </div>
+  <label for="textoReporteGeneral">Pega aquí el reporte completo de Factoa con las ventas de todos los vendedores:</label>
+  <textarea id="textoReporteGeneral" rows="7" placeholder="Pega aquí las filas de comprobantes de Stuardo, Cristian, Eleazar y Jorge..."></textarea>
+  <button class="btn btn-add" style="margin-top:10px;" onclick="importarReporteGeneral()">⚡ Actualizar Automáticamente Todos los Vendedores</button>
+  <div id="estadoGeneral" class="status-msg"></div>
+  <div id="resumenGeneralVendedores" style="margin-top:10px;"></div>
+</div></div>
+
+<div id="modalConsolidado" class="modal-backdrop"><div class="modal-box">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+    <div style="font-weight:800; font-size:16px;">🌐 Consolidado Central · Equipo</div>
+    <button class="btn m-slate" style="padding:6px 10px;" onclick="cerrarModal('modalConsolidado')">Cerrar</button>
+  </div>
+  <div class="row2" style="margin-bottom:10px;">
+    <div><label for="filtroPeriodoConsolidado">Periodo a Consolidar</label>
+      <select id="filtroPeriodoConsolidado" onchange="renderConsolidadoCentral()">
+        <option value="hoy" selected>📅 Venta de Hoy (Todos)</option>
+        <option value="mes">🗓️ Acumulado del Mes (Todos)</option>
       </select>
     </div>
-    <div class="menu-stack">
-      <button id="btnVerMetas" class="btn m-blue" onclick="abrirModalInfo('metas')">📊 Ver Metas - Stuardo</button>
-      <button class="btn m-green" onclick="abrirModalInfo('sueldo')">💰 Sueldo y Día</button>
-      <button class="btn m-orange" onclick="abrirModalInfo('quincena')">📈 Estado Quincena / Cierre</button>
-      <button id="btnCargarReporteVend" class="btn m-slate" onclick="abrirImportadorReporte()">📥 Cargar Reporte Mes (Stuardo)</button>
-      <button class="btn m-teal" onclick="abrirReporteGeneral()">🔄 Cargar Reporte General (Todos)</button>
-      <button class="btn m-indigo" onclick="abrirConsolidadoCentral()">🌐 Consolidado Central (Todos)</button>
-      <button class="btn m-bright-green" onclick="enviarReporteCierreWsp()">📤 Enviar Cierre a Don Byron</button>
-      <button class="btn m-slate" onclick="cerrarModal('modalMenu')">Cerrar Menú</button>
-    </div>
+    <div><label for="fechaFiltroConsolidado">Fecha (DD/MM/AAAA)</label><input id="fechaFiltroConsolidado" type="text" oninput="renderConsolidadoCentral()" /></div>
   </div>
-</div>
-
-<div id="modalInfo" class="modal-backdrop">
-  <div class="modal-box">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <div id="tituloModalInfo" style="font-weight:800; font-size:16px;">Detalle</div>
-      <button class="btn m-slate" style="padding:6px 10px;" onclick="cerrarModal('modalInfo')">Cerrar</button>
-    </div>
-    <div id="contenidoModalInfo"></div>
-  </div>
-</div>
-
-<div id="modalReporte" class="modal-backdrop">
-  <div class="modal-box">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <div id="tituloModalReporte" style="font-weight:800; font-size:16px;">📥 Cargar Reporte Mes (Stuardo)</div>
-      <button class="btn m-slate" style="padding:6px 10px;" onclick="cerrarModal('modalReporte')">Cerrar</button>
-    </div>
-
-    <label for="textoReporte">Pega aquí el texto copiado del Listado de Comprobantes:</label>
-    <textarea id="textoReporte" rows="7" placeholder="Pega aquí las filas del reporte..."></textarea>
-
-    <button class="btn btn-add" style="margin-top:10px;" onclick="importarReporteTexto()">⚡ Llenar Todos los Tickets del Reporte</button>
-    <div id="estadoImportacion" class="status-msg"></div>
-
-    <div class="row2" style="margin-top:12px;">
-      <div class="kpi">
-        <div class="kpi-label">Venta Válida Mes</div>
-        <div id="repVentaMes" class="kpi-val green">Q 0.00</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-label">Tickets Válidos Mes</div>
-        <div id="repTicketsMes" class="kpi-val blue">0</div>
-      </div>
-    </div>
-
-    <div style="font-weight:700; font-size:13px; margin-bottom:6px;">Detalle de Tickets Válidos del Mes</div>
-    <div id="detalleTicketsMes" style="max-height:220px; overflow-y:auto; background:#0f131c; border-radius:9px; padding:8px; font-size:12px;"></div>
-  </div>
-</div>
-
-<div id="modalGeneral" class="modal-backdrop">
-  <div class="modal-box">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <div style="font-weight:800; font-size:16px;">🔄 Reporte General Factoa · Todos</div>
-      <button class="btn m-slate" style="padding:6px 10px;" onclick="cerrarModal('modalGeneral')">Cerrar</button>
-    </div>
-
-    <label for="textoReporteGeneral">Pega aquí el reporte completo de Factoa con las ventas de todos los vendedores:</label>
-    <textarea id="textoReporteGeneral" rows="7" placeholder="Pega aquí las filas de comprobantes de Stuardo, Cristian, Eleazar y Jorge..."></textarea>
-
-    <button class="btn btn-add" style="margin-top:10px;" onclick="importarReporteGeneral()">⚡ Actualizar Automáticamente Todos los Vendedores</button>
-    <div id="estadoGeneral" class="status-msg"></div>
-    <div id="resumenGeneralVendedores" style="margin-top:10px;"></div>
-  </div>
-</div>
-
-<div id="modalConsolidado" class="modal-backdrop">
-  <div class="modal-box">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <div style="font-weight:800; font-size:16px;">🌐 Consolidado Central · Equipo</div>
-      <button class="btn m-slate" style="padding:6px 10px;" onclick="cerrarModal('modalConsolidado')">Cerrar</button>
-    </div>
-
-    <div class="row2" style="margin-bottom:10px;">
-      <div>
-        <label for="filtroPeriodoConsolidado">Periodo a Consolidar</label>
-        <select id="filtroPeriodoConsolidado" onchange="renderConsolidadoCentral()">
-          <option value="hoy" selected>📅 Venta de Hoy (Todos)</option>
-          <option value="mes">🗓️ Acumulado del Mes (Todos)</option>
-        </select>
-      </div>
-      <div>
-        <label for="fechaFiltroConsolidado">Fecha (DD/MM/AAAA)</label>
-        <input id="fechaFiltroConsolidado" type="text" oninput="renderConsolidadoCentral()" />
-      </div>
-    </div>
-
-    <div id="contenidoConsolidado"></div>
-  </div>
-</div>
-
-<script>
-const EQUIPO_CONFIG = [
-  { nombre: "Stuardo", codigo: "ESTUARDO", telDonByron: "50248502382", cuotaMensual: 76500, metaTicketsMes: 300, metaHorasMes: 175, metaHorasDia: 8, metaVentaDia: 3000, sueldoMensual: 3600, quincenaBase: 1800, bonoMeta: 500, comisionPct: 0.025, alias: ["stuardo", "estuardo", "est", "v01"] },
-  { nombre: "Cristian", codigo: "CRISTIAN", telDonByron: "50248502382", cuotaMensual: 76500, metaTicketsMes: 300, metaHorasMes: 175, metaHorasDia: 8, metaVentaDia: 3000, sueldoMensual: 3600, quincenaBase: 1800, bonoMeta: 500, comisionPct: 0.025, alias: ["cristian", "cris", "v02"] },
-  { nombre: "Jorge", codigo: "JORGE", telDonByron: "50248502382", cuotaMensual: 76500, metaTicketsMes: 300, metaHorasMes: 175, metaHorasDia: 8, metaVentaDia: 3000, sueldoMensual: 3600, quincenaBase: 1800, bonoMeta: 500, comisionPct: 0.025, alias: ["jorge", "jor", "v04"] },
-  { nombre: "Eleazar", codigo: "ELEAZAR", telDonByron: "50248502382", cuotaMensual: 76500, metaTicketsMes: 300, metaHorasMes: 175, metaHorasDia: 8, metaVentaDia: 3000, sueldoMensual: 3600, quincenaBase: 1800, bonoMeta: 500, comisionPct: 0.025, alias: ["eleazar", "elea", "v03"] }
-];
-
-let VENDEDOR = EQUIPO_CONFIG[0];
-
-function clavesStorage(vend) {
-  return {
-    tickets: `diprosa_tickets_${vend.nombre.toLowerCase()}_${vend.codigo}`,
-    anulados: `diprosa_anulados_${vend.nombre.toLowerCase()}_${vend.codigo}`
-  };
-}
-
-function leerTicketsDe(vend) {
-  try {
-    const raw = localStorage.getItem(clavesStorage(vend).tickets);
-    return raw ? JSON.parse(raw) : [];
-  } catch (e) {
-    return [];
-  }
-}
-
-function leerAnuladosDe(vend) {
-  try {
-    const raw = localStorage.getItem(clavesStorage(vend).anulados);
-    return raw ? JSON.parse(raw) : [];
-  } catch (e) {
-    return [];
-  }
-}
-
-function guardarTicketsDe(vend, listaTickets, listaAnulados) {
-  const c = clavesStorage(vend);
-  localStorage.setItem(c.tickets, JSON.stringify(listaTickets));
-  localStorage.setItem(c.anulados, JSON.stringify(listaAnulados));
-}
-
-let tickets = leerTicketsDe(VENDEDOR);
-let anuladosIds = leerAnuladosDe(VENDEDOR);
-
-function guardarDatos() {
-  guardarTicketsDe(VENDEDOR, tickets, anuladosIds);
-}
-
-function normalizarNumTicket(num) {
-  const limpio = String(num || "").trim().replace(/\s+/g, "");
-  if (/^\d+$/.test(limpio)) {
-    const sinCeros = limpio.replace(/^0+/, "");
-    return sinCeros || "0";
-  }
-  return limpio.toUpperCase();
-}
-
-function construirClaveTicket(vend, numTicket) {
-  return `${String(vend.codigo || vend.nombre || "").toUpperCase()}_${normalizarNumTicket(numTicket)}`;
-}
-
-function mapearTicketParaSheet(t, vend) {
-  const numNorm = normalizarNumTicket(t.numero);
-  return {
-    clave: t.clave || construirClaveTicket(vend, numNorm),
-    vendedor: t.vendedor || vend.nombre,
-    numero: numNorm,
-    fecha: normalizarFechaReporte(t.fecha),
-    hora: t.hora || "",
-    total: parseFloat(t.total) || 0,
-    anulado: Boolean(t.anulado)
-  };
-}
-
-function cambiarVendedorActivo(codigo) {
-  const encontrado = EQUIPO_CONFIG.find(v => v.codigo === codigo);
-  if (!encontrado) return;
-  VENDEDOR = encontrado;
-  tickets = leerTicketsDe(VENDEDOR);
-  anuladosIds = leerAnuladosDe(VENDEDOR);
-  document.getElementById("estadoIngreso").textContent = "";
-  sincronizarDesdeSheetYActualizar();
-}
-
-function esAnuladoId(t, anuladosArr) {
-  return Boolean(t.anulado) || (anuladosArr || []).includes(String(t.id));
-}
-
-function esAnulado(t) {
-  return esAnuladoId(t, anuladosIds);
-}
-
-function existeTicketRegistrado(num) {
-  const clave = normalizarNumTicket(num);
-  if (!clave) return false;
-  return tickets.some(t => normalizarNumTicket(t.numero) === clave);
-}
-
-function limpiarFormularioIngreso() {
-  document.getElementById("numTicket").value = "";
-  document.getElementById("totalTicket").value = "";
-  document.getElementById("estadoIngreso").textContent = "";
-}
-
-function obtenerFechaHoyStr() {
-  const hoy = new Date();
-  return `${String(hoy.getDate()).padStart(2, "0")}/${String(hoy.getMonth() + 1).padStart(2, "0")}/${hoy.getFullYear()}`;
-}
-
-function obtenerMesActualStr() {
-  const hoy = new Date();
-  return `${String(hoy.getMonth() + 1).padStart(2, "0")}/${hoy.getFullYear()}`;
-}
-
-function extraerMesAnio(fechaStr) {
-  const partes = String(fechaStr || "").split("/");
-  if (partes.length === 3) return `${partes[1].padStart(2, "0")}/${partes[2]}`;
-  return obtenerMesActualStr();
-}
-
-function normalizarFechaReporte(rawFecha) {
-  const limpio = String(rawFecha || "").trim();
-  const mDmy = limpio.match(/^(\d{2})[-/](\d{2})[-/](\d{4})$/);
-  if (mDmy) return `${mDmy[1]}/${mDmy[2]}/${mDmy[3]}`;
-  const mIso = limpio.match(/^(\d{4})[-/](\d{2})[-/](\d{2})$/);
-  if (mIso) return `${mIso[3]}/${mIso[2]}/${mIso[1]}`;
-  return limpio || obtenerFechaHoyStr();
-}
-
-function parsearMonto(rawMonto) {
-  const val = parseFloat(String(rawMonto || "").replace(/,/g, "").trim());
-  return isNaN(val) ? 0 : val;
-}
-
-function parsearHoraASegundos(horaStr) {
-  if (!horaStr) return null;
-  const limpio = String(horaStr).trim();
-  const partes24 = limpio.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
-  if (partes24) {
-    const h = parseInt(partes24[1], 10);
-    const m = parseInt(partes24[2], 10);
-    const s = parseInt(partes24[3] || "0", 10);
-    if (h >= 0 && h <= 23 && m >= 0 && m <= 59 && s >= 0 && s <= 59) {
-      return h * 3600 + m * 60 + s;
-    }
-  }
-  return null;
-}
-
-function formatearDuracion(segundos) {
-  const totalSeg = Math.max(0, Math.round(segundos));
-  const h = Math.floor(totalSeg / 3600);
-  const m = Math.floor((totalSeg % 3600) / 60);
-  const horasDec = (totalSeg / 3600).toFixed(2);
-  return `${h}h ${String(m).padStart(2, "0")}m (${horasDec} h)`;
-}
-
-function formatearSegundosHHMM(seg) {
-  if (seg === null || seg === undefined) return "--:--";
-  const h = Math.floor(seg / 3600);
-  const m = Math.floor((seg % 3600) / 60);
-  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
-}
-
-function calcularMetricasDe(vend, listaTickets, listaAnulados) {
-  const hoyStr = obtenerFechaHoyStr();
-  const mesStr = obtenerMesActualStr();
-  const validosMes = (listaTickets || []).filter(t => !esAnuladoId(t, listaAnulados) && extraerMesAnio(t.fecha) === mesStr);
-  const validosHoy = validosMes.filter(t => t.fecha === hoyStr);
-
-  const ventaMes = validosMes.reduce((s, t) => s + (parseFloat(t.total) || 0), 0);
-  const ticketsMes = validosMes.length;
-  const ventaHoy = validosHoy.reduce((s, t) => s + (parseFloat(t.total) || 0), 0);
-  const ticketsHoy = validosHoy.length;
-
-  const diferenciaVenta = ventaMes - vend.cuotaMensual;
-  const superoCuota = ventaMes >= vend.cuotaMensual;
-  const comision25 = superoCuota ? ventaMes * vend.comisionPct : 0;
-  const cumpleTickets = ticketsMes >= vend.metaTicketsMes;
-  const bono = (superoCuota && cumpleTickets) ? (vend.bonoMeta || 500) : 0;
-  const moto = vend.motoAllowance || 0;
-  const netoEstimado = (vend.quincenaBase || 0) + moto + comision25 + bono;
-
-  return { hoyStr, mesStr, validosMes, ventaMes, ticketsMes, ventaHoy, ticketsHoy, diferenciaVenta, superoCuota, comision25, bono, moto, netoEstimado };
-}
-
-function calcularMetricas() {
-  return calcularMetricasDe(VENDEDOR, tickets, anuladosIds);
-}
-
-async function registrarTicket() {
-  const num = document.getElementById("numTicket").value.trim();
-  const fechaRaw = document.getElementById("fechaTicket").value.trim() || obtenerFechaHoyStr();
-  const fecha = normalizarFechaReporte(fechaRaw);
-  const total = parseFloat(document.getElementById("totalTicket").value);
-  const msg = document.getElementById("estadoIngreso");
-
-  if (!num || isNaN(total) || total <= 0) {
-    msg.style.color = "#f87171";
-    msg.textContent = "Ingresa número de ticket, fecha y total válido.";
-    return;
-  }
-
-  const numGuardado = normalizarNumTicket(num);
-  if (existeTicketRegistrado(numGuardado)) {
-    document.getElementById("numTicket").value = "";
-    document.getElementById("totalTicket").value = "";
-    msg.style.color = "#f87171";
-    msg.textContent = `⚠️ El ticket #${numGuardado} ya existe y está bloqueado para evitar duplicados.`;
-    return;
-  }
-
-  const nuevoTicket = {
-    id: `${numGuardado}_${Date.now()}`,
-    clave: construirClaveTicket(VENDEDOR, numGuardado),
-    vendedor: VENDEDOR.nombre,
-    numero: numGuardado,
-    fecha,
-    hora: new Date().toLocaleTimeString("es-GT"),
-    total,
-    anulado: false
-  };
-
-  tickets.push(nuevoTicket);
-  guardarDatos();
-  actualizarTodo();
-
-  document.getElementById("numTicket").value = "";
-  document.getElementById("totalTicket").value = "";
-  msg.style.color = "#fbbf24";
-  msg.textContent = `✅ Ticket #${numGuardado} (${fecha}) por Q ${total.toFixed(2)} guardado. Sincronizando con Sheets...`;
-
-  try {
-    await enviarTicketsASheet([mapearTicketParaSheet(nuevoTicket, VENDEDOR)]);
-    msg.style.color = "#4ade80";
-    msg.textContent = `✅ Ticket #${numGuardado} (${fecha}) por Q ${total.toFixed(2)} sumado y sincronizado en Tickets.`;
-  } catch (e) {
-    msg.style.color = "#fbbf24";
-    msg.textContent = `⚠️ Ticket #${numGuardado} guardado local, pero falló Sheets: ${e.message}`;
-  }
-}
-
-async function anularTicket(id) {
-  if (!anuladosIds.includes(String(id))) anuladosIds.push(String(id));
-  let ticketActualizado = null;
-  tickets = tickets.map(t => {
-    if (String(t.id) === String(id)) {
-      ticketActualizado = {
-        ...t,
-        clave: t.clave || construirClaveTicket(VENDEDOR, t.numero),
-        vendedor: t.vendedor || VENDEDOR.nombre,
-        anulado: true
-      };
-      return ticketActualizado;
-    }
-    return t;
-  });
-  guardarDatos();
-  actualizarTodo();
-  renderDetalleReporte();
-
-  if (ticketActualizado) {
-    try {
-      await enviarTicketsASheet([mapearTicketParaSheet(ticketActualizado, VENDEDOR)]);
-    } catch (e) {
-      console.error("Error al sincronizar anulación en Sheets:", e);
-    }
-  }
-}
-
-function parsearComprobanteLinea(linea) {
-  const cols = linea.includes("\t") ? linea.split("\t") : linea.split(/\s{2,}/);
-  const fechaMatch = linea.match(/\b(\d{2}[-/]\d{2}[-/]\d{4})\b/);
-  if (!fechaMatch) return null;
-
-  let numDoc = "";
-  let fechaStr = normalizarFechaReporte(fechaMatch[1]);
-  let marcaAnul = "No";
-  let totalVal = 0;
-  let horaStr = "";
-
-  if (cols.length >= 21) {
-    numDoc = String(cols[5] || "").trim();
-    fechaStr = normalizarFechaReporte(cols[1] || fechaMatch[1]);
-    marcaAnul = String(cols[12] || "No").trim().toLowerCase();
-    totalVal = parsearMonto(cols[20]);
-    horaStr = String(cols[28] || "").trim();
-  } else {
-    const nums = linea.match(/\b\d{4,7}\b/g) || [];
-    numDoc = nums.find(n => !/^\d{4}$/.test(n) || Number(n) > 2030) || nums[0] || "";
-    const montos = linea.match(/\b[\d,]+\.\d{2,3}\b/g) || [];
-    totalVal = montos.length ? parsearMonto(montos[montos.length - 1]) : 0;
-    marcaAnul = /\b(si|sí|anulado)\b/i.test(linea) ? "si" : "no";
-  }
-
-  const claveDoc = normalizarNumTicket(numDoc);
-  if (!claveDoc || totalVal <= 0) return null;
-
-  const anulado = marcaAnul === "si" || marcaAnul === "sí" || marcaAnul === "anulado";
-  return { claveDoc, fechaStr, horaStr, totalVal, anulado };
-}
-
-async function importarReporteTexto() {
-  const raw = document.getElementById("textoReporte").value || "";
-  const msg = document.getElementById("estadoImportacion");
-  const lineas = raw.split(/\r?\n/).filter(l => l.trim().length > 0);
-  const numerosExistentes = new Set(tickets.map(t => normalizarNumTicket(t.numero)));
-  let agregados = 0;
-  let sumaAgregada = 0;
-  let omitidos = 0;
-  const nuevosParaSheet = [];
-
-  for (const linea of lineas) {
-    const parsed = parsearComprobanteLinea(linea);
-    if (!parsed) continue;
-    if (numerosExistentes.has(parsed.claveDoc)) {
-      omitidos++;
-      continue;
-    }
-
-    const id = `rep_${parsed.claveDoc}`;
-    const item = {
-      id,
-      clave: construirClaveTicket(VENDEDOR, parsed.claveDoc),
-      vendedor: VENDEDOR.nombre,
-      numero: parsed.claveDoc,
-      fecha: parsed.fechaStr,
-      hora: parsed.horaStr,
-      total: parsed.totalVal,
-      anulado: parsed.anulado
-    };
-    tickets.push(item);
-    nuevosParaSheet.push(mapearTicketParaSheet(item, VENDEDOR));
-    if (parsed.anulado && !anuladosIds.includes(id)) anuladosIds.push(id);
-    numerosExistentes.add(parsed.claveDoc);
-    agregados++;
-    if (!parsed.anulado) sumaAgregada += parsed.totalVal;
-  }
-
-  if (agregados === 0) {
-    msg.style.color = "#fbbf24";
-    msg.textContent = omitidos > 0
-      ? `No había tickets nuevos (${omitidos} duplicados omitidos).`
-      : "No se encontraron comprobantes nuevos para agregar en el texto pegado.";
-    renderDetalleReporte();
-    return;
-  }
-
-  guardarDatos();
-  actualizarTodo();
-  renderDetalleReporte();
-  msg.style.color = "#4ade80";
-  msg.innerHTML = `¡Listo! Se cargaron <b>${agregados}</b> tickets (<b>Q ${sumaAgregada.toFixed(2)}</b> válidos sumados · ${omitidos} duplicados omitidos).`;
-
-  if (nuevosParaSheet.length) {
-    try {
-      await enviarTicketsASheet(nuevosParaSheet);
-    } catch (e) {
-      console.error("Error al sincronizar reporte a Sheets:", e);
-    }
-  }
-}
-
-function detectarVendedorEnLinea(linea, vendedorActivo) {
-  const texto = String(linea || "").toLowerCase();
-  for (const v of EQUIPO_CONFIG) {
-    for (const al of v.alias) {
-      const re = new RegExp(`(^|[^a-záéíóúñ0-9])${al}([^a-záéíóúñ0-9]|$)`, "i");
-      if (re.test(texto)) return v;
-    }
-  }
-  return vendedorActivo || null;
-}
-
-async function importarReporteGeneral() {
-  const raw = document.getElementById("textoReporteGeneral").value || "";
-  const msg = document.getElementById("estadoGeneral");
-  const resumenDiv = document.getElementById("resumenGeneralVendedores");
-  const lineas = raw.split(/\r?\n/).filter(l => l.trim().length > 0);
-
-  const estadoPorVend = EQUIPO_CONFIG.map(v => {
-    const lista = v.codigo === VENDEDOR.codigo ? tickets.slice() : leerTicketsDe(v);
-    const anul = v.codigo === VENDEDOR.codigo ? anuladosIds.slice() : leerAnuladosDe(v);
-    const existentes = new Set(lista.map(t => normalizarNumTicket(t.numero)));
-    return { vend: v, lista, anul, existentes, agregados: 0, suma: 0, omitidos: 0, enviados: [] };
-  });
-
-  let vendedorActual = null;
-  const todosParaSheet = [];
-
-  for (const linea of lineas) {
-    const marcado = detectarVendedorEnLinea(linea, null);
-    if (marcado) vendedorActual = marcado;
-
-    const parsed = parsearComprobanteLinea(linea);
-    if (!parsed) continue;
-
-    const destinoVend = marcado || vendedorActual;
-    if (!destinoVend) continue;
-
-    const slot = estadoPorVend.find(s => s.vend.codigo === destinoVend.codigo);
-    if (!slot) continue;
-
-    if (slot.existentes.has(parsed.claveDoc)) {
-      slot.omitidos++;
-      continue;
-    }
-
-    const id = `rep_${parsed.claveDoc}`;
-    const item = {
-      id,
-      clave: construirClaveTicket(slot.vend, parsed.claveDoc),
-      vendedor: slot.vend.nombre,
-      numero: parsed.claveDoc,
-      fecha: parsed.fechaStr,
-      hora: parsed.horaStr,
-      total: parsed.totalVal,
-      anulado: parsed.anulado
-    };
-    slot.lista.push(item);
-    slot.enviados.push(mapearTicketParaSheet(item, slot.vend));
-    todosParaSheet.push(mapearTicketParaSheet(item, slot.vend));
-    if (parsed.anulado && !slot.anul.includes(id)) slot.anul.push(id);
-    slot.existentes.add(parsed.claveDoc);
-    slot.agregados++;
-    if (!parsed.anulado) slot.suma += parsed.totalVal;
-  }
-
-  let totalAgregados = 0;
-  let totalOmitidos = 0;
-  for (const slot of estadoPorVend) {
-    totalAgregados += slot.agregados;
-    totalOmitidos += slot.omitidos;
-    if (slot.agregados > 0 || slot.anul.length > 0) {
-      guardarTicketsDe(slot.vend, slot.lista, slot.anul);
-      if (slot.vend.codigo === VENDEDOR.codigo) {
-        tickets = slot.lista;
-        anuladosIds = slot.anul;
-      }
-    }
-  }
-
-  actualizarTodo();
-
-  resumenDiv.innerHTML = estadoPorVend.map(s => `
-    <div class="cons-box">
-      <div class="cons-row">
-        <div>
-          <b>${s.vend.nombre} (${s.agregados} nuevos)</b>
-          <div style="font-size:12px; color:#9ca3af;">${s.agregados > 0 ? `Tickets nuevos: ${s.agregados} · Omitidos: ${s.omitidos}` : "Sin tickets nuevos"}</div>
-        </div>
-        <b class="green">+Q ${s.suma.toFixed(2)}</b>
-      </div>
-    </div>
-  `).join("");
-
-  if (totalAgregados === 0) {
-    msg.style.color = "#fbbf24";
-    msg.textContent = `¡Listo! No había tickets nuevos (${totalOmitidos} duplicados omitidos).`;
-  } else {
-    msg.style.color = "#4ade80";
-    msg.innerHTML = `¡Listo! Se cargaron <b>${totalAgregados}</b> tickets en total (${totalOmitidos} duplicados omitidos).`;
-  }
-
-  if (todosParaSheet.length) {
-    try {
-      await enviarTicketsASheet(todosParaSheet);
-    } catch (e) {
-      console.error("Error al sincronizar reporte general a Sheets:", e);
-    }
-  }
-}
-
-function renderDetalleReporte() {
-  const m = calcularMetricas();
-  document.getElementById("repVentaMes").textContent = `Q ${m.ventaMes.toFixed(2)}`;
-  document.getElementById("repTicketsMes").textContent = m.ticketsMes;
-  const detalle = document.getElementById("detalleTicketsMes");
-  detalle.innerHTML = m.validosMes.length
-    ? m.validosMes.slice().reverse().map(t => `
-        <div style="display:flex; justify-content:space-between; padding:6px 4px; border-bottom:1px solid #1f2738;">
-          <span><b>#${t.numero}</b> · ${t.fecha} ${t.hora ? "· " + t.hora : ""}</span>
-          <span style="color:#4ade80;"><b>Q ${(parseFloat(t.total) || 0).toFixed(2)}</b></span>
-        </div>
-      `).join("")
-    : `<div style="color:#9ca3af;">No hay tickets válidos en el mes (${m.mesStr}).</div>`;
-}
-
-function actualizarHorasDia() {
-  const inputFecha = document.getElementById("fechaFiltroHoras");
-  const rangoEl = document.getElementById("kpiRangoHorasDia");
-  const horasEl = document.getElementById("kpiHorasTrabajadasDia");
-  const defHorasEl = document.getElementById("kpiDeficitHorasDia");
-  const defVentaEl = document.getElementById("kpiDeficitVentaDia");
-  const detEl = document.getElementById("detalleHorasDia");
-  if (!rangoEl || !horasEl || !defHorasEl || !defVentaEl || !detEl) return;
-
-  if (inputFecha && !inputFecha.value.trim()) {
-    inputFecha.value = obtenerFechaHoyStr();
-  }
-  const fechaBuscada = (inputFecha && inputFecha.value.trim()) ? normalizarFechaReporte(inputFecha.value.trim()) : obtenerFechaHoyStr();
-
-  const metaHorasDia = VENDEDOR.metaHorasDia || 8;
-  const metaSegDia = metaHorasDia * 3600;
-  const metaVentaDia = VENDEDOR.metaVentaDia || 3000;
-
-  const ticketsDiaAll = tickets.filter(t => !esAnulado(t) && normalizarFechaReporte(t.fecha) === fechaBuscada);
-  const ventaDia = ticketsDiaAll.reduce((s, t) => s + (parseFloat(t.total) || 0), 0);
-  const difVentaDia = ventaDia - metaVentaDia;
-
-  if (difVentaDia < 0) {
-    defVentaEl.className = "red";
-    defVentaEl.textContent = `Déficit venta día: -Q ${Math.abs(difVentaDia).toFixed(2)} (Venta: Q ${ventaDia.toFixed(2)} / Meta: Q ${metaVentaDia.toFixed(2)})`;
-  } else {
-    defVentaEl.className = "green";
-    defVentaEl.textContent = `Superávit venta día: +Q ${difVentaDia.toFixed(2)} (Venta: Q ${ventaDia.toFixed(2)} / Meta: Q ${metaVentaDia.toFixed(2)})`;
-  }
-
-  const ticketsConHora = ticketsDiaAll
-    .map(t => ({ ...t, seg: parsearHoraASegundos(t.hora) }))
-    .filter(t => t.seg !== null)
-    .sort((a, b) => a.seg - b.seg);
-
-  if (!ticketsConHora.length) {
-    rangoEl.textContent = "--:-- → --:--";
-    horasEl.textContent = "0h 00m";
-    defHorasEl.className = "red";
-    defHorasEl.textContent = `Déficit horas día: -${formatearDuracion(metaSegDia)} (Meta: ${metaHorasDia}h)`;
-    detEl.textContent = `Fecha: ${fechaBuscada} · Tickets válidos: ${ticketsDiaAll.length}`;
-    return;
-  }
-
-  const primero = ticketsConHora[0];
-  const ultimo = ticketsConHora[ticketsConHora.length - 1];
-  const lapsoTotalSeg = Math.max(0, ultimo.seg - primero.seg);
-  const difHorasSeg = lapsoTotalSeg - metaSegDia;
-
-  rangoEl.textContent = `${formatearSegundosHHMM(primero.seg)} → ${formatearSegundosHHMM(ultimo.seg)}`;
-  horasEl.textContent = formatearDuracion(lapsoTotalSeg);
-
-  if (difHorasSeg < 0) {
-    defHorasEl.className = "red";
-    defHorasEl.textContent = `Déficit horas día: -${formatearDuracion(Math.abs(difHorasSeg))} (Meta: ${metaHorasDia}h)`;
-  } else {
-    defHorasEl.className = "green";
-    defHorasEl.textContent = `Superávit horas día: +${formatearDuracion(difHorasSeg)} (Meta: ${metaHorasDia}h)`;
-  }
-
-  detEl.textContent = `Fecha: ${fechaBuscada} · Tickets válidos del día: ${ticketsDiaAll.length}`;
-}
-
-function aplicarEtiquetasVendedor() {
-  document.title = `${VENDEDOR.nombre} - DIP TICKETS`;
-  document.getElementById("tituloVendedorTop").textContent = `🎟️ TICKETS ${VENDEDOR.nombre.toUpperCase()}`;
-  document.getElementById("btnVerMetas").textContent = `📊 Ver Metas - ${VENDEDOR.nombre}`;
-  document.getElementById("btnCargarReporteVend").textContent = `📥 Cargar Reporte Mes (${VENDEDOR.nombre})`;
-  document.getElementById("tituloModalReporte").textContent = `📥 Cargar Reporte Mes (${VENDEDOR.nombre})`;
-  document.getElementById("textoReporte").placeholder = `Pega aquí las filas del reporte de ${VENDEDOR.nombre}...`;
-  const selVend = document.getElementById("selectorVendedorActivo");
-  if (selVend) selVend.value = VENDEDOR.codigo;
-  const inputFecha = document.getElementById("fechaTicket");
-  if (inputFecha && !inputFecha.value.trim()) {
-    inputFecha.value = obtenerFechaHoyStr();
-  }
-}
-
-function actualizarTodo() {
-  aplicarEtiquetasVendedor();
-  const m = calcularMetricas();
-  document.getElementById("etiquetaMes").textContent = m.mesStr;
-  document.getElementById("kpiTicketsHoy").textContent = m.ticketsHoy;
-  document.getElementById("kpiVentaHoy").textContent = `Q ${m.ventaHoy.toFixed(2)}`;
-  document.getElementById("kpiTicketsMes").textContent = m.ticketsMes;
-  document.getElementById("kpiVentaMes").textContent = `Q ${m.ventaMes.toFixed(2)}`;
-
-  const cont = document.getElementById("listaUltimosTickets");
-  if (!tickets.length) {
-    cont.innerHTML = `<div style="color:#9ca3af; font-size:13px;">Aún no hay tickets registrados.</div>`;
-  } else {
-    cont.innerHTML = tickets.slice().reverse().slice(0, 10).map(t => {
-      const anulado = esAnulado(t);
-      const estiloMonto = anulado ? "text-decoration:line-through; color:#9ca3af;" : "color:#4ade80;";
-      const botonHtml = anulado
-        ? `<button class="btn btn-anular anulado-btn" disabled>Anulado</button>`
-        : `<button class="btn btn-anular" onclick="anularTicket('${t.id}')">Anular</button>`;
-      return `
-        <div class="ticket-item">
-          <div>
-            <div style="font-weight:700; ${estiloMonto}">#${t.numero} · Q ${(parseFloat(t.total) || 0).toFixed(2)}</div>
-            <div style="font-size:12px; color:#9ca3af;">${t.fecha || ""} ${t.hora ? "· " + t.hora : ""} ${anulado ? "· (Anulado)" : ""}</div>
-          </div>
-          ${botonHtml}
-        </div>
-      `;
-    }).join("");
-  }
-
-  actualizarHorasDia();
-}
-
-function abrirMenu() { document.getElementById("modalMenu").style.display = "block"; }
-function cerrarModal(id) { document.getElementById(id).style.display = "none"; }
-function abrirImportadorReporte() { cerrarModal("modalMenu"); renderDetalleReporte(); document.getElementById("modalReporte").style.display = "block"; }
-function abrirReporteGeneral() { cerrarModal("modalMenu"); document.getElementById("modalGeneral").style.display = "block"; }
-
-function abrirConsolidadoCentral() {
-  cerrarModal("modalMenu");
-  const inputFecha = document.getElementById("fechaFiltroConsolidado");
-  if (inputFecha && !inputFecha.value.trim()) {
-    inputFecha.value = obtenerFechaHoyStr();
-  }
-  const selPeriodo = document.getElementById("filtroPeriodoConsolidado");
-  if (selPeriodo) selPeriodo.value = "hoy";
-
-  renderConsolidadoCentral();
-  document.getElementById("modalConsolidado").style.display = "block";
-}
-
-function renderConsolidadoCentral() {
-  const selPeriodo = document.getElementById("filtroPeriodoConsolidado");
-  const inputFecha = document.getElementById("fechaFiltroConsolidado");
-  const modo = selPeriodo ? selPeriodo.value : "hoy";
-  const fechaElegida = (inputFecha && inputFecha.value.trim()) ? normalizarFechaReporte(inputFecha.value.trim()) : obtenerFechaHoyStr();
-  const mesStr = extraerMesAnio(fechaElegida);
-
-  let totalVenta = 0;
-  let totalTickets = 0;
-  const lineasShare = [];
-
-  const tarjetas = EQUIPO_CONFIG.map(v => {
-    const lista = v.codigo === VENDEDOR.codigo ? tickets : leerTicketsDe(v);
-    const anul = v.codigo === VENDEDOR.codigo ? anuladosIds : leerAnuladosDe(v);
-    const m = calcularMetricasDe(v, lista, anul);
-
-    const validosPeriodo = modo === "hoy"
-      ? (lista || []).filter(t => !esAnuladoId(t, anul) && normalizarFechaReporte(t.fecha) === fechaElegida)
-      : (lista || []).filter(t => !esAnuladoId(t, anul) && extraerMesAnio(t.fecha) === mesStr);
-
-    const ventaPeriodo = validosPeriodo.reduce((s, t) => s + (parseFloat(t.total) || 0), 0);
-    const ticketsPeriodo = validosPeriodo.length;
-    const metaRefVend = modo === "hoy" ? (v.metaVentaDia || 3000) : v.cuotaMensual;
-
-    totalVenta += ventaPeriodo;
-    totalTickets += ticketsPeriodo;
-
-    const difTxt = modo === "hoy"
-      ? (ventaPeriodo >= metaRefVend ? `+Q ${(ventaPeriodo - metaRefVend).toFixed(2)}` : `-Q ${(metaRefVend - ventaPeriodo).toFixed(2)}`)
-      : (m.diferenciaVenta >= 0 ? `+Q ${m.diferenciaVenta.toFixed(2)}` : `-Q ${Math.abs(m.diferenciaVenta).toFixed(2)}`);
-
-    const extraShare = modo === "hoy"
-      ? `*${v.nombre}:* Q ${ventaPeriodo.toFixed(2)} (${ticketsPeriodo} tks)`
-      : `*${v.nombre}:* Q ${ventaPeriodo.toFixed(2)} (${ticketsPeriodo} tks) · Com: Q ${m.comision25.toFixed(2)}`;
-    lineasShare.push(extraShare);
-
-    return `
-      <div class="cons-box">
-        <div class="cons-row">
-          <div>
-            <b>${v.nombre}</b>
-            <div style="font-size:12px; color:#9ca3af;">
-              ${modo === "hoy" ? `Tickets hoy: ${ticketsPeriodo} · Meta día: Q ${metaRefVend.toFixed(0)} (${difTxt})` : `Tickets: ${ticketsPeriodo}/${v.metaTicketsMes} · Dif: ${difTxt}`}
-            </div>
-          </div>
-          <div style="text-align:right;">
-            <b class="green">Q ${ventaPeriodo.toFixed(2)}</b>
-            <div style="font-size:12px; color:#fbbf24;">
-              ${modo === "hoy" ? `Tks: ${ticketsPeriodo}` : `Com 2.5%: Q ${m.comision25.toFixed(2)}`}
-            </div>
-          </div>
-        </div>
-      </div>
-    `;
-  }).join("");
-
-  const encabezadoShare = modo === "hoy"
-    ? `*CONSOLIDADO VENTA DEL DÍA (${fechaElegida})*`
-    : `*CONSOLIDADO CENTRAL DIPROSA (${mesStr})*`;
-
-  const etiquetaTotal = modo === "hoy"
-    ? `Venta Hoy (${fechaElegida})`
-    : `Venta Total (${mesStr})`;
-
-  const textoCompartir = [
-    encabezadoShare,
-    `• Venta Equipo: Q ${totalVenta.toFixed(2)}`,
-    `• Tickets Válidos: ${totalTickets}`,
-    `--------------------------------`,
-    ...lineasShare
-  ].join("\n");
-
-  document.getElementById("contenidoConsolidado").innerHTML = `
-    <div class="row2">
-      <div class="kpi">
-        <div class="kpi-label">${etiquetaTotal}</div>
-        <div class="kpi-val green">Q ${totalVenta.toFixed(2)}</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-label">Tickets Válidos</div>
-        <div class="kpi-val blue">${totalTickets}</div>
-      </div>
-    </div>
-    <div style="font-weight:700; font-size:13px; margin-bottom:6px;">Desglose por Vendedor</div>
-    ${tarjetas}
-    <div style="font-weight:700; font-size:13px; margin:8px 0 4px;">Texto Listo para Compartir</div>
-    <textarea rows="7" readonly>${textoCompartir}</textarea>
-  `;
-}
-
-function abrirModalInfo(tipo) {
-  cerrarModal("modalMenu");
-  const m = calcularMetricas();
-  const titulo = document.getElementById("tituloModalInfo");
-  const body = document.getElementById("contenidoModalInfo");
-
-  if (tipo === "metas") {
-    titulo.textContent = `📊 Metas - ${VENDEDOR.nombre}`;
-    body.innerHTML = `
-      <div class="kv-row"><span>Cuota Mensual</span><b>Q ${VENDEDOR.cuotaMensual.toFixed(2)}</b></div>
-      <div class="kv-row"><span>Venta Acumulada (${m.mesStr})</span><b class="green">Q ${m.ventaMes.toFixed(2)}</b></div>
-      <div class="kv-row"><span>Meta Tickets Mes</span><b>${m.ticketsMes} / ${VENDEDOR.metaTicketsMes}</b></div>
-      <div class="kv-row"><span>Meta Venta Día</span><b>Q ${m.ventaHoy.toFixed(2)} / Q ${VENDEDOR.metaVentaDia.toFixed(2)}</b></div>
-    `;
-  } else if (tipo === "sueldo") {
-    titulo.textContent = "💰 Sueldo y Día";
-    body.innerHTML = `
-      <div class="kv-row"><span>Sueldo Mensual Base</span><b>Q ${(VENDEDOR.sueldoMensual || VENDEDOR.quincenaBase * 2).toFixed(2)}</b></div>
-      <div class="kv-row"><span>Venta Hoy (${m.hoyStr})</span><b class="green">Q ${m.ventaHoy.toFixed(2)}</b></div>
-      <div class="kv-row"><span>Tickets Hoy</span><b class="amber">${m.ticketsHoy}</b></div>
-      <div class="kv-row"><span>Comisión 2.5% (Total Mes)</span><b>Q ${m.comision25.toFixed(2)}</b></div>
-    `;
-  } else {
-    titulo.textContent = "📈 Estado Quincena / Cierre";
-    const difTexto = m.diferenciaVenta >= 0 ? `+Q ${m.diferenciaVenta.toFixed(2)}` : `-Q ${Math.abs(m.diferenciaVenta).toFixed(2)}`;
-    body.innerHTML = `
-      <div class="kv-row"><span>Quincena Base</span><b>Q ${VENDEDOR.quincenaBase.toFixed(2)}</b></div>
-      <div class="kv-row"><span>Diferencia vs Cuota</span><b class="${m.diferenciaVenta >= 0 ? "green" : "red"}">${difTexto}</b></div>
-      <div class="kv-row"><span>Comisión 2.5% (si pasa cuota)</span><b class="green">Q ${m.comision25.toFixed(2)}</b></div>
-      <div class="kv-row"><span>Bono Meta</span><b>Q ${m.bono.toFixed(2)}</b></div>
-      <div class="kv-row"><span>Neto Estimado</span><b class="green">Q ${m.netoEstimado.toFixed(2)}</b></div>
-    `;
-  }
-  document.getElementById("modalInfo").style.display = "block";
-}
-
-function enviarReporteCierreWsp() {
-  const m = calcularMetricas();
-  const difVentaTxt = m.diferenciaVenta >= 0 ? `+Q ${m.diferenciaVenta.toFixed(2)}` : `-Q ${Math.abs(m.diferenciaVenta).toFixed(2)}`;
-  const difTickets = m.ticketsMes - VENDEDOR.metaTicketsMes;
-  const difTicketsTxt = difTickets >= 0 ? `+${difTickets}` : `${difTickets}`;
-  const texto = [
-    `*CIERRE ${VENDEDOR.nombre.toUpperCase()} (${m.mesStr})*`,
-    `• Ventas: Q ${m.ventaMes.toFixed(2)} / Q ${VENDEDOR.cuotaMensual.toFixed(2)} (${difVentaTxt})`,
-    `• Tickets: ${m.ticketsMes} / ${VENDEDOR.metaTicketsMes} (${difTicketsTxt})`,
-    `• Comisión 2.5%: Q ${m.comision25.toFixed(2)}`
-  ].join("\n");
-  window.open(`https://wa.me/${VENDEDOR.telDonByron}?text=${encodeURIComponent(texto)}`, "_blank");
-}
-
-async function procesarOCR(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const msg = document.getElementById("estadoIngreso");
-  msg.style.color = "#fbbf24";
-  msg.textContent = "Leyendo captura con OCR...";
-  try {
-    const res = await Tesseract.recognize(file, "spa");
-    const texto = (res.data.text || "").replace(/\s+/g, " ");
-    const matchNum =
-      texto.match(/(?:Tiquete|Ticket|Comprobante)(?:\s+Venta)?\s*#?\s*0*(\d{4,10})/i) ||
-      texto.match(/#\s*0*(\d{4,10})/);
-    const matchFecha = texto.match(/(\d{2}[/-]\d{2}[/-]\d{4})/);
-    const matchTotal =
-      texto.match(/Total\s*(?:a\s*)?Pagar\s*:?\s*Q\.?\s*([\d,]+\.\d{2})/i) ||
-      texto.match(/Total\s*Bruto\s*:?\s*Q\.?\s*([\d,]+\.\d{2})/i);
-
-    if (matchNum) document.getElementById("numTicket").value = matchNum[1];
-    if (matchFecha) document.getElementById("fechaTicket").value = normalizarFechaReporte(matchFecha[1]);
-    if (matchTotal) document.getElementById("totalTicket").value = matchTotal[1].replace(/,/g, "");
-    msg.style.color = "#4ade80";
-    msg.textContent = "✅ Datos extraídos de la captura. Revisa y pulsa Registrar.";
-  } catch (e) {
-    msg.style.color = "#f87171";
-    msg.textContent = "No se pudo leer la captura; ingresa los datos manualmente.";
-  }
-}
-
-const SYNC_CONFIG = {
-  WEB_APP_URL: "https://script.google.com/macros/s/AKfycbylHQ0HLsXphuzw19l0SqZJKUswxw5VVDPFzljSFnMmQVYb9x-4kOWqL0RV8RPFyWg/exec",
-  SECRET_TOKEN: "DIPROSA_TICKETS_2026_9482"
-};
-
-async function enviarTicketsASheet(ticketsArray) {
-  const payload = {
-    token: SYNC_CONFIG.SECRET_TOKEN,
-    tickets: ticketsArray
-  };
-
-  const resp = await fetch(SYNC_CONFIG.WEB_APP_URL, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify(payload)
-  });
-
-  const data = await resp.json();
-  if (!data.ok) {
-    throw new Error(data.error || "Error al guardar en Sheets");
-  }
-  return data;
-}
-
-async function obtenerTicketsDesdeSheet() {
-  const url = new URL(SYNC_CONFIG.WEB_APP_URL);
-  url.searchParams.set("token", SYNC_CONFIG.SECRET_TOKEN);
-
-  const resp = await fetch(url.toString(), { method: "GET" });
-  const data = await resp.json();
-  if (!data.ok) {
-    throw new Error(data.error || "Error al leer desde Sheets");
-  }
-  return data.tickets || [];
-}
-
-function perteneceAVendedor(item, vend) {
-  const vRaw = String(item.vendedor || "").trim().toUpperCase();
-  const cRaw = String(item.clave || "").trim().toUpperCase();
-  const cod = String(vend.codigo || "").toUpperCase();
-  const nom = String(vend.nombre || "").toUpperCase();
-  return vRaw === cod || vRaw === nom || cRaw.startsWith(cod + "_") || cRaw.startsWith(nom + "_");
-}
-
-async function sincronizarDesdeSheetYActualizar() {
-  actualizarTodo();
-  try {
-    const remotos = await obtenerTicketsDesdeSheet();
-    const propios = remotos.filter(r => perteneceAVendedor(r, VENDEDOR));
-    if (!propios.length) return;
-
-    const mapaPorClave = new Map();
-    for (const t of tickets) {
-      const k = t.clave || construirClaveTicket(VENDEDOR, t.numero);
-      mapaPorClave.set(k, { ...t, clave: k });
-    }
-
-    const nuevosAnulados = new Set(anuladosIds.map(String));
-
-    for (const r of propios) {
-      const numNorm = normalizarNumTicket(r.numero);
-      const k = String(r.clave || construirClaveTicket(VENDEDOR, numNorm));
-      const prev = mapaPorClave.get(k);
-      const esAnulRemoto = Boolean(r.anulado);
-      const idFinal = prev ? prev.id : `sheet_${k}`;
-
-      if (esAnulRemoto) {
-        nuevosAnulados.add(String(idFinal));
-      }
-
-      mapaPorClave.set(k, {
-        id: idFinal,
-        clave: k,
-        vendedor: r.vendedor || VENDEDOR.nombre,
-        numero: numNorm,
-        fecha: normalizarFechaReporte(r.fecha),
-        hora: r.hora || (prev ? prev.hora : ""),
-        total: parseFloat(r.total) || 0,
-        anulado: esAnulRemoto || (prev ? Boolean(prev.anulado) : false)
-      });
-    }
-
-    tickets = Array.from(mapaPorClave.values());
-    anuladosIds = Array.from(nuevosAnulados);
-    guardarDatos();
-    actualizarTodo();
-  } catch (e) {
-    console.error("No se pudo sincronizar desde Google Sheets:", e);
-  }
-}
-
-sincronizarDesdeSheetYActualizar();
-</script>
-</body>
-</html>
+  <div id="contenidoConsolidado"></div>
+</div></div>
