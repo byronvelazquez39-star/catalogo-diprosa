@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="apple-mobile-web-app-title" content="Stuardo" />
-  <meta name="application-name" content="Stuardo" />
-  <title>Stuardo - DIP TICKETS</title>
+  <meta name="apple-mobile-web-app-title" content="Cristian" />
+  <meta name="application-name" content="Cristian" />
+  <title>Cristian - DIP TICKETS</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%2305070a'/%3E%3Crect x='20' y='20' width='472' height='472' rx='94' fill='none' stroke='%23f97316' stroke-width='24'/%3E%3Ctext x='256' y='245' font-family='system-ui,sans-serif' font-weight='900' font-size='175' fill='%234ade80' text-anchor='middle'%3EDIP%3C/text%3E%3Ctext x='256' y='395' font-family='system-ui,sans-serif' font-weight='900' font-size='96' fill='%23ffffff' text-anchor='middle'%3ETICKETS%3C/text%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%2305070a'/%3E%3Crect x='20' y='20' width='472' height='472' rx='94' fill='none' stroke='%23f97316' stroke-width='24'/%3E%3Ctext x='256' y='245' font-family='system-ui,sans-serif' font-weight='900' font-size='175' fill='%234ade80' text-anchor='middle'%3EDIP%3C/text%3E%3Ctext x='256' y='395' font-family='system-ui,sans-serif' font-weight='900' font-size='96' fill='%23ffffff' text-anchor='middle'%3ETICKETS%3C/text%3E%3C/svg%3E">
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
@@ -56,7 +56,7 @@
 <body>
 <div class="app">
   <div class="topbar">
-    <div id="tituloVendedorTop" class="title">🎟️ TICKETS STUARDO</div>
+    <div id="tituloVendedorTop" class="title">🎟️ TICKETS CRISTIAN</div>
     <button class="btn btn-menu" onclick="abrirMenu()">⚙️ Menú ▾</button>
   </div>
 
@@ -143,17 +143,17 @@
     <div style="margin-top:10px;">
       <label for="selectorVendedorActivo">Vendedor Activo en Este Panel</label>
       <select id="selectorVendedorActivo" onchange="cambiarVendedorActivo(this.value)">
+        <option value="CRISTIAN" selected>Cristian (CRISTIAN)</option>
         <option value="ESTUARDO">Stuardo (ESTUARDO)</option>
         <option value="JORGE">Jorge (JORGE)</option>
-        <option value="CRISTIAN">Cristian (CRISTIAN)</option>
         <option value="ELEAZAR">Eleazar (ELEAZAR)</option>
       </select>
     </div>
     <div class="menu-stack">
-      <button id="btnVerMetas" class="btn m-blue" onclick="abrirModalInfo('metas')">📊 Ver Metas - Stuardo</button>
+      <button id="btnVerMetas" class="btn m-blue" onclick="abrirModalInfo('metas')">📊 Ver Metas - Cristian</button>
       <button class="btn m-green" onclick="abrirModalInfo('sueldo')">💰 Sueldo y Día</button>
       <button class="btn m-orange" onclick="abrirModalInfo('quincena')">📈 Estado Quincena / Cierre</button>
-      <button id="btnCargarReporteVend" class="btn m-slate" onclick="abrirImportadorReporte()">📥 Cargar Reporte Mes (Stuardo)</button>
+      <button id="btnCargarReporteVend" class="btn m-slate" onclick="abrirImportadorReporte()">📥 Cargar Reporte Mes (Cristian)</button>
       <button class="btn m-teal" onclick="abrirReporteGeneral()">🔄 Cargar Reporte General (Todos)</button>
       <button class="btn m-indigo" onclick="abrirConsolidadoCentral()">🌐 Consolidado Central (Todos)</button>
       <button class="btn m-bright-green" onclick="enviarReporteCierreWsp()">📤 Enviar Cierre a Don Byron</button>
@@ -175,7 +175,7 @@
 <div id="modalReporte" class="modal-backdrop">
   <div class="modal-box">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <div id="tituloModalReporte" style="font-weight:800; font-size:16px;">📥 Cargar Reporte Mes (Stuardo)</div>
+      <div id="tituloModalReporte" style="font-weight:800; font-size:16px;">📥 Cargar Reporte Mes (Cristian)</div>
       <button class="btn m-slate" style="padding:6px 10px;" onclick="cerrarModal('modalReporte')">Cerrar</button>
     </div>
 
@@ -244,9 +244,9 @@
 
 <script>
 const EQUIPO_CONFIG = [
+  { nombre: "Cristian", codigo: "CRISTIAN", telDonByron: "50248502382", cuotaMensual: 76500, metaTicketsMes: 300, metaHorasMes: 175, metaHorasDia: 8, metaVentaDia: 3000, sueldoMensual: 3600, quincenaBase: 1800, bonoMeta: 500, comisionPct: 0.025, alias: ["cristian", "cris", "v02"] },
   { nombre: "Stuardo", codigo: "ESTUARDO", telDonByron: "50248502382", cuotaMensual: 76500, metaTicketsMes: 300, metaHorasMes: 175, metaHorasDia: 8, metaVentaDia: 3000, sueldoMensual: 3600, quincenaBase: 1800, bonoMeta: 500, comisionPct: 0.025, alias: ["stuardo", "estuardo", "est", "v01"] },
   { nombre: "Jorge", codigo: "JORGE", telDonByron: "50248502382", cuotaMensual: 76500, metaTicketsMes: 300, metaHorasMes: 175, metaHorasDia: 8, metaVentaDia: 3000, sueldoMensual: 3600, quincenaBase: 1800, bonoMeta: 500, comisionPct: 0.025, alias: ["jorge", "jor", "v04"] },
-  { nombre: "Cristian", codigo: "CRISTIAN", telDonByron: "50248502382", cuotaMensual: 76500, metaTicketsMes: 300, metaHorasMes: 175, metaHorasDia: 8, metaVentaDia: 3000, sueldoMensual: 3600, quincenaBase: 1800, bonoMeta: 500, comisionPct: 0.025, alias: ["cristian", "cris", "v02"] },
   { nombre: "Eleazar", codigo: "ELEAZAR", telDonByron: "50248502382", cuotaMensual: 76500, metaTicketsMes: 300, metaHorasMes: 175, metaHorasDia: 8, metaVentaDia: 3000, sueldoMensual: 3600, quincenaBase: 1800, bonoMeta: 500, comisionPct: 0.025, alias: ["eleazar", "elea", "v03"] }
 ];
 
