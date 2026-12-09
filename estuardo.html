@@ -947,6 +947,41 @@ async function procesarOCR(event) {
     msg.textContent = "No se pudo leer la captura; ingresa los datos manualmente.";
   }
 }
+    const SYNC_CONFIG = {
+      WEB_APP_URL: "https://script.google.com/macros/s/TU_ID_DE_IMPLEMENTACION/exec",
+      SECRET_TOKEN: "DIPROSA_TICKETS_2026_9482"
+    };
+
+    async function enviarTicketsASheet(ticketsArray) {
+      const payload = {
+        token: SYNC_CONFIG.SECRET_TOKEN,
+        tickets: ticketsArray
+      };
+
+      const resp = await fetch(SYNC_CONFIG.WEB_APP_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await resp.json();
+      if (!data.ok) {
+        throw new Error(data.error || "Error al guardar en Sheets");
+      }
+      return data;
+    }
+
+    async function obtenerTicketsDesdeSheet() {
+      const url = new URL(SYNC_CONFIG.WEB_APP_URL);
+      url.searchParams.set("token", SYNC_CONFIG.SECRET_TOKEN);
+
+      const resp = await fetch(url.toString(), { method: "GET" });
+      const data = await resp.json();
+      if (!data.ok) {
+        throw new Error(data.error || "Error al leer desde Sheets");
+      }
+      return data.tickets || [];
+    }
 
 actualizarTodo();
 </script>
