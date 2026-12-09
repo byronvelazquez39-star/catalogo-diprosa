@@ -290,6 +290,32 @@ function guardarDatos() {
   guardarTicketsDe(VENDEDOR, tickets, anuladosIds);
 }
 
+function normalizarNumTicket(num) {
+  const limpio = String(num || "").trim().replace(/\s+/g, "");
+  if (/^\d+$/.test(limpio)) {
+    const sinCeros = limpio.replace(/^0+/, "");
+    return sinCeros || "0";
+  }
+  return limpio.toUpperCase();
+}
+
+function construirClaveTicket(vend, numTicket) {
+  return `${String(vend.codigo || vend.nombre || "").toUpperCase()}_${normalizarNumTicket(numTicket)}`;
+}
+
+function mapearTicketParaSheet(t, vend) {
+  const numNorm = normalizarNumTicket(t.numero);
+  return {
+    clave: t.clave || construirClaveTicket(vend, numNorm),
+    vendedor: t.vendedor || vend.nombre,
+    numero: numNorm,
+    fecha: normalizarFechaReporte(t.fecha),
+    hora: t.hora || "",
+    total: parseFloat(t.total) || 0,
+    anulado: Boolean(t.anulado)
+  };
+}
+
 function cambiarVendedorActivo(codigo) {
   const encontrado = EQUIPO_CONFIG.find(v => v.codigo === codigo);
   if (!encontrado) return;
@@ -297,7 +323,7 @@ function cambiarVendedorActivo(codigo) {
   tickets = leerTicketsDe(VENDEDOR);
   anuladosIds = leerAnuladosDe(VENDEDOR);
   document.getElementById("estadoIngreso").textContent = "";
-  actualizarTodo();
+  sincronizarDesdeSheetYActualizar();
 }
 
 function esAnuladoId(t, anuladosArr) {
@@ -306,15 +332,6 @@ function esAnuladoId(t, anuladosArr) {
 
 function esAnulado(t) {
   return esAnuladoId(t, anuladosIds);
-}
-
-function normalizarNumTicket(num) {
-  const limpio = String(num || "").trim().replace(/\s+/g, "");
-  if (/^\d+$/.test(limpio)) {
-    const sinCeros = limpio.replace(/^0+/, "");
-    return sinCeros || "0";
-  }
-  return limpio.toUpperCase();
 }
 
 function existeTicketRegistrado(num) {
@@ -347,8 +364,10 @@ function extraerMesAnio(fechaStr) {
 
 function normalizarFechaReporte(rawFecha) {
   const limpio = String(rawFecha || "").trim();
-  const m = limpio.match(/^(\d{2})[-/](\d{2})[-/](\d{4})$/);
-  if (m) return `${m[1]}/${m[2]}/${m[3]}`;
+  const mDmy = limpio.match(/^(\d{2})[-/](\d{2})[-/](\d{4})$/);
+  if (mDmy) return `${mDmy[1]}/${mDmy[2]}/${mDmy[3]}`;
+  const mIso = limpio.match(/^(\d{4})[-/](\d{2})[-/](\d{2})$/);
+  if (mIso) return `${mIso[3]}/${mIso[2]}/${mIso[1]}`;
   return limpio || obtenerFechaHoyStr();
 }
 
@@ -413,9 +432,10 @@ function calcularMetricas() {
   return calcularMetricasDe(VENDEDOR, tickets, anuladosIds);
 }
 
-function registrarTicket() {
+async function registrarTicket() {
   const num = document.getElementById("numTicket").value.trim();
-  const fecha = document.getElementById("fechaTicket").value.trim() || obtenerFechaHoyStr();
+  const fechaRaw = document.getElementById("fechaTicket").value.trim() || obtenerFechaHoyStr();
+  const fecha = normalizarFechaReporte(fechaRaw);
   const total = parseFloat(document.getElementById("totalTicket").value);
   const msg = document.getElementById("estadoIngreso");
 
@@ -434,29 +454,62 @@ function registrarTicket() {
     return;
   }
 
-  tickets.push({
+  const nuevoTicket = {
     id: `${numGuardado}_${Date.now()}`,
+    clave: construirClaveTicket(VENDEDOR, numGuardado),
+    vendedor: VENDEDOR.nombre,
     numero: numGuardado,
     fecha,
     hora: new Date().toLocaleTimeString("es-GT"),
     total,
     anulado: false
-  });
+  };
+
+  tickets.push(nuevoTicket);
   guardarDatos();
   actualizarTodo();
 
   document.getElementById("numTicket").value = "";
   document.getElementById("totalTicket").value = "";
-  msg.style.color = "#4ade80";
-  msg.textContent = `✅ Ticket #${numGuardado} por Q ${total.toFixed(2)} sumado.`;
+  msg.style.color = "#fbbf24";
+  msg.textContent = `✅ Ticket #${numGuardado} (${fecha}) por Q ${total.toFixed(2)} guardado. Sincronizando con Sheets...`;
+
+  try {
+    await enviarTicketsASheet([mapearTicketParaSheet(nuevoTicket, VENDEDOR)]);
+    msg.style.color = "#4ade80";
+    msg.textContent = `✅ Ticket #${numGuardado} (${fecha}) por Q ${total.toFixed(2)} sumado y sincronizado en Tickets.`;
+  } catch (e) {
+    msg.style.color = "#fbbf24";
+    msg.textContent = `⚠️ Ticket #${numGuardado} guardado local, pero falló Sheets: ${e.message}`;
+  }
 }
 
-function anularTicket(id) {
+async function anularTicket(id) {
   if (!anuladosIds.includes(String(id))) anuladosIds.push(String(id));
-  tickets = tickets.map(t => (String(t.id) === String(id) ? { ...t, anulado: true } : t));
+  let ticketActualizado = null;
+  tickets = tickets.map(t => {
+    if (String(t.id) === String(id)) {
+      ticketActualizado = {
+        ...t,
+        clave: t.clave || construirClaveTicket(VENDEDOR, t.numero),
+        vendedor: t.vendedor || VENDEDOR.nombre,
+        anulado: true
+      };
+      return ticketActualizado;
+    }
+    return t;
+  });
   guardarDatos();
   actualizarTodo();
   renderDetalleReporte();
+
+  if (ticketActualizado) {
+    try {
+      await enviarTicketsASheet([mapearTicketParaSheet(ticketActualizado, VENDEDOR)]);
+    } catch (e) {
+      console.error("Error al sincronizar anulación en Sheets:", e);
+    }
+  }
 }
 
 function parsearComprobanteLinea(linea) {
@@ -491,7 +544,7 @@ function parsearComprobanteLinea(linea) {
   return { claveDoc, fechaStr, horaStr, totalVal, anulado };
 }
 
-function importarReporteTexto() {
+async function importarReporteTexto() {
   const raw = document.getElementById("textoReporte").value || "";
   const msg = document.getElementById("estadoImportacion");
   const lineas = raw.split(/\r?\n/).filter(l => l.trim().length > 0);
@@ -499,6 +552,7 @@ function importarReporteTexto() {
   let agregados = 0;
   let sumaAgregada = 0;
   let omitidos = 0;
+  const nuevosParaSheet = [];
 
   for (const linea of lineas) {
     const parsed = parsearComprobanteLinea(linea);
@@ -509,14 +563,18 @@ function importarReporteTexto() {
     }
 
     const id = `rep_${parsed.claveDoc}`;
-    tickets.push({
+    const item = {
       id,
+      clave: construirClaveTicket(VENDEDOR, parsed.claveDoc),
+      vendedor: VENDEDOR.nombre,
       numero: parsed.claveDoc,
       fecha: parsed.fechaStr,
       hora: parsed.horaStr,
       total: parsed.totalVal,
       anulado: parsed.anulado
-    });
+    };
+    tickets.push(item);
+    nuevosParaSheet.push(mapearTicketParaSheet(item, VENDEDOR));
     if (parsed.anulado && !anuladosIds.includes(id)) anuladosIds.push(id);
     numerosExistentes.add(parsed.claveDoc);
     agregados++;
@@ -537,6 +595,14 @@ function importarReporteTexto() {
   renderDetalleReporte();
   msg.style.color = "#4ade80";
   msg.innerHTML = `¡Listo! Se cargaron <b>${agregados}</b> tickets (<b>Q ${sumaAgregada.toFixed(2)}</b> válidos sumados · ${omitidos} duplicados omitidos).`;
+
+  if (nuevosParaSheet.length) {
+    try {
+      await enviarTicketsASheet(nuevosParaSheet);
+    } catch (e) {
+      console.error("Error al sincronizar reporte a Sheets:", e);
+    }
+  }
 }
 
 function detectarVendedorEnLinea(linea, vendedorActivo) {
@@ -550,7 +616,7 @@ function detectarVendedorEnLinea(linea, vendedorActivo) {
   return vendedorActivo || null;
 }
 
-function importarReporteGeneral() {
+async function importarReporteGeneral() {
   const raw = document.getElementById("textoReporteGeneral").value || "";
   const msg = document.getElementById("estadoGeneral");
   const resumenDiv = document.getElementById("resumenGeneralVendedores");
@@ -560,10 +626,11 @@ function importarReporteGeneral() {
     const lista = v.codigo === VENDEDOR.codigo ? tickets.slice() : leerTicketsDe(v);
     const anul = v.codigo === VENDEDOR.codigo ? anuladosIds.slice() : leerAnuladosDe(v);
     const existentes = new Set(lista.map(t => normalizarNumTicket(t.numero)));
-    return { vend: v, lista, anul, existentes, agregados: 0, suma: 0, omitidos: 0 };
+    return { vend: v, lista, anul, existentes, agregados: 0, suma: 0, omitidos: 0, enviados: [] };
   });
 
   let vendedorActual = null;
+  const todosParaSheet = [];
 
   for (const linea of lineas) {
     const marcado = detectarVendedorEnLinea(linea, null);
@@ -584,14 +651,19 @@ function importarReporteGeneral() {
     }
 
     const id = `rep_${parsed.claveDoc}`;
-    slot.lista.push({
+    const item = {
       id,
+      clave: construirClaveTicket(slot.vend, parsed.claveDoc),
+      vendedor: slot.vend.nombre,
       numero: parsed.claveDoc,
       fecha: parsed.fechaStr,
       hora: parsed.horaStr,
       total: parsed.totalVal,
       anulado: parsed.anulado
-    });
+    };
+    slot.lista.push(item);
+    slot.enviados.push(mapearTicketParaSheet(item, slot.vend));
+    todosParaSheet.push(mapearTicketParaSheet(item, slot.vend));
     if (parsed.anulado && !slot.anul.includes(id)) slot.anul.push(id);
     slot.existentes.add(parsed.claveDoc);
     slot.agregados++;
@@ -633,6 +705,14 @@ function importarReporteGeneral() {
     msg.style.color = "#4ade80";
     msg.innerHTML = `¡Listo! Se cargaron <b>${totalAgregados}</b> tickets en total (${totalOmitidos} duplicados omitidos).`;
   }
+
+  if (todosParaSheet.length) {
+    try {
+      await enviarTicketsASheet(todosParaSheet);
+    } catch (e) {
+      console.error("Error al sincronizar reporte general a Sheets:", e);
+    }
+  }
 }
 
 function renderDetalleReporte() {
@@ -662,13 +742,13 @@ function actualizarHorasDia() {
   if (inputFecha && !inputFecha.value.trim()) {
     inputFecha.value = obtenerFechaHoyStr();
   }
-  const fechaBuscada = (inputFecha && inputFecha.value.trim()) ? inputFecha.value.trim() : obtenerFechaHoyStr();
+  const fechaBuscada = (inputFecha && inputFecha.value.trim()) ? normalizarFechaReporte(inputFecha.value.trim()) : obtenerFechaHoyStr();
 
   const metaHorasDia = VENDEDOR.metaHorasDia || 8;
   const metaSegDia = metaHorasDia * 3600;
   const metaVentaDia = VENDEDOR.metaVentaDia || 3000;
 
-  const ticketsDiaAll = tickets.filter(t => !esAnulado(t) && t.fecha === fechaBuscada);
+  const ticketsDiaAll = tickets.filter(t => !esAnulado(t) && normalizarFechaReporte(t.fecha) === fechaBuscada);
   const ventaDia = ticketsDiaAll.reduce((s, t) => s + (parseFloat(t.total) || 0), 0);
   const difVentaDia = ventaDia - metaVentaDia;
 
@@ -784,7 +864,7 @@ function renderConsolidadoCentral() {
   const selPeriodo = document.getElementById("filtroPeriodoConsolidado");
   const inputFecha = document.getElementById("fechaFiltroConsolidado");
   const modo = selPeriodo ? selPeriodo.value : "hoy";
-  const fechaElegida = (inputFecha && inputFecha.value.trim()) ? inputFecha.value.trim() : obtenerFechaHoyStr();
+  const fechaElegida = (inputFecha && inputFecha.value.trim()) ? normalizarFechaReporte(inputFecha.value.trim()) : obtenerFechaHoyStr();
   const mesStr = extraerMesAnio(fechaElegida);
 
   let totalVenta = 0;
@@ -797,7 +877,7 @@ function renderConsolidadoCentral() {
     const m = calcularMetricasDe(v, lista, anul);
 
     const validosPeriodo = modo === "hoy"
-      ? (lista || []).filter(t => !esAnuladoId(t, anul) && t.fecha === fechaElegida)
+      ? (lista || []).filter(t => !esAnuladoId(t, anul) && normalizarFechaReporte(t.fecha) === fechaElegida)
       : (lista || []).filter(t => !esAnuladoId(t, anul) && extraerMesAnio(t.fecha) === mesStr);
 
     const ventaPeriodo = validosPeriodo.reduce((s, t) => s + (parseFloat(t.total) || 0), 0);
@@ -947,43 +1027,99 @@ async function procesarOCR(event) {
     msg.textContent = "No se pudo leer la captura; ingresa los datos manualmente.";
   }
 }
-    const SYNC_CONFIG = {
-      WEB_APP_URL: "https://script.google.com/macros/s/AKfycbxhgl9OHzc8D3aSvUxA84XuRKsRpSn7XOqkhQQa-OlrGBRzNKmyJ_c0Czm38xxjMCjs/exec",
-      SECRET_TOKEN: "DIPROSA_TICKETS_2026_9482"
-    };
 
-    async function enviarTicketsASheet(ticketsArray) {
-      const payload = {
-        token: SYNC_CONFIG.SECRET_TOKEN,
-        tickets: ticketsArray
-      };
+const SYNC_CONFIG = {
+  WEB_APP_URL: "https://script.google.com/macros/s/AKfycbxhgl9OHzc8D3aSvUxA84XuRKsRpSn7XOqkhQQa-OlrGBRzNKmyJ_c0Czm38xxjMCjs/exec",
+  SECRET_TOKEN: "DIPROSA_TICKETS_2026_9482"
+};
 
-      const resp = await fetch(SYNC_CONFIG.WEB_APP_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
+async function enviarTicketsASheet(ticketsArray) {
+  const payload = {
+    token: SYNC_CONFIG.SECRET_TOKEN,
+    tickets: ticketsArray
+  };
+
+  const resp = await fetch(SYNC_CONFIG.WEB_APP_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  });
+
+  const data = await resp.json();
+  if (!data.ok) {
+    throw new Error(data.error || "Error al guardar en Sheets");
+  }
+  return data;
+}
+
+async function obtenerTicketsDesdeSheet() {
+  const url = new URL(SYNC_CONFIG.WEB_APP_URL);
+  url.searchParams.set("token", SYNC_CONFIG.SECRET_TOKEN);
+
+  const resp = await fetch(url.toString(), { method: "GET" });
+  const data = await resp.json();
+  if (!data.ok) {
+    throw new Error(data.error || "Error al leer desde Sheets");
+  }
+  return data.tickets || [];
+}
+
+function perteneceAVendedor(item, vend) {
+  const vRaw = String(item.vendedor || "").trim().toUpperCase();
+  const cRaw = String(item.clave || "").trim().toUpperCase();
+  const cod = String(vend.codigo || "").toUpperCase();
+  const nom = String(vend.nombre || "").toUpperCase();
+  return vRaw === cod || vRaw === nom || cRaw.startsWith(cod + "_") || cRaw.startsWith(nom + "_");
+}
+
+async function sincronizarDesdeSheetYActualizar() {
+  actualizarTodo();
+  try {
+    const remotos = await obtenerTicketsDesdeSheet();
+    const propios = remotos.filter(r => perteneceAVendedor(r, VENDEDOR));
+    if (!propios.length) return;
+
+    const mapaPorClave = new Map();
+    for (const t of tickets) {
+      const k = t.clave || construirClaveTicket(VENDEDOR, t.numero);
+      mapaPorClave.set(k, { ...t, clave: k });
+    }
+
+    const nuevosAnulados = new Set(anuladosIds.map(String));
+
+    for (const r of propios) {
+      const numNorm = normalizarNumTicket(r.numero);
+      const k = String(r.clave || construirClaveTicket(VENDEDOR, numNorm));
+      const prev = mapaPorClave.get(k);
+      const esAnulRemoto = Boolean(r.anulado);
+      const idFinal = prev ? prev.id : `sheet_${k}`;
+
+      if (esAnulRemoto) {
+        nuevosAnulados.add(String(idFinal));
+      }
+
+      mapaPorClave.set(k, {
+        id: idFinal,
+        clave: k,
+        vendedor: r.vendedor || VENDEDOR.nombre,
+        numero: numNorm,
+        fecha: normalizarFechaReporte(r.fecha),
+        hora: r.hora || (prev ? prev.hora : ""),
+        total: parseFloat(r.total) || 0,
+        anulado: esAnulRemoto || (prev ? Boolean(prev.anulado) : false)
       });
-
-      const data = await resp.json();
-      if (!data.ok) {
-        throw new Error(data.error || "Error al guardar en Sheets");
-      }
-      return data;
     }
 
-    async function obtenerTicketsDesdeSheet() {
-      const url = new URL(SYNC_CONFIG.WEB_APP_URL);
-      url.searchParams.set("token", SYNC_CONFIG.SECRET_TOKEN);
+    tickets = Array.from(mapaPorClave.values());
+    anuladosIds = Array.from(nuevosAnulados);
+    guardarDatos();
+    actualizarTodo();
+  } catch (e) {
+    console.error("No se pudo sincronizar desde Google Sheets:", e);
+  }
+}
 
-      const resp = await fetch(url.toString(), { method: "GET" });
-      const data = await resp.json();
-      if (!data.ok) {
-        throw new Error(data.error || "Error al leer desde Sheets");
-      }
-      return data.tickets || [];
-    }
-
-actualizarTodo();
+sincronizarDesdeSheetYActualizar();
 </script>
 </body>
 </html>
