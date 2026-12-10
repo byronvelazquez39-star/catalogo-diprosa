@@ -283,10 +283,13 @@
       </div>
     </div>
 
-    <!-- Últimos Tickets -->
+    <!-- Todos los Tickets Cargados -->
     <div class="card">
-      <h2>Últimos Tickets</h2>
-      <div class="ticket-list" id="lista-tickets">
+      <div class="header-row" style="margin-bottom: 10px;">
+        <h2 style="margin: 0;" id="titulo-lista-tickets">Todos los Tickets</h2>
+        <span class="badge" id="badge-total-lista" style="background: #1e293b; color: #38bdf8;">0 tickets</span>
+      </div>
+      <div class="ticket-list" id="lista-tickets" style="max-height: 460px; overflow-y: auto; padding-right: 4px;">
         <div class="ticket-sub">Sin tickets cargados aún.</div>
       </div>
     </div>
@@ -500,13 +503,23 @@
       }
 
       const lista = document.getElementById("lista-tickets");
-      const recientes = [...tickets].reverse().slice(0, 10);
-      if (!recientes.length) {
+      const badgeLista = document.getElementById("badge-total-lista");
+      const tituloLista = document.getElementById("titulo-lista-tickets");
+      const ordenados = [...tickets].reverse();
+
+      if (tituloLista) {
+        tituloLista.textContent = `Todos los Tickets (${ordenados.length})`;
+      }
+      if (badgeLista) {
+        badgeLista.textContent = `${ordenados.length} tickets`;
+      }
+
+      if (!ordenados.length) {
         lista.innerHTML = `<div class="ticket-sub">Sin tickets registrados.</div>`;
         return;
       }
 
-      lista.innerHTML = recientes.map(t => {
+      lista.innerHTML = ordenados.map(t => {
         const num = t.numero || "";
         const fNorm = normalizarFechaDMY(t.fecha);
         const hLimpia = limpiarHora(t.hora);
@@ -606,7 +619,6 @@
             anulado = valAnul === "si" || valAnul === "sí" || valAnul === "true" || valAnul === "1";
           }
         } else {
-          // Respaldo si pegan líneas sin encabezados o con espacios
           const partes = celdas.length > 1 ? celdas.map(c => c.trim()) : linea.trim().split(/\s{2,}|\s+/);
           const fechaMatch = linea.match(/\b(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}|\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2})\b/);
           fecha = normalizarFechaDMY(fechaMatch ? fechaMatch[1] : fechaPorDefecto);
@@ -645,7 +657,6 @@
         });
       }
 
-      // Ordena los tickets nuevos conforme a fecha y hora de emisión
       nuevosTickets.sort((a, b) => {
         const diffTiempo = fechaHoraAOrden(a.fecha, a.hora) - fechaHoraAOrden(b.fecha, b.hora);
         if (diffTiempo !== 0) return diffTiempo;
