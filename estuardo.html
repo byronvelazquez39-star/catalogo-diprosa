@@ -3,29 +3,39 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stuardo - Tickets</title>
+  <title>Stuardo - Tickets y Cuadre</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: #0d1017; color: #f3f4f6; padding: 14px; }
-    .app { max-width: 520px; margin: 0 auto; }
+    .app { max-width: 540px; margin: 0 auto; }
     .card { background: #151924; border: 1px solid #252c3d; border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .btn-sync { border: 1px solid #2d364d; background: #1c2230; color: #e5e7eb; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
     .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
     label { display: block; font-size: 12px; color: #9ca3af; margin-bottom: 4px; }
     input { width: 100%; padding: 10px; border-radius: 9px; border: 1px solid #2d364d; background: #0f131c; color: #fff; font-size: 14px; }
     .btn { width: 100%; border: none; border-radius: 10px; padding: 12px; font-weight: 700; cursor: pointer; color: #fff; background: #16a34a; font-size: 15px; }
     .status { margin-top: 8px; font-size: 13px; min-height: 18px; word-break: break-word; }
-    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .kpi { background: #10141d; border: 1px solid #22293a; border-radius: 10px; padding: 10px; }
-    .kpi-label { font-size: 12px; color: #9ca3af; }
-    .kpi-val { font-size: 18px; font-weight: 800; margin-top: 4px; color: #4ade80; }
+    .sec-title { font-weight: 800; font-size: 14px; margin-bottom: 10px; color: #e5e7eb; }
+    .kpi-grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .kpi { background: #10141d; border: 1px solid #22293a; border-radius: 10px; padding: 9px; }
+    .kpi-label { font-size: 11px; color: #9ca3af; }
+    .kpi-val { font-size: 15px; font-weight: 800; margin-top: 4px; color: #4ade80; }
+    .kpi-sub { font-size: 11px; margin-top: 3px; color: #fbbf24; font-weight: 600; }
+    .def-ok { color: #4ade80; }
+    .def-bad { color: #f87171; }
     .item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #22293a; font-size: 13px; }
     .item:last-child { border-bottom: none; }
+    @media (max-width: 440px) { .kpi-grid3 { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
 <div class="app">
   <div class="card">
-    <div style="font-weight:800; font-size:17px; margin-bottom:12px;">🎟️ TICKETS STUARDO</div>
+    <div class="top-bar">
+      <div style="font-weight:800; font-size:17px;">🎟️ TICKETS STUARDO</div>
+      <button class="btn-sync" onclick="cargarDesdeSheet(true)">🔄 Actualizar</button>
+    </div>
     <div class="row2">
       <div><label for="numTicket">Número de Ticket</label><input id="numTicket" type="text" placeholder="Ej: 17845" /></div>
       <div><label for="fechaTicket">Fecha (DD/MM/AAAA)</label><input id="fechaTicket" type="text" /></div>
@@ -36,11 +46,44 @@
   </div>
 
   <div class="card">
-    <div class="kpi-grid">
-      <div class="kpi"><div class="kpi-label">Tickets Hoy</div><div id="tHoy" class="kpi-val">0</div></div>
-      <div class="kpi"><div class="kpi-label">Venta Hoy</div><div id="vHoy" class="kpi-val">Q 0.00</div></div>
-      <div class="kpi"><div class="kpi-label">Tickets Mes</div><div id="tMes" class="kpi-val">0</div></div>
-      <div class="kpi"><div class="kpi-label">Venta Mes</div><div id="vMes" class="kpi-val">Q 0.00</div></div>
+    <div class="sec-title">Resumen del Día y Déficit</div>
+    <div class="kpi-grid3">
+      <div class="kpi">
+        <div class="kpi-label">Tickets Hoy</div>
+        <div id="tHoy" class="kpi-val">0</div>
+        <div id="defTHoy" class="kpi-sub">Déficit: 0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Horas Hoy</div>
+        <div id="hHoy" class="kpi-val">0.0 h</div>
+        <div id="defHHoy" class="kpi-sub">Déficit: 0.0 h</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Venta Hoy</div>
+        <div id="vHoy" class="kpi-val">Q 0.00</div>
+        <div id="defVHoy" class="kpi-sub">Déficit: Q 0.00</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div id="tituloAcum" class="sec-title">Acumulado Mes (0 días trabajados) y Déficit</div>
+    <div class="kpi-grid3">
+      <div class="kpi">
+        <div class="kpi-label">Tickets Acum.</div>
+        <div id="tAcum" class="kpi-val">0</div>
+        <div id="defTAcum" class="kpi-sub">Déficit: 0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Horas Acum.</div>
+        <div id="hAcum" class="kpi-val">0.0 h</div>
+        <div id="defHAcum" class="kpi-sub">Déficit: 0.0 h</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Venta Acum.</div>
+        <div id="vAcum" class="kpi-val">Q 0.00</div>
+        <div id="defVAcum" class="kpi-sub">Déficit: Q 0.00</div>
+      </div>
     </div>
   </div>
 
@@ -55,11 +98,18 @@ const CONFIG = {
   WEB_APP_URL: "https://script.google.com/macros/s/AKfycbxKoX38YRBX1l_OBuSxQ-fn5OAAHK3p_QbpdXGcbCNzNfEYEaj0ug81SVD7mod4YZyA/exec",
   SECRET_TOKEN: "DIPROSA_TICKETS_2026_9482",
   VENDEDOR: "Stuardo",
-  CODIGO: "ESTUARDO"
+  CODIGO: "ESTUARDO",
+  AUTO_REFRESH_MS: 30000,
+  META_TICKETS_DIA: 12,
+  META_HORAS_DIA: 8,
+  META_VENTA_DIA: 3000,
+  DESCONTAR_ALMUERZO_HORAS: 1,
+  MIN_HORAS_PARA_ALMUERZO: 5
 };
 
-const STORAGE_KEY = "diprosa_limpio_stuardo_v1";
+const STORAGE_KEY = `diprosa_limpio_${CONFIG.CODIGO.toLowerCase()}_v1`;
 let tickets = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+let cargandoSheet = false;
 
 function hoyStr() {
   const d = new Date();
@@ -76,6 +126,45 @@ function normNum(n) {
   return /^\d+$/.test(s) ? (s.replace(/^0+/, "") || "0") : s.toUpperCase();
 }
 
+function parseHoraMinutos(horaStr) {
+  const s = String(horaStr || "").trim().toLowerCase();
+  if (!s) return null;
+  const esPm = /\bp\.?\s*m\.?\b/.test(s);
+  const esAm = /\ba\.?\s*m\.?\b/.test(s);
+  const m = s.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+  if (!m) return null;
+  let h = parseInt(m[1], 10);
+  const min = parseInt(m[2], 10);
+  const seg = m[3] ? parseInt(m[3], 10) : 0;
+  if (esPm && h < 12) h += 12;
+  if (esAm && h === 12) h = 0;
+  return h * 60 + min + seg / 60;
+}
+
+function calcularHorasDia(listaDia) {
+  const minutos = listaDia
+    .map(t => parseHoraMinutos(t.hora))
+    .filter(v => typeof v === "number" && !isNaN(v))
+    .sort((a, b) => a - b);
+
+  if (minutos.length < 2) return 0;
+  let diffHoras = (minutos[minutos.length - 1] - minutos[0]) / 60;
+  if (diffHoras >= CONFIG.MIN_HORAS_PARA_ALMUERZO) {
+    diffHoras = Math.max(0, diffHoras - CONFIG.DESCONTAR_ALMUERZO_HORAS);
+  }
+  return Math.round(diffHoras * 10) / 10;
+}
+
+function setDefText(el, faltante, formatoFn) {
+  if (faltante > 0.009) {
+    el.textContent = `Déficit: ${formatoFn(faltante)}`;
+    el.className = "kpi-sub def-bad";
+  } else {
+    el.textContent = `Sin déficit (${formatoFn(0)})`;
+    el.className = "kpi-sub def-ok";
+  }
+}
+
 function render() {
   const fInput = document.getElementById("fechaTicket");
   if (!fInput.value.trim()) fInput.value = hoyStr();
@@ -83,18 +172,109 @@ function render() {
   const hoy = hoyStr();
   const mesActual = hoy.slice(3);
   const validos = tickets.filter(t => !t.anulado);
-  const hoyList = validos.filter(t => t.fecha === hoy);
-  const mesList = validos.filter(t => mesStr(t.fecha) === mesActual);
 
-  document.getElementById("tHoy").textContent = hoyList.length;
-  document.getElementById("vHoy").textContent = `Q ${hoyList.reduce((a, b) => a + Number(b.total || 0), 0).toFixed(2)}`;
-  document.getElementById("tMes").textContent = mesList.length;
-  document.getElementById("vMes").textContent = `Q ${mesList.reduce((a, b) => a + Number(b.total || 0), 0).toFixed(2)}`;
+  const hoyList = validos.filter(t => t.fecha === hoy);
+  const tHoyVal = hoyList.length;
+  const vHoyVal = hoyList.reduce((a, b) => a + Number(b.total || 0), 0);
+  const hHoyVal = calcularHorasDia(hoyList);
+
+  const mesList = validos.filter(t => mesStr(t.fecha) === mesActual);
+  const fechasTrabajadas = Array.from(new Set(mesList.map(t => t.fecha).filter(Boolean)));
+  const diasTrabajados = fechasTrabajadas.length;
+
+  const tAcumVal = mesList.length;
+  const vAcumVal = mesList.reduce((a, b) => a + Number(b.total || 0), 0);
+  let hAcumVal = 0;
+  for (const f of fechasTrabajadas) {
+    hAcumVal += calcularHorasDia(mesList.filter(t => t.fecha === f));
+  }
+  hAcumVal = Math.round(hAcumVal * 10) / 10;
+
+  // Día
+  document.getElementById("tHoy").textContent = tHoyVal;
+  document.getElementById("hHoy").textContent = `${hHoyVal.toFixed(1)} h`;
+  document.getElementById("vHoy").textContent = `Q ${vHoyVal.toFixed(2)}`;
+
+  setDefText(document.getElementById("defTHoy"), CONFIG.META_TICKETS_DIA - tHoyVal, v => `${Math.round(v)}`);
+  setDefText(document.getElementById("defHHoy"), CONFIG.META_HORAS_DIA - hHoyVal, v => `${Number(v).toFixed(1)} h`);
+  setDefText(document.getElementById("defVHoy"), CONFIG.META_VENTA_DIA - vHoyVal, v => `Q ${Number(v).toFixed(2)}`);
+
+  // Acumulado días trabajados en el mes
+  document.getElementById("tituloAcum").textContent = `Acumulado Mes (${diasTrabajados} día${diasTrabajados === 1 ? "" : "s"} trabajado${diasTrabajados === 1 ? "" : "s"}) y Déficit`;
+  document.getElementById("tAcum").textContent = tAcumVal;
+  document.getElementById("hAcum").textContent = `${hAcumVal.toFixed(1)} h`;
+  document.getElementById("vAcum").textContent = `Q ${vAcumVal.toFixed(2)}`;
+
+  const metaTAcum = CONFIG.META_TICKETS_DIA * diasTrabajados;
+  const metaHAcum = CONFIG.META_HORAS_DIA * diasTrabajados;
+  const metaVAcum = CONFIG.META_VENTA_DIA * diasTrabajados;
+
+  setDefText(document.getElementById("defTAcum"), metaTAcum - tAcumVal, v => `${Math.round(v)}`);
+  setDefText(document.getElementById("defHAcum"), metaHAcum - hAcumVal, v => `${Number(v).toFixed(1)} h`);
+  setDefText(document.getElementById("defVAcum"), metaVAcum - vAcumVal, v => `Q ${Number(v).toFixed(2)}`);
 
   const lista = document.getElementById("lista");
-  lista.innerHTML = tickets.length
-    ? tickets.slice().reverse().slice(0, 8).map(t => `<div class="item"><span><b>#${t.numero}</b> · ${t.fecha} ${t.hora || ""}</span><b>Q ${Number(t.total || 0).toFixed(2)}</b></div>`).join("")
+  lista.innerHTML = validos.length
+    ? validos.slice().reverse().slice(0, 8).map(t => `<div class="item"><span><b>#${t.numero}</b> · ${t.fecha} ${t.hora || ""}</span><b>Q ${Number(t.total || 0).toFixed(2)}</b></div>`).join("")
     : `<div style="color:#9ca3af; font-size:13px;">Sin tickets registrados aún.</div>`;
+}
+
+async function cargarDesdeSheet(mostrarEstado = false) {
+  if (cargandoSheet) return;
+  cargandoSheet = true;
+
+  const estado = document.getElementById("estado");
+  if (mostrarEstado) {
+    estado.style.color = "#fbbf24";
+    estado.textContent = `Consultando tickets de ${CONFIG.VENDEDOR} en Sheets...`;
+  }
+
+  try {
+    const url = `${CONFIG.WEB_APP_URL}?vendedor=${encodeURIComponent(CONFIG.VENDEDOR)}&_t=${Date.now()}`;
+    const resp = await fetch(url, { cache: "no-store" });
+    const txt = await resp.text();
+    const data = JSON.parse(txt);
+    if (!resp.ok || !data.ok) throw new Error(data.error || `HTTP ${resp.status}`);
+
+    const remotos = Array.isArray(data.tickets) ? data.tickets : [];
+    const mapa = new Map();
+
+    for (const r of remotos) {
+      const clave = r.clave || `${CONFIG.CODIGO}_${normNum(r.numero)}`;
+      mapa.set(clave, {
+        clave,
+        vendedor: r.vendedor || CONFIG.VENDEDOR,
+        numero: normNum(r.numero),
+        fecha: String(r.fecha || "").trim(),
+        hora: String(r.hora || "").trim(),
+        total: Number(r.total || 0),
+        anulado: Boolean(r.anulado)
+      });
+    }
+
+    for (const loc of tickets) {
+      const clave = loc.clave || `${CONFIG.CODIGO}_${normNum(loc.numero)}`;
+      if (loc.pendienteEnvio && !mapa.has(clave)) {
+        mapa.set(clave, loc);
+      }
+    }
+
+    tickets = Array.from(mapa.values());
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tickets));
+    render();
+
+    if (mostrarEstado) {
+      estado.style.color = "#4ade80";
+      estado.textContent = `✅ Actualizado desde Sheets (${tickets.filter(t => !t.anulado).length} ticket(s) activos).`;
+    }
+  } catch (err) {
+    if (mostrarEstado) {
+      estado.style.color = "#f87171";
+      estado.textContent = `No se pudo actualizar desde Sheets: ${err.message}`;
+    }
+  } finally {
+    cargandoSheet = false;
+  }
 }
 
 async function enviarASheet(item) {
@@ -129,7 +309,8 @@ async function guardarTicket() {
     fecha,
     hora: new Date().toLocaleTimeString("es-GT"),
     total,
-    anulado: false
+    anulado: false,
+    pendienteEnvio: true
   };
 
   tickets.push(item);
@@ -143,6 +324,8 @@ async function guardarTicket() {
 
   try {
     await enviarASheet(item);
+    item.pendienteEnvio = false;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tickets));
     estado.style.color = "#4ade80";
     estado.textContent = `✅ Ticket #${num} (Q ${total.toFixed(2)}) sincronizado en Tickets.`;
   } catch (err) {
@@ -152,6 +335,13 @@ async function guardarTicket() {
 }
 
 render();
+cargarDesdeSheet(false);
+
+setInterval(() => {
+  if (!document.hidden) {
+    cargarDesdeSheet(false);
+  }
+}, CONFIG.AUTO_REFRESH_MS);
 </script>
 </body>
 </html>
