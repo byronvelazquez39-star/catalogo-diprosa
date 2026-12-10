@@ -140,26 +140,10 @@
       statusMsg.className = `status ${type}`.trim();
     }
 
-    function getLocalTickets() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-      } catch (_) {
-        return [];
-      }
-    }
-
-    function saveLocalTickets(list) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-    }
-
-    function parseMinutes(horaStr) {
-      if (!horaStr) return null;
-      const m = String(horaStr).trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?/);
-      if (!m) return null;
-      const h = Number(m[1]);
-      const min = Number(m[2]);
-      if (h < 0 || h > 23 || min < 0 || min > 59) return null;
-      return h * 60 + min;
+    function esAnulado(val) {
+      if (typeof val === "boolean") return val;
+      if (typeof val === "string") return val.trim().toLowerCase() === "true";
+      return Boolean(val);
     }
 
     function normalizarFecha(f) {
@@ -176,18 +160,62 @@
       return s;
     }
 
+    function sanitizarTicket(t) {
+      return {
+        ...t,
+        fecha: normalizarFecha(t.fecha),
+        total: Number(t.total || 0),
+        anulado: esAnulado(t.anulado)
+      };
+    }
+
+    function getLocalTickets() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        return Array.isArray(raw) ? raw.map(sanitizarTicket) : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveLocalTickets(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list.map(sanitizarTicket)));
+    }
+
+    function parseMinutes(horaStr) {
+      if (!horaStr) return null;
+      const s = String(horaStr).trim();
+      const ampm = s.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(a\.?\s*m\.?|p\.?\s*m\.?|am|pm)?$/i);
+      if (ampm) {
+        let h = Number(ampm[1]);
+        const min = Number(ampm[2]);
+        const mer = (ampm[4] || "").replace(/\./g, "").replace(/\s+/g, "").toLowerCase();
+        if (mer === "pm" && h < 12) h += 12;
+        if (mer === "am" && h === 12) h = 0;
+        if (h >= 0 && h <= 23 && min >= 0 && min <= 59) return h * 60 + min;
+      }
+      const fallback = s.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+      if (!fallback) return null;
+      const h = Number(fallback[1]);
+      const min = Number(fallback[2]);
+      if (h < 0 || h > 23 || min < 0 || min > 59) return null;
+      return h * 60 + min;
+    }
+
     function renderMetrics(tickets) {
-      const validos = tickets.filter(t => !t.anulado);
+      const normalizados = (Array.isArray(tickets) ? tickets : []).map(sanitizarTicket);
+      const validos = normalizados.filter(t => !t.anulado);
+
       const hoyStr = fechaInput.value.trim() || hoyFormatted();
       const hoyNorm = normalizarFecha(hoyStr);
       const parts = hoyNorm.split("/");
       const mesActual = parts.length === 3 ? `${parts[1]}/${parts[2]}` : hoyNorm.slice(3);
 
-      const hoyTicketsArr = validos.filter(t => normalizarFecha(t.fecha) === hoyNorm);
-      const mesTicketsArr = validos.filter(t => normalizarFecha(t.fecha).endsWith(mesActual));
+      const hoyTicketsArr = validos.filter(t => t.fecha === hoyNorm);
+      const mesTicketsArr = validos.filter(t => t.fecha.endsWith(mesActual));
 
       const hoyTicketsCount = hoyTicketsArr.length;
-      const hoyVentaSum = hoyTicketsArr.reduce((acc, t) => acc + Number(t.total || 0), 0);
+      const hoyVentaSum = hoyTicketsArr.reduce((acc, t) => acc + t.total, 0);
 
       const mins = hoyTicketsArr.map(t => parseMinutes(t.hora)).filter(v => v !== null);
       let horasHoy = 0;
@@ -197,7 +225,7 @@
       }
 
       const mesTicketsCount = mesTicketsArr.length;
-      const mesVentaSum = mesTicketsArr.reduce((acc, t) => acc + Number(t.total || 0), 0);
+      const mesVentaSum = mesTicketsArr.reduce((acc, t) => acc + t.total, 0);
 
       const metaTicketsMes = CONFIG.META_TICKETS_DIA * CONFIG.DIAS_LABORALES_MES;
       const metaVentaMes = CONFIG.META_VENTA_DIA * CONFIG.DIAS_LABORALES_MES;
@@ -235,14 +263,14 @@
       elMesVDef.className = `metric-def ${defVentaMes === 0 ? "ok" : ""}`.trim();
 
       const listEl = document.getElementById("ticketsList");
-      if (!tickets.length) {
+      if (!normalizados.length) {
         listEl.innerHTML = `<div style="color:#94a3b8;font-size:13px;">Sin tickets registrados.</div>`;
         return;
       }
-      listEl.innerHTML = tickets.slice(-15).reverse().map(t => `
+      listEl.innerHTML = normalizados.slice(-15).reverse().map(t => `
         <div class="ticket-row ${t.anulado ? "anulado" : ""}">
           <div>#${t.numero} · ${t.fecha} ${t.hora || ""}</div>
-          <div><strong>Q ${Number(t.total || 0).toFixed(2)}</strong>${t.anulado ? " (Anulado)" : ""}</div>
+          <div><strong>Q ${t.total.toFixed(2)}</strong>${t.anulado ? " (Anulado)" : ""}</div>
         </div>
       `).join("");
     }
@@ -255,7 +283,7 @@
         if (!data || !data.ok) {
           throw new Error((data && data.error) || "Error al leer Sheets");
         }
-        const tickets = Array.isArray(data.tickets) ? data.tickets : [];
+        const tickets = Array.isArray(data.tickets) ? data.tickets.map(sanitizarTicket) : [];
         saveLocalTickets(tickets);
         renderMetrics(tickets);
         setStatus(`Sincronizado (${tickets.length} tickets)`, "ok");
@@ -266,8 +294,9 @@
     }
 
     async function enviarTicket(ticket) {
-      const local = getLocalTickets().filter(t => t.clave !== ticket.clave);
-      local.push(ticket);
+      const limpio = sanitizarTicket(ticket);
+      const local = getLocalTickets().filter(t => t.clave !== limpio.clave);
+      local.push(limpio);
       saveLocalTickets(local);
       renderMetrics(local);
 
@@ -278,11 +307,11 @@
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
             token: CONFIG.SECRET_TOKEN,
-            tickets: [ticket]
+            tickets: [limpio]
           })
         });
         setStatus("Guardado y enviado a Sheets. Verificando...", "ok");
-        setTimeout(cargarDesdeSheets, 1200);
+        setTimeout(cargarDesdeSheets, 1500);
       } catch (err) {
         setStatus(`Guardado local; error al enviar: ${err.message || err}`, "err");
       }
@@ -291,7 +320,7 @@
     document.getElementById("ticketForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const numero = document.getElementById("numero").value.trim();
-      const fecha = fechaInput.value.trim() || hoyFormatted();
+      const fecha = normalizarFecha(fechaInput.value.trim() || hoyFormatted());
       const total = Number(document.getElementById("total").value);
       if (!numero || Number.isNaN(total)) return;
 
