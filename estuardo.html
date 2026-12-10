@@ -71,7 +71,7 @@
     textarea {
       font-size: 13px;
       resize: vertical;
-      min-height: 110px;
+      min-height: 120px;
     }
     .btn-submit {
       margin-top: 12px;
@@ -177,8 +177,8 @@
     <div class="card">
       <h2>📥 Rescate con Reporte de Factoa (Sin Duplicados)</h2>
       <div class="field">
-        <label for="factoa-reporte">Pega aquí filas del reporte de Factoa (solo se agregan tickets que no estén ya cargados)</label>
-        <textarea id="factoa-reporte" placeholder="Ej: 17850  10/12/2026  09:15:20  125.00"></textarea>
+        <label for="factoa-reporte">Pega todo el reporte del mes hasta hoy: se ordenan por emisión y se omiten los ya cargados</label>
+        <textarea id="factoa-reporte" placeholder="Ej:&#10;17850  10/12/2026  09:15:20  125.00&#10;17851  10/12/2026  10:05:10  340.50"></textarea>
       </div>
       <button class="btn-import" id="btn-importar-factoa" type="button">📥 Importar Reporte sin Duplicar</button>
       <div class="status-text" id="estado-factoa">Opcional: úsalo cuando quieras poner al día tickets faltantes.</div>
@@ -338,6 +338,16 @@
         return `${iso[3]}/${iso[2]}/${iso[1]}`;
       }
       return s;
+    }
+
+    function fechaHoraAOrden(fechaDMY, horaStr) {
+      const p = normalizarFechaDMY(fechaDMY).split("/");
+      const dia = parseInt(p[0], 10) || 0;
+      const mes = parseInt(p[1], 10) || 0;
+      const anio = parseInt(p[2], 10) || 0;
+      const mins = parseHoraMinutos(limpiarHora(horaStr));
+      const minVal = mins !== null ? mins : 0;
+      return (((anio * 100 + mes) * 100 + dia) * 10000) + Math.round(minVal);
     }
 
     function construirClaveTicket(vendedor, numero, fecha) {
@@ -586,6 +596,13 @@
         });
       }
 
+      // Ordena los tickets nuevos conforme a fecha y hora de emisión
+      nuevosTickets.sort((a, b) => {
+        const diffTiempo = fechaHoraAOrden(a.fecha, a.hora) - fechaHoraAOrden(b.fecha, b.hora);
+        if (diffTiempo !== 0) return diffTiempo;
+        return (parseInt(a.numero, 10) || 0) - (parseInt(b.numero, 10) || 0);
+      });
+
       return { nuevosTickets, duplicados, omitidos };
     }
 
@@ -602,7 +619,6 @@
         return;
       }
 
-      // Asegura tener los tickets actuales antes de filtrar repetidos
       if (!ticketsCargados.length) {
         await sincronizarTickets();
       }
@@ -617,7 +633,7 @@
 
       isSyncing = true;
       estadoFactoa.style.color = "#4ade80";
-      estadoFactoa.textContent = `Enviando ${nuevosTickets.length} ticket(s) nuevo(s)... (${duplicados} repetidos omitidos)`;
+      estadoFactoa.textContent = `Enviando ${nuevosTickets.length} ticket(s) nuevo(s) en orden de emisión... (${duplicados} repetidos omitidos)`;
 
       try {
         await fetch(CONFIG.WEB_APP_URL, {
@@ -631,7 +647,7 @@
         });
 
         textarea.value = "";
-        estadoFactoa.textContent = `Listo: ${nuevosTickets.length} nuevo(s) enviado(s), ${duplicados} duplicado(s) omitido(s), ${omitidos} omitido(s). Actualizando...`;
+        estadoFactoa.textContent = `Listo: ${nuevosTickets.length} nuevo(s) enviado(s) en orden, ${duplicados} duplicado(s) omitido(s), ${omitidos} omitido(s). Actualizando...`;
         isSyncing = false;
         setTimeout(sincronizarTickets, 1100);
       } catch (err) {
