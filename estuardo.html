@@ -58,7 +58,7 @@
     .field { display: flex; flex-direction: column; gap: 6px; }
     .field.full { grid-column: 1 / -1; }
     label { font-size: 13px; color: #cbd5e1; }
-    input {
+    input, textarea {
       background: #0f172a;
       color: #f8fafc;
       border: 1px solid #475569;
@@ -66,6 +66,12 @@
       padding: 10px 12px;
       font-size: 15px;
       width: 100%;
+      font-family: inherit;
+    }
+    textarea {
+      font-size: 13px;
+      resize: vertical;
+      min-height: 110px;
     }
     .btn-submit {
       margin-top: 12px;
@@ -80,6 +86,19 @@
       cursor: pointer;
     }
     .btn-submit:hover { background: #16a34a; color: #f0fdf4; }
+    .btn-import {
+      margin-top: 10px;
+      width: 100%;
+      background: #0284c7;
+      color: #f8fafc;
+      border: none;
+      border-radius: 10px;
+      padding: 11px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-import:hover { background: #0369a1; }
     .status-text {
       margin-top: 10px;
       font-size: 13px;
@@ -152,6 +171,17 @@
         <button class="btn-submit" id="btn-registrar" type="submit">+ Registrar y Sincronizar</button>
       </form>
       <div class="status-text" id="estado-sync">Listo para sincronizar</div>
+    </div>
+
+    <!-- Importar Reporte Factoa (Opcional para rescatar tickets faltantes) -->
+    <div class="card">
+      <h2>📥 Rescate con Reporte de Factoa (Sin Duplicados)</h2>
+      <div class="field">
+        <label for="factoa-reporte">Pega aquí filas del reporte de Factoa (solo se agregan tickets que no estén ya cargados)</label>
+        <textarea id="factoa-reporte" placeholder="Ej: 17850  10/12/2026  09:15:20  125.00"></textarea>
+      </div>
+      <button class="btn-import" id="btn-importar-factoa" type="button">📥 Importar Reporte sin Duplicar</button>
+      <div class="status-text" id="estado-factoa">Opcional: úsalo cuando quieras poner al día tickets faltantes.</div>
     </div>
 
     <!-- Resumen del Día -->
@@ -283,6 +313,7 @@
     };
 
     let isSyncing = false;
+    let ticketsCargados = [];
 
     function pad2(n) {
       return String(n).padStart(2, "0");
@@ -307,6 +338,13 @@
         return `${iso[3]}/${iso[2]}/${iso[1]}`;
       }
       return s;
+    }
+
+    function construirClaveTicket(vendedor, numero, fecha) {
+      const vend = String(vendedor || CONFIG.VENDEDOR).trim().toUpperCase();
+      const num = String(numero || "").trim();
+      const fec = normalizarFechaDMY(fecha);
+      return `${vend}_${num}_${fec}`;
     }
 
     function parseHoraMinutos(horaLimpia) {
@@ -370,7 +408,6 @@
       const metaVentaMes = diasHabilesMes * CONFIG.CUOTA_DIARIA;
       const metaTicketsMes = diasHabilesMes * CONFIG.TICKETS_DIARIOS;
 
-      // Día hoy
       document.getElementById("hoy-tickets").textContent = String(cantHoy);
       document.getElementById("hoy-tickets-def").textContent = `Déficit día: ${Math.max(0, CONFIG.TICKETS_DIARIOS - cantHoy)}`;
       document.getElementById("hoy-horas").textContent = `${horasHoy.toFixed(1)} h`;
@@ -378,13 +415,11 @@
       document.getElementById("hoy-venta").textContent = `Q ${ventaHoy.toFixed(2)}`;
       document.getElementById("hoy-venta-def").textContent = `Déficit día: Q ${Math.max(0, CONFIG.CUOTA_DIARIA - ventaHoy).toFixed(2)}`;
 
-      // Mes
       document.getElementById("mes-tickets").textContent = String(cantMes);
       document.getElementById("mes-tickets-def").textContent = `Meta mes (${diasHabilesMes}d): ${Math.round(metaTicketsMes)}`;
       document.getElementById("mes-venta").textContent = `Q ${ventaMes.toFixed(2)}`;
       document.getElementById("mes-venta-def").textContent = `Meta mes (${diasHabilesMes}d): Q ${metaVentaMes.toFixed(2)}`;
 
-      // Déficit de venta y descuento: cada Q 3,000 de déficit = 1 día descontado según sueldo base
       const deficitVentaCorte = Math.max(0, metaVentaCorte - ventaMes);
       const diasDescuento = Math.floor(deficitVentaCorte / CONFIG.DIAS_POR_DESCUENTO);
       const valorDiaSueldo = CONFIG.SUELDO_MENSUAL / diasHabilesMes;
@@ -407,7 +442,6 @@
       document.getElementById("val-control-horas").textContent = `${horasHoy.toFixed(1)} / ${CONFIG.HORAS_DIARIAS.toFixed(1)} h`;
       document.getElementById("sub-control-horas").textContent = `Faltan hoy ${defHorasHoyControl.toFixed(1)} h (8.0h/día)`;
 
-      // Proyección de sueldo y bonos a fin de mes
       const q1 = CONFIG.SUELDO_MENSUAL / 2;
       const q2Base = CONFIG.SUELDO_MENSUAL / 2;
       const moto = CONFIG.DEPRECIACION_MOTO;
@@ -445,7 +479,6 @@
         detalleQ2.textContent = `Q${q2Base} sueldo + Q${moto} moto`;
       }
 
-      // Últimos tickets con hora limpia
       const lista = document.getElementById("lista-tickets");
       const recientes = [...tickets].reverse().slice(0, 10);
       if (!recientes.length) {
@@ -480,14 +513,131 @@
         const url = `${CONFIG.WEB_APP_URL}?vendedor=${encodeURIComponent(CONFIG.VENDEDOR)}&token=${encodeURIComponent(CONFIG.TOKEN)}`;
         const resp = await fetch(url);
         const data = await resp.json();
-        const tickets = Array.isArray(data.tickets) ? data.tickets : [];
+        ticketsCargados = Array.isArray(data.tickets) ? data.tickets : [];
         const fechaInput = document.getElementById("fecha-ticket").value;
-        renderizarDashboard(tickets, fechaInput);
-        estadoEl.textContent = `Sincronizado (${tickets.length} tickets)`;
+        renderizarDashboard(ticketsCargados, fechaInput);
+        estadoEl.textContent = `Sincronizado (${ticketsCargados.length} tickets)`;
       } catch (err) {
         estadoEl.textContent = `Error al sincronizar: ${err.message}`;
       } finally {
         isSyncing = false;
+      }
+    }
+
+    function extraerTicketsDeReporte(textoReporte, fechaPorDefecto) {
+      const existentesSet = new Set(
+        ticketsCargados.map(t => construirClaveTicket(t.vendedor || CONFIG.VENDEDOR, t.numero, t.fecha))
+      );
+      const loteClaves = new Set();
+
+      const lineas = String(textoReporte || "")
+        .split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(Boolean);
+
+      const nuevosTickets = [];
+      let duplicados = 0;
+      let omitidos = 0;
+
+      for (const linea of lineas) {
+        if (/^\s*(ticket|documento|no\.?|fecha|hora|total|vendedor|anulado)\b/i.test(linea) && !/\d{4,}/.test(linea)) {
+          omitidos++;
+          continue;
+        }
+
+        const fechaMatch = linea.match(/\b(\d{1,2}\/\d{1,2}\/\d{2,4}|\d{4}-\d{2}-\d{2})\b/);
+        const fecha = normalizarFechaDMY(fechaMatch ? fechaMatch[1] : fechaPorDefecto);
+
+        const horaMatch = linea.match(/\b(\d{1,2}:\d{2}(?::\d{2})?)\b/);
+        const hora = horaMatch ? limpiarHora(horaMatch[1]) : "";
+
+        const lineaSinHora = horaMatch ? linea.replace(horaMatch[0], " ") : linea;
+        const lineaSinFecha = fechaMatch ? lineaSinHora.replace(fechaMatch[0], " ") : lineaSinHora;
+
+        const numeroMatch = lineaSinFecha.match(/\b(\d{3,10})\b/);
+        const numero = numeroMatch ? numeroMatch[1] : "";
+
+        const lineaRestante = numeroMatch
+          ? lineaSinFecha.slice(lineaSinFecha.indexOf(numeroMatch[0]) + numeroMatch[0].length)
+          : lineaSinFecha;
+
+        const montos = [...lineaRestante.matchAll(/\b\d+(?:[.,]\d{1,2})?\b/g)].map(m => m[0]);
+        const montoRaw = montos.length ? montos[montos.length - 1] : "";
+        const total = parseFloat(String(montoRaw).replace(/,/g, ""));
+
+        if (!numero || !fecha || Number.isNaN(total)) {
+          omitidos++;
+          continue;
+        }
+
+        const clave = construirClaveTicket(CONFIG.VENDEDOR, numero, fecha);
+        if (existentesSet.has(clave) || loteClaves.has(clave)) {
+          duplicados++;
+          continue;
+        }
+
+        loteClaves.add(clave);
+        nuevosTickets.push({
+          vendedor: CONFIG.VENDEDOR,
+          numero,
+          fecha,
+          hora,
+          total
+        });
+      }
+
+      return { nuevosTickets, duplicados, omitidos };
+    }
+
+    async function importarReporteFactoa() {
+      if (isSyncing) return;
+      const textarea = document.getElementById("factoa-reporte");
+      const estadoFactoa = document.getElementById("estado-factoa");
+      const fechaPorDefecto = normalizarFechaDMY(document.getElementById("fecha-ticket").value.trim()) || "10/12/2026";
+      const texto = textarea.value.trim();
+
+      if (!texto) {
+        estadoFactoa.style.color = "#fbbf24";
+        estadoFactoa.textContent = "Pega primero al menos una fila del reporte de Factoa.";
+        return;
+      }
+
+      // Asegura tener los tickets actuales antes de filtrar repetidos
+      if (!ticketsCargados.length) {
+        await sincronizarTickets();
+      }
+
+      const { nuevosTickets, duplicados, omitidos } = extraerTicketsDeReporte(texto, fechaPorDefecto);
+
+      if (!nuevosTickets.length) {
+        estadoFactoa.style.color = "#fbbf24";
+        estadoFactoa.textContent = `No se enviaron nuevos (${duplicados} duplicados omitidos, ${omitidos} líneas sin formato).`;
+        return;
+      }
+
+      isSyncing = true;
+      estadoFactoa.style.color = "#4ade80";
+      estadoFactoa.textContent = `Enviando ${nuevosTickets.length} ticket(s) nuevo(s)... (${duplicados} repetidos omitidos)`;
+
+      try {
+        await fetch(CONFIG.WEB_APP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            token: CONFIG.TOKEN,
+            tickets: nuevosTickets
+          })
+        });
+
+        textarea.value = "";
+        estadoFactoa.textContent = `Listo: ${nuevosTickets.length} nuevo(s) enviado(s), ${duplicados} duplicado(s) omitido(s), ${omitidos} omitido(s). Actualizando...`;
+        isSyncing = false;
+        setTimeout(sincronizarTickets, 1100);
+      } catch (err) {
+        isSyncing = false;
+        estadoFactoa.style.color = "#f87171";
+        estadoFactoa.textContent = `Error al importar reporte: ${err.message}`;
       }
     }
 
@@ -532,6 +682,7 @@
       }
     });
 
+    document.getElementById("btn-importar-factoa").addEventListener("click", importarReporteFactoa);
     document.getElementById("btn-actualizar").addEventListener("click", sincronizarTickets);
     document.getElementById("fecha-ticket").addEventListener("change", sincronizarTickets);
 
