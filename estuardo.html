@@ -102,13 +102,7 @@
     }
     .stat-label { font-size: 12px; color: #94a3b8; margin-bottom: 4px; }
     .stat-value { font-size: 22px; font-weight: 700; color: #4ade80; }
-    .stat-sub { font-size: 12px; color: #f87171; margin-top: 4px; }
-    .badge {
-      font-size: 12px;
-      padding: 4px 8px;
-      border-radius: 8px;
-      font-weight: 600;
-    }
+    .stat-sub { font-size: 12px; color: #94a3b8; margin-top: 4px; }
     .ticket-list { display: flex; flex-direction: column; gap: 10px; }
     .ticket-item {
       display: flex;
@@ -156,22 +150,22 @@
 
     <!-- Resumen del Día -->
     <div class="card">
-      <h2>Resumen del Día y Déficit</h2>
+      <h2>Resumen del Día</h2>
       <div class="grid-stats">
         <div class="stat-box">
           <div class="stat-label">Tickets Hoy</div>
           <div class="stat-value" id="hoy-tickets">0</div>
-          <div class="stat-sub" id="hoy-tickets-def">Meta día: 12 (sin desc.)</div>
+          <div class="stat-sub" id="hoy-rango-hora">Sin registro hoy</div>
         </div>
         <div class="stat-box">
           <div class="stat-label">Horas Hoy</div>
           <div class="stat-value" id="hoy-horas">0.0 h</div>
-          <div class="stat-sub" id="hoy-horas-def">Meta día: 8.0 h (sin desc.)</div>
+          <div class="stat-sub">Entre 1er y último ticket</div>
         </div>
         <div class="stat-box" style="grid-column: 1 / -1;">
           <div class="stat-label">Venta Hoy</div>
           <div class="stat-value" id="hoy-venta">Q 0.00</div>
-          <div class="stat-sub" id="hoy-venta-def">Déficit: Q 3000.00</div>
+          <div class="stat-sub" id="hoy-fecha-label">Fecha: 10/12/2026</div>
         </div>
       </div>
     </div>
@@ -183,72 +177,12 @@
         <div class="stat-box">
           <div class="stat-label">Tickets Mes</div>
           <div class="stat-value" id="mes-tickets">0</div>
-          <div class="stat-sub" id="mes-tickets-def" style="color: #94a3b8;">Meta mes: 0 (solo control)</div>
+          <div class="stat-sub" id="mes-label">Mes actual</div>
         </div>
         <div class="stat-box">
           <div class="stat-label">Venta Mes</div>
           <div class="stat-value" id="mes-venta">Q 0.00</div>
-          <div class="stat-sub" id="mes-venta-def" style="color: #94a3b8;">Meta mes: Q 0.00</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Descuento por Venta y Seguimiento -->
-    <div class="card">
-      <div class="header-row" style="margin-bottom: 12px;">
-        <h2 style="margin: 0;">📉 Descuento por Venta y Seguimiento</h2>
-        <span class="badge" id="badge-dias-desc" style="background: #451a03; color: #fbbf24;">0 días desc.</span>
-      </div>
-      <div class="grid-stats">
-        <div class="stat-box">
-          <div class="stat-label">Déficit Venta (Aplica Desc.)</div>
-          <div class="stat-value" id="val-deficit-venta" style="color: #f87171;">Q 0.00</div>
-          <div class="stat-sub" id="sub-meta-corte" style="color: #94a3b8;">Meta corte: Q 0.00</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Descuento en Sueldo (Solo Venta)</div>
-          <div class="stat-value" id="val-monto-descuento" style="color: #f87171;">-Q 0.00</div>
-          <div class="stat-sub" id="sub-sueldo-neto" style="color: #94a3b8;">0d desc. · Base: Q 3600.00</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Control Tickets (Sin Desc.)</div>
-          <div class="stat-value" id="val-control-tickets" style="color: #38bdf8; font-size: 18px;">0 / 0 tk</div>
-          <div class="stat-sub" id="sub-control-tickets" style="color: #94a3b8;">12/día · Solo seguimiento</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Control Horas Hoy (Sin Desc.)</div>
-          <div class="stat-value" id="val-control-horas" style="color: #38bdf8; font-size: 18px;">0.0 / 8.0 h</div>
-          <div class="stat-sub" id="sub-control-horas" style="color: #94a3b8;">Domingos suman sin cuota extra</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Proyección de Sueldo y Bonos -->
-    <div class="card">
-      <div class="header-row" style="margin-bottom: 12px;">
-        <h2 style="margin: 0;">💰 Proyección de Sueldo y Bonos</h2>
-        <span class="badge" id="badge-meta" style="background: #334155; color: #cbd5e1;">Meta pendiente</span>
-      </div>
-      <div class="grid-stats">
-        <div class="stat-box">
-          <div class="stat-label">1ra Quincena (1 al 15)</div>
-          <div class="stat-value" id="pago-q1">Q 1800.00</div>
-          <div class="stat-sub" style="color: #94a3b8;">50% Sueldo Base</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">2da Quincena (Fin de Mes)</div>
-          <div class="stat-value" id="pago-q2">Q 2300.00</div>
-          <div class="stat-sub" id="detalle-q2" style="color: #94a3b8;">Q1800 sueldo + Q500 moto</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Bono + Comisión (2.5%)</div>
-          <div class="stat-value" id="pago-variables" style="color: #38bdf8;">Q 0.00</div>
-          <div class="stat-sub" id="detalle-meta">Faltan para meta mensual</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Total Proyectado Mes</div>
-          <div class="stat-value" id="pago-total-mes">Q 4100.00</div>
-          <div class="stat-sub" style="color: #94a3b8;">Sueldo + Moto + Variables</div>
+          <div class="stat-sub">Total acumulado del mes</div>
         </div>
       </div>
     </div>
@@ -266,18 +200,7 @@
     const CONFIG = {
       VENDEDOR: "Stuardo",
       WEB_APP_URL: "https://script.google.com/macros/s/AKfycbyAw1O7km7dmJ9Lo2tsrdFeZxfm13vbgP2Lku_fCVHM8-yDPnzplyZghpqdutf3yoou/exec",
-      CUOTA_DIARIA: 3000,
-      TICKETS_DIARIOS: 12,
-      HORAS_DIARIAS: 8,
-      DIAS_POR_DESCUENTO: 3000,
-      SUELDO_MENSUAL: 3600,
-      DEPRECIACION_MOTO: 500,
-      PREMIO_META: 500,
-      PORCENTAJE_COMISION: 0.025,
-      AJUSTE_DIAS_FECHAS: {
-        "24/12/2026": 0.5,
-        "25/12/2026": 1.0
-      }
+      TOKEN: "DIPROSA_TICKETS_2026_9482"
     };
 
     let isSyncing = false;
@@ -314,24 +237,6 @@
       return p[0] * 60 + p[1] + (p[2] ? p[2] / 60 : 0);
     }
 
-    function calcularDiasEfectivosLunSab(anio, mesIndex0, diaInicio = 1, diaFin = null) {
-      const ultimoDiaMes = new Date(anio, mesIndex0 + 1, 0).getDate();
-      const fin = diaFin ? Math.min(diaFin, ultimoDiaMes) : ultimoDiaMes;
-      const inicio = Math.max(1, diaInicio);
-
-      let diasEfectivos = 0;
-      for (let d = inicio; d <= fin; d++) {
-        const fechaObj = new Date(anio, mesIndex0, d);
-        const dow = fechaObj.getDay();
-        if (dow >= 1 && dow <= 6) {
-          const clave = `${pad2(d)}/${pad2(mesIndex0 + 1)}/${anio}`;
-          const restar = CONFIG.AJUSTE_DIAS_FECHAS[clave] || 0;
-          diasEfectivos += Math.max(0, 1 - restar);
-        }
-      }
-      return diasEfectivos;
-    }
-
     function calcularHorasDelDia(ticketsDia) {
       const minutos = ticketsDia
         .map(t => parseHoraMinutos(limpiarHora(t.hora)))
@@ -344,7 +249,6 @@
     function renderizarDashboard(tickets, fechaFiltro) {
       const fechaNorm = normalizarFechaDMY(fechaFiltro) || "10/12/2026";
       const partes = fechaNorm.split("/");
-      const diaCorte = parseInt(partes[0], 10);
       const mesIdx = parseInt(partes[1], 10) - 1;
       const anio = parseInt(partes[2], 10);
       const mesSuffix = `/${pad2(mesIdx + 1)}/${anio}`;
@@ -354,97 +258,22 @@
 
       const ventaHoy = ticketsHoy.reduce((acc, t) => acc + (Number(t.total) || 0), 0);
       const horasHoy = calcularHorasDelDia(ticketsHoy);
-      const cantHoy = ticketsHoy.length;
-
       const ventaMes = ticketsMes.reduce((acc, t) => acc + (Number(t.total) || 0), 0);
-      const cantMes = ticketsMes.length;
 
-      const diasHabilesCorte = calcularDiasEfectivosLunSab(anio, mesIdx, 1, diaCorte);
-      const diasHabilesMes = calcularDiasEfectivosLunSab(anio, mesIdx, 1, null) || 25.5;
-
-      const metaVentaCorte = diasHabilesCorte * CONFIG.CUOTA_DIARIA;
-      const metaTicketsCorte = diasHabilesCorte * CONFIG.TICKETS_DIARIOS;
-
-      const metaVentaMes = diasHabilesMes * CONFIG.CUOTA_DIARIA;
-      const metaTicketsMes = diasHabilesMes * CONFIG.TICKETS_DIARIOS;
-
-      // Día hoy
-      document.getElementById("hoy-tickets").textContent = String(cantHoy);
-      document.getElementById("hoy-tickets-def").textContent = `Faltan hoy: ${Math.max(0, CONFIG.TICKETS_DIARIOS - cantHoy)} (sin desc.)`;
+      document.getElementById("hoy-tickets").textContent = String(ticketsHoy.length);
       document.getElementById("hoy-horas").textContent = `${horasHoy.toFixed(1)} h`;
-      document.getElementById("hoy-horas-def").textContent = `Faltan hoy: ${Math.max(0, CONFIG.HORAS_DIARIAS - horasHoy).toFixed(1)} h (sin desc.)`;
       document.getElementById("hoy-venta").textContent = `Q ${ventaHoy.toFixed(2)}`;
-      document.getElementById("hoy-venta-def").textContent = `Déficit día: Q ${Math.max(0, CONFIG.CUOTA_DIARIA - ventaHoy).toFixed(2)}`;
+      document.getElementById("hoy-fecha-label").textContent = `Fecha: ${fechaNorm}`;
 
-      // Mes
-      document.getElementById("mes-tickets").textContent = String(cantMes);
-      document.getElementById("mes-tickets-def").textContent = `Meta mes (${diasHabilesMes}d): ${Math.round(metaTicketsMes)} (solo control)`;
+      const horasLimpiasHoy = ticketsHoy.map(t => limpiarHora(t.hora)).filter(Boolean);
+      document.getElementById("hoy-rango-hora").textContent = horasLimpiasHoy.length
+        ? `${horasLimpiasHoy[0]} a ${horasLimpiasHoy[horasLimpiasHoy.length - 1]}`
+        : "Sin registro hoy";
+
+      document.getElementById("mes-tickets").textContent = String(ticketsMes.length);
       document.getElementById("mes-venta").textContent = `Q ${ventaMes.toFixed(2)}`;
-      document.getElementById("mes-venta-def").textContent = `Meta mes (${diasHabilesMes}d): Q ${metaVentaMes.toFixed(2)}`;
+      document.getElementById("mes-label").textContent = `Periodo ${pad2(mesIdx + 1)}/${anio}`;
 
-      // Descuento exclusivamente por déficit de venta (cada Q 3,000 = 1 día)
-      const deficitVentaCorte = Math.max(0, metaVentaCorte - ventaMes);
-      const diasDescuento = Math.floor(deficitVentaCorte / CONFIG.DIAS_POR_DESCUENTO);
-      const valorDiaSueldo = CONFIG.SUELDO_MENSUAL / diasHabilesMes;
-      const montoDescuento = Math.min(CONFIG.SUELDO_MENSUAL, diasDescuento * valorDiaSueldo);
-      const sueldoTrasDescuento = Math.max(0, CONFIG.SUELDO_MENSUAL - montoDescuento);
-
-      // Tickets y horas: solo control de cumplimiento (sin descuento)
-      const defTicketsControl = Math.max(0, metaTicketsCorte - cantMes);
-      const defHorasHoyControl = Math.max(0, CONFIG.HORAS_DIARIAS - horasHoy);
-
-      document.getElementById("val-deficit-venta").textContent = `Q ${deficitVentaCorte.toFixed(2)}`;
-      document.getElementById("sub-meta-corte").textContent = `Meta corte (${diasHabilesCorte}d): Q ${metaVentaCorte.toFixed(2)}`;
-
-      document.getElementById("val-monto-descuento").textContent = `-Q ${montoDescuento.toFixed(2)}`;
-      document.getElementById("sub-sueldo-neto").textContent = `${diasDescuento}d desc. (Q${valorDiaSueldo.toFixed(2)}/d) · Base: Q${sueldoTrasDescuento.toFixed(2)}`;
-      document.getElementById("badge-dias-desc").textContent = `${diasDescuento} ${diasDescuento === 1 ? "día" : "días"} desc.`;
-
-      document.getElementById("val-control-tickets").textContent = `${cantMes} / ${metaTicketsCorte} tk`;
-      document.getElementById("sub-control-tickets").textContent = `Faltan ${defTicketsControl} tk (12/día · sin desc.)`;
-
-      document.getElementById("val-control-horas").textContent = `${horasHoy.toFixed(1)} / ${CONFIG.HORAS_DIARIAS.toFixed(1)} h`;
-      document.getElementById("sub-control-horas").textContent = `Faltan hoy ${defHorasHoyControl.toFixed(1)} h (sin desc.)`;
-
-      // Proyección de sueldo y bonos a fin de mes
-      const q1 = CONFIG.SUELDO_MENSUAL / 2;
-      const q2Base = CONFIG.SUELDO_MENSUAL / 2;
-      const moto = CONFIG.DEPRECIACION_MOTO;
-      const superoMeta = ventaMes > metaVentaMes;
-      const excedente = superoMeta ? (ventaMes - metaVentaMes) : 0;
-      const premio = superoMeta ? CONFIG.PREMIO_META : 0;
-      const comision = superoMeta ? (excedente * CONFIG.PORCENTAJE_COMISION) : 0;
-      const variables = premio + comision;
-      const totalFinDeMes = q2Base + moto + variables;
-      const totalMesProyectado = q1 + totalFinDeMes;
-
-      document.getElementById("pago-q1").textContent = `Q ${q1.toFixed(2)}`;
-      document.getElementById("pago-q2").textContent = `Q ${totalFinDeMes.toFixed(2)}`;
-      document.getElementById("pago-variables").textContent = `Q ${variables.toFixed(2)}`;
-      document.getElementById("pago-total-mes").textContent = `Q ${totalMesProyectado.toFixed(2)}`;
-
-      const badgeMeta = document.getElementById("badge-meta");
-      const detalleMeta = document.getElementById("detalle-meta");
-      const detalleQ2 = document.getElementById("detalle-q2");
-
-      if (superoMeta) {
-        badgeMeta.textContent = "✅ Meta Superada";
-        badgeMeta.style.background = "#14532d";
-        badgeMeta.style.color = "#4ade80";
-        detalleMeta.style.color = "#4ade80";
-        detalleMeta.textContent = `Premio Q${premio.toFixed(2)} + Com. Q${comision.toFixed(2)}`;
-        detalleQ2.textContent = `Q${q2Base} sueldo + Q${moto} moto + Q${variables.toFixed(2)} var.`;
-      } else {
-        const faltante = Math.max(0, metaVentaMes - ventaMes);
-        badgeMeta.textContent = `⏳ Meta: Q ${metaVentaMes.toLocaleString()}`;
-        badgeMeta.style.background = "#334155";
-        badgeMeta.style.color = "#cbd5e1";
-        detalleMeta.style.color = "#f87171";
-        detalleMeta.textContent = `Faltan Q ${faltante.toFixed(2)} para bono y 2.5%`;
-        detalleQ2.textContent = `Q${q2Base} sueldo + Q${moto} moto`;
-      }
-
-      // Últimos tickets con hora limpia
       const lista = document.getElementById("lista-tickets");
       const recientes = [...tickets].reverse().slice(0, 10);
       if (!recientes.length) {
@@ -476,7 +305,7 @@
       estadoEl.textContent = "Sincronizando...";
 
       try {
-        const url = `${CONFIG.WEB_APP_URL}?vendedor=${encodeURIComponent(CONFIG.VENDEDOR)}`;
+        const url = `${CONFIG.WEB_APP_URL}?vendedor=${encodeURIComponent(CONFIG.VENDEDOR)}&token=${encodeURIComponent(CONFIG.TOKEN)}`;
         const resp = await fetch(url);
         const data = await resp.json();
         const tickets = Array.isArray(data.tickets) ? data.tickets : [];
@@ -510,6 +339,7 @@
           mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
+            token: CONFIG.TOKEN,
             tickets: [{
               vendedor: CONFIG.VENDEDOR,
               numero,
