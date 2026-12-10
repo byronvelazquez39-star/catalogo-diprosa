@@ -162,14 +162,29 @@
       return h * 60 + min;
     }
 
+    function normalizarFecha(f) {
+      if (!f) return "";
+      const s = String(f).trim();
+      const dmy = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (dmy) {
+        return `${dmy[1].padStart(2, "0")}/${dmy[2].padStart(2, "0")}/${dmy[3]}`;
+      }
+      const iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (iso) {
+        return `${iso[3].padStart(2, "0")}/${iso[2].padStart(2, "0")}/${iso[1]}`;
+      }
+      return s;
+    }
+
     function renderMetrics(tickets) {
       const validos = tickets.filter(t => !t.anulado);
       const hoyStr = fechaInput.value.trim() || hoyFormatted();
-      const parts = hoyStr.split("/");
-      const mesActual = parts.length === 3 ? `${parts[1]}/${parts[2]}` : hoyStr.slice(3);
+      const hoyNorm = normalizarFecha(hoyStr);
+      const parts = hoyNorm.split("/");
+      const mesActual = parts.length === 3 ? `${parts[1]}/${parts[2]}` : hoyNorm.slice(3);
 
-      const hoyTicketsArr = validos.filter(t => String(t.fecha || "").trim() === hoyStr);
-      const mesTicketsArr = validos.filter(t => String(t.fecha || "").trim().endsWith(mesActual));
+      const hoyTicketsArr = validos.filter(t => normalizarFecha(t.fecha) === hoyNorm);
+      const mesTicketsArr = validos.filter(t => normalizarFecha(t.fecha).endsWith(mesActual));
 
       const hoyTicketsCount = hoyTicketsArr.length;
       const hoyVentaSum = hoyTicketsArr.reduce((acc, t) => acc + Number(t.total || 0), 0);
