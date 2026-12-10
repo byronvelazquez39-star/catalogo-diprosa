@@ -1,125 +1,307 @@
-const SPREADSHEET_ID = "1hz9sfHoMs5VrvycJmD-xd-453D1L4g0oZlMaiB2l5ck";
-const SHEET_NAME = "Tickets";
-const SECRET_TOKEN = "DIPROSA_TICKETS_2026_9482";
-
-function getSheet_() {
-  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-  let sheet = ss.getSheetByName(SHEET_NAME);
-  if (!sheet) {
-    sheet = ss.insertSheet(SHEET_NAME);
-  }
-  const headers = ["clave", "vendedor", "numero", "fecha", "hora", "total", "anulado"];
-  if (sheet.getLastRow() === 0) {
-    sheet.appendRow(headers);
-  } else {
-    const current = sheet.getRange(1, 1, 1, headers.length).getValues()[0];
-    const empty = current.every(v => String(v || "").trim() === "");
-    if (empty) {
-      sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tickets Stuardo — DIPROSA</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #111827;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --border: #334155;
     }
-  }
-  return sheet;
-}
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 14px; background: var(--bg); color: var(--text); }
+    .wrap { max-width: 540px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+    h1 { font-size: 16px; margin: 0; letter-spacing: 0.4px; }
+    button { border: none; border-radius: 10px; padding: 10px 14px; font-weight: 600; cursor: pointer; }
+    .btn-refresh { background: #334155; color: var(--text); font-size: 13px; }
+    .btn-save { width: 100%; background: var(--accent); color: #052e16; font-size: 15px; margin-top: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    input { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-size: 14px; }
+    .status { margin-top: 10px; font-size: 13px; color: var(--muted); min-height: 18px; }
+    .status.err { color: #fca5a5; }
+    .status.ok { color: #86efac; }
+    .section-title { font-size: 15px; font-weight: 700; margin: 0 0 10px 0; }
+    .metric { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+    .metric:last-child { margin-bottom: 0; }
+    .metric-label { font-size: 12px; color: var(--muted); }
+    .metric-val { font-size: 18px; font-weight: 700; color: #4ade80; margin-top: 2px; }
+    .metric-def { font-size: 13px; color: #f87171; font-weight: 600; margin-top: 2px; }
+    .metric-def.ok { color: #4ade80; }
+    .ticket-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .ticket-row:last-child { border-bottom: none; }
+    .anulado { text-decoration: line-through; opacity: 0.55; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="top">
+        <h1>🎟️ TICKETS STUARDO</h1>
+        <button class="btn-refresh" id="btnRefresh" type="button">🔄 Actualizar</button>
+      </div>
+      <form id="ticketForm">
+        <div class="grid-2">
+          <div>
+            <label for="numero">Número de Ticket</label>
+            <input id="numero" type="text" placeholder="Ej: 17845" required />
+          </div>
+          <div>
+            <label for="fecha">Fecha (DD/MM/AAAA)</label>
+            <input id="fecha" type="text" required />
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <label for="total">Total (Q)</label>
+          <input id="total" type="number" step="0.01" min="0" placeholder="Ej: 245.50" required />
+        </div>
+        <button class="btn-save" type="submit">+ Registrar y Sincronizar</button>
+      </form>
+      <div id="statusMsg" class="status"></div>
+    </div>
 
-function jsonOut_(data) {
-  return ContentService
-    .createTextOutput(JSON.stringify(data))
-    .setMimeType(ContentService.MimeType.JSON);
-}
+    <div class="card">
+      <h2 class="section-title">Resumen del Día y Déficit</h2>
+      <div class="metric">
+        <div class="metric-label">Tickets Hoy</div>
+        <div class="metric-val" id="hoyTickets">0</div>
+        <div class="metric-def" id="hoyTicketsDef">Déficit: 12</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Horas Hoy</div>
+        <div class="metric-val" id="hoyHoras">0.0 h</div>
+        <div class="metric-def" id="hoyHorasDef">Déficit: 8.0 h</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Venta Hoy</div>
+        <div class="metric-val" id="hoyVenta">Q 0.00</div>
+        <div class="metric-def" id="hoyVentaDef">Déficit: Q 3000.00</div>
+      </div>
+    </div>
 
-function doGet(e) {
-  try {
-    const sheet = getSheet_();
-    const lastRow = sheet.getLastRow();
-    if (lastRow <= 1) {
-      return jsonOut_({ ok: true, tickets: [] });
+    <div class="card">
+      <h2 class="section-title">Acumulado Mensual</h2>
+      <div class="metric">
+        <div class="metric-label">Tickets Mes</div>
+        <div class="metric-val" id="mesTickets">0</div>
+        <div class="metric-def" id="mesTicketsDef">Déficit: 0</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Venta Mes</div>
+        <div class="metric-val" id="mesVenta">Q 0.00</div>
+        <div class="metric-def" id="mesVentaDef">Déficit: Q 0.00</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">Últimos Tickets</h2>
+      <div id="ticketsList"></div>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG = {
+      VENDEDOR: "Stuardo",
+      WEB_APP_URL: "https://script.google.com/macros/s/AKfycbwaSt1Q78FZ329DCmF85Oq2Pckq-jb-Rr-F6laE928zG6wgDwYuMchQMRBNR-caOLSY/exec",
+      SECRET_TOKEN: "DIPROSA_TICKETS_2026_9482",
+      META_TICKETS_DIA: 12,
+      META_HORAS_DIA: 8,
+      META_VENTA_DIA: 3000,
+      DIAS_LABORALES_MES: 26
+    };
+
+    const STORAGE_KEY = `diprosa_tickets_${CONFIG.VENDEDOR.toLowerCase()}`;
+    const fechaInput = document.getElementById("fecha");
+    const statusMsg = document.getElementById("statusMsg");
+
+    function hoyFormatted() {
+      const d = new Date();
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const yyyy = d.getFullYear();
+      return `${dd}/${mm}/${yyyy}`;
     }
 
-    const vendedorFiltro = String((e && e.parameter && e.parameter.vendedor) || "").trim().toLowerCase();
-    const rows = sheet.getRange(2, 1, lastRow - 1, 7).getValues();
+    function horaActualFormatted() {
+      const d = new Date();
+      return d.toTimeString().slice(0, 8);
+    }
 
-    const tickets = [];
-    for (let i = 0; i < rows.length; i++) {
-      const r = rows[i];
-      const clave = String(r[0] || "").trim();
-      const vendedor = String(r[1] || "").trim();
-      const numero = String(r[2] || "").trim();
-      const fecha = String(r[3] || "").trim();
-      const hora = String(r[4] || "").trim();
-      const total = Number(r[5] || 0);
-      const anulado = r[6] === true || String(r[6] || "").trim().toUpperCase() === "TRUE" || String(r[6] || "").trim().toUpperCase() === "VERDADERO";
+    function setStatus(msg, type = "") {
+      statusMsg.textContent = msg;
+      statusMsg.className = `status ${type}`.trim();
+    }
 
-      if (!clave && !numero) continue;
-      if (vendedorFiltro && vendedor.toLowerCase() !== vendedorFiltro) continue;
+    function getLocalTickets() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch (_) {
+        return [];
+      }
+    }
 
-      tickets.push({
-        clave: clave || `${vendedor.toUpperCase()}_${numero}`,
-        vendedor,
+    function saveLocalTickets(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function parseMinutes(horaStr) {
+      if (!horaStr) return null;
+      const m = String(horaStr).trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+      if (!m) return null;
+      const h = Number(m[1]);
+      const min = Number(m[2]);
+      if (h < 0 || h > 23 || min < 0 || min > 59) return null;
+      return h * 60 + min;
+    }
+
+    function renderMetrics(tickets) {
+      const validos = tickets.filter(t => !t.anulado);
+      const hoyStr = fechaInput.value.trim() || hoyFormatted();
+      const parts = hoyStr.split("/");
+      const mesActual = parts.length === 3 ? `${parts[1]}/${parts[2]}` : hoyStr.slice(3);
+
+      const hoyTicketsArr = validos.filter(t => String(t.fecha || "").trim() === hoyStr);
+      const mesTicketsArr = validos.filter(t => String(t.fecha || "").trim().endsWith(mesActual));
+
+      const hoyTicketsCount = hoyTicketsArr.length;
+      const hoyVentaSum = hoyTicketsArr.reduce((acc, t) => acc + Number(t.total || 0), 0);
+
+      const mins = hoyTicketsArr.map(t => parseMinutes(t.hora)).filter(v => v !== null);
+      let horasHoy = 0;
+      if (mins.length >= 2) {
+        const diffMin = Math.max(0, Math.max(...mins) - Math.min(...mins));
+        horasHoy = diffMin / 60;
+      }
+
+      const mesTicketsCount = mesTicketsArr.length;
+      const mesVentaSum = mesTicketsArr.reduce((acc, t) => acc + Number(t.total || 0), 0);
+
+      const metaTicketsMes = CONFIG.META_TICKETS_DIA * CONFIG.DIAS_LABORALES_MES;
+      const metaVentaMes = CONFIG.META_VENTA_DIA * CONFIG.DIAS_LABORALES_MES;
+
+      const defTicketsDia = Math.max(0, CONFIG.META_TICKETS_DIA - hoyTicketsCount);
+      const defHorasDia = Math.max(0, CONFIG.META_HORAS_DIA - horasHoy);
+      const defVentaDia = Math.max(0, CONFIG.META_VENTA_DIA - hoyVentaSum);
+
+      const defTicketsMes = Math.max(0, metaTicketsMes - mesTicketsCount);
+      const defVentaMes = Math.max(0, metaVentaMes - mesVentaSum);
+
+      document.getElementById("hoyTickets").textContent = hoyTicketsCount;
+      const elHoyTDef = document.getElementById("hoyTicketsDef");
+      elHoyTDef.textContent = `Déficit: ${defTicketsDia}`;
+      elHoyTDef.className = `metric-def ${defTicketsDia === 0 ? "ok" : ""}`.trim();
+
+      document.getElementById("hoyHoras").textContent = `${horasHoy.toFixed(1)} h`;
+      const elHoyHDef = document.getElementById("hoyHorasDef");
+      elHoyHDef.textContent = `Déficit: ${defHorasDia.toFixed(1)} h`;
+      elHoyHDef.className = `metric-def ${defHorasDia === 0 ? "ok" : ""}`.trim();
+
+      document.getElementById("hoyVenta").textContent = `Q ${hoyVentaSum.toFixed(2)}`;
+      const elHoyVDef = document.getElementById("hoyVentaDef");
+      elHoyVDef.textContent = `Déficit: Q ${defVentaDia.toFixed(2)}`;
+      elHoyVDef.className = `metric-def ${defVentaDia === 0 ? "ok" : ""}`.trim();
+
+      document.getElementById("mesTickets").textContent = mesTicketsCount;
+      const elMesTDef = document.getElementById("mesTicketsDef");
+      elMesTDef.textContent = `Déficit: ${defTicketsMes}`;
+      elMesTDef.className = `metric-def ${defTicketsMes === 0 ? "ok" : ""}`.trim();
+
+      document.getElementById("mesVenta").textContent = `Q ${mesVentaSum.toFixed(2)}`;
+      const elMesVDef = document.getElementById("mesVentaDef");
+      elMesVDef.textContent = `Déficit: Q ${defVentaMes.toFixed(2)}`;
+      elMesVDef.className = `metric-def ${defVentaMes === 0 ? "ok" : ""}`.trim();
+
+      const listEl = document.getElementById("ticketsList");
+      if (!tickets.length) {
+        listEl.innerHTML = `<div style="color:#94a3b8;font-size:13px;">Sin tickets registrados.</div>`;
+        return;
+      }
+      listEl.innerHTML = tickets.slice(-15).reverse().map(t => `
+        <div class="ticket-row ${t.anulado ? "anulado" : ""}">
+          <div>#${t.numero} · ${t.fecha} ${t.hora || ""}</div>
+          <div><strong>Q ${Number(t.total || 0).toFixed(2)}</strong>${t.anulado ? " (Anulado)" : ""}</div>
+        </div>
+      `).join("");
+    }
+
+    async function cargarDesdeSheets() {
+      try {
+        const url = `${CONFIG.WEB_APP_URL}?vendedor=${encodeURIComponent(CONFIG.VENDEDOR)}&_t=${Date.now()}`;
+        const res = await fetch(url, { cache: "no-store" });
+        const data = await res.json();
+        if (!data || !data.ok) {
+          throw new Error((data && data.error) || "Error al leer Sheets");
+        }
+        const tickets = Array.isArray(data.tickets) ? data.tickets : [];
+        saveLocalTickets(tickets);
+        renderMetrics(tickets);
+        setStatus(`Sincronizado (${tickets.length} tickets)`, "ok");
+      } catch (err) {
+        renderMetrics(getLocalTickets());
+        setStatus(`No se pudo actualizar desde Sheets: ${err.message || err}`, "err");
+      }
+    }
+
+    async function enviarTicket(ticket) {
+      const local = getLocalTickets().filter(t => t.clave !== ticket.clave);
+      local.push(ticket);
+      saveLocalTickets(local);
+      renderMetrics(local);
+
+      try {
+        await fetch(CONFIG.WEB_APP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            token: CONFIG.SECRET_TOKEN,
+            tickets: [ticket]
+          })
+        });
+        setStatus("Guardado y enviado a Sheets. Verificando...", "ok");
+        setTimeout(cargarDesdeSheets, 1200);
+      } catch (err) {
+        setStatus(`Guardado local; error al enviar: ${err.message || err}`, "err");
+      }
+    }
+
+    document.getElementById("ticketForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const numero = document.getElementById("numero").value.trim();
+      const fecha = fechaInput.value.trim() || hoyFormatted();
+      const total = Number(document.getElementById("total").value);
+      if (!numero || Number.isNaN(total)) return;
+
+      const ticket = {
+        clave: `${CONFIG.VENDEDOR.toUpperCase()}_${numero}`,
+        vendedor: CONFIG.VENDEDOR,
         numero,
         fecha,
-        hora,
+        hora: horaActualFormatted(),
         total,
-        anulado
-      });
-    }
+        anulado: false
+      };
 
-    return jsonOut_({ ok: true, tickets });
-  } catch (err) {
-    return jsonOut_({ ok: false, error: err.message || String(err) });
-  }
-}
+      document.getElementById("numero").value = "";
+      document.getElementById("total").value = "";
+      await enviarTicket(ticket);
+    });
 
-function doPost(e) {
-  try {
-    const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : "{}";
-    const body = JSON.parse(raw);
+    document.getElementById("btnRefresh").addEventListener("click", cargarDesdeSheets);
+    fechaInput.addEventListener("change", () => renderMetrics(getLocalTickets()));
 
-    if (body.token !== SECRET_TOKEN) {
-      return jsonOut_({ ok: false, error: "Token no autorizado." });
-    }
-
-    const incoming = Array.isArray(body.tickets) ? body.tickets : [];
-    if (!incoming.length) {
-      return jsonOut_({ ok: false, error: "No llegaron tickets." });
-    }
-
-    const sheet = getSheet_();
-    const lastRow = sheet.getLastRow();
-    const existingMap = new Map();
-
-    if (lastRow >= 2) {
-      const vals = sheet.getRange(2, 1, lastRow - 1, 7).getValues();
-      for (let i = 0; i < vals.length; i++) {
-        const k = String(vals[i][0] || "").trim();
-        if (k) existingMap.set(k, i + 2);
-      }
-    }
-
-    let guardados = 0;
-    for (let i = 0; i < incoming.length; i++) {
-      const t = incoming[i] || {};
-      const vendedor = String(t.vendedor || "").trim();
-      const numero = String(t.numero || "").trim();
-      const clave = String(t.clave || `${vendedor.toUpperCase()}_${numero}`).trim();
-      const fecha = String(t.fecha || "").trim();
-      const hora = String(t.hora || "").trim();
-      const total = Number(t.total || 0);
-      const anulado = Boolean(t.anulado);
-
-      if (!clave) continue;
-
-      const fila = [clave, vendedor, numero, fecha, hora, total, anulado];
-      if (existingMap.has(clave)) {
-        sheet.getRange(existingMap.get(clave), 1, 1, 7).setValues([fila]);
-      } else {
-        sheet.appendRow(fila);
-        existingMap.set(clave, sheet.getLastRow());
-      }
-      guardados++;
-    }
-
-    return jsonOut_({ ok: true, guardados });
-  } catch (err) {
-    return jsonOut_({ ok: false, error: err.message || String(err) });
-  }
-}
+    fechaInput.value = hoyFormatted();
+    renderMetrics(getLocalTickets());
+    cargarDesdeSheets();
+    setInterval(cargarDesdeSheets, 30000);
+  </script>
+</body>
+</html>
