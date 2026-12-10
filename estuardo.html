@@ -177,8 +177,8 @@
     <div class="card">
       <h2>📥 Rescate con Reporte de Factoa (Sin Duplicados)</h2>
       <div class="field">
-        <label for="factoa-reporte">Pega todo el reporte del mes hasta hoy: se ordenan por emisión y se omiten los ya cargados</label>
-        <textarea id="factoa-reporte" placeholder="Ej:&#10;17850  10/12/2026  09:15:20  125.00&#10;17851  10/12/2026  10:05:10  340.50"></textarea>
+        <label for="factoa-reporte">Pega todo el reporte de Factoa: se ordenan por emisión y se omiten los ya cargados</label>
+        <textarea id="factoa-reporte" placeholder="Pega aquí las filas o todo el reporte copiado de Factoa..."></textarea>
       </div>
       <button class="btn-import" id="btn-importar-factoa" type="button">📥 Importar Reporte sin Duplicar</button>
       <div class="status-text" id="estado-factoa">Opcional: úsalo cuando quieras poner al día tickets faltantes.</div>
@@ -329,15 +329,25 @@
     function normalizarFechaDMY(rawFecha) {
       if (!rawFecha) return "";
       const s = String(rawFecha).replace(/^'/, "").trim();
-      const dmy = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
       if (dmy) {
         return `${pad2(dmy[1])}/${pad2(dmy[2])}/${dmy[3]}`;
       }
-      const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      const iso = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
       if (iso) {
-        return `${iso[3]}/${iso[2]}/${iso[1]}`;
+        return `${pad2(iso[3])}/${pad2(iso[2])}/${iso[1]}`;
       }
       return s;
+    }
+
+    function parseNumeroMonto(rawMonto) {
+      if (rawMonto === null || rawMonto === undefined) return NaN;
+      const limpio = String(rawMonto)
+        .replace(/GTQ|Q|\$/gi, "")
+        .replace(/,/g, "")
+        .trim();
+      if (!limpio || !/^-?\d+(?:\.\d+)?$/.test(limpio)) return NaN;
+      return parseFloat(limpio);
     }
 
     function fechaHoraAOrden(fechaDMY, horaStr) {
@@ -534,6 +544,20 @@
       }
     }
 
+    function detectarIndicesColumnas(columnasHeader) {
+      const norm = columnasHeader.map(c =>
+        String(c || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim()
+      );
+      const idxFecha = norm.findIndex(h => h.includes("fecha de emision") || h === "fecha");
+      const idxDoc = norm.findIndex(h => h.includes("# documento") || h === "documento" || h.includes("no. documento"));
+      const idxTotal = norm.findIndex(h => h === "total");
+      const idxHora = norm.findIndex(h => h.includes("hora de emision") || h === "hora");
+      const idxAnulado = norm.findIndex(h => h.includes("anulacion") || h === "anulado");
+
+      const valido = idxFecha >= 0 && idxDoc >= 0 && idxTotal >= 0;
+      return valido ? { idxFecha, idxDoc, idxTotal, idxHora, idxAnulado } : null;
+    }
+
     function extraerTicketsDeReporte(textoReporte, fechaPorDefecto) {
       const existentesSet = new Set(
         ticketsCargados.map(t => construirClaveTicket(t.vendedor || CONFIG.VENDEDOR, t.numero, t.fecha))
@@ -542,40 +566,65 @@
 
       const lineas = String(textoReporte || "")
         .split(/\r?\n/)
-        .map(l => l.trim())
-        .filter(Boolean);
+        .map(l => l.replace(/\r/g, ""))
+        .filter(l => l.trim().length > 0);
 
+      let colsMap = null;
       const nuevosTickets = [];
       let duplicados = 0;
       let omitidos = 0;
 
       for (const linea of lineas) {
-        if (/^\s*(ticket|documento|no\.?|fecha|hora|total|vendedor|anulado)\b/i.test(linea) && !/\d{4,}/.test(linea)) {
+        const celdas = linea.split("\t");
+        const detectado = detectarIndicesColumnas(celdas);
+        if (detectado) {
+          colsMap = detectado;
+          continue;
+        }
+
+        const primeraCelda = (celdas[0] || "").trim().toLowerCase();
+        if (
+          /^(totales|sub-total|iva|descuento|efectivo|cheque|consignacion|transferencia|tarjeta|petroleo|turismo|timbre|bebidas|impuesto|retencion|total menos|monto propina|diprosa|listado de comprobantes)\b/i.test(primeraCelda)
+        ) {
           omitidos++;
           continue;
         }
 
-        const fechaMatch = linea.match(/\b(\d{1,2}\/\d{1,2}\/\d{2,4}|\d{4}-\d{2}-\d{2})\b/);
-        const fecha = normalizarFechaDMY(fechaMatch ? fechaMatch[1] : fechaPorDefecto);
+        let numero = "";
+        let fecha = "";
+        let hora = "";
+        let total = NaN;
+        let anulado = false;
 
-        const horaMatch = linea.match(/\b(\d{1,2}:\d{2}(?::\d{2})?)\b/);
-        const hora = horaMatch ? limpiarHora(horaMatch[1]) : "";
+        if (colsMap && celdas.length > Math.max(colsMap.idxFecha, colsMap.idxDoc, colsMap.idxTotal)) {
+          fecha = normalizarFechaDMY(celdas[colsMap.idxFecha]);
+          numero = String(celdas[colsMap.idxDoc] || "").replace(/^'/, "").trim();
+          total = parseNumeroMonto(celdas[colsMap.idxTotal]);
+          hora = colsMap.idxHora >= 0 ? limpiarHora(celdas[colsMap.idxHora]) : "";
+          if (colsMap.idxAnulado >= 0) {
+            const valAnul = String(celdas[colsMap.idxAnulado] || "").trim().toLowerCase();
+            anulado = valAnul === "si" || valAnul === "sí" || valAnul === "true" || valAnul === "1";
+          }
+        } else {
+          // Respaldo si pegan líneas sin encabezados o con espacios
+          const partes = celdas.length > 1 ? celdas.map(c => c.trim()) : linea.trim().split(/\s{2,}|\s+/);
+          const fechaMatch = linea.match(/\b(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}|\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2})\b/);
+          fecha = normalizarFechaDMY(fechaMatch ? fechaMatch[1] : fechaPorDefecto);
 
-        const lineaSinHora = horaMatch ? linea.replace(horaMatch[0], " ") : linea;
-        const lineaSinFecha = fechaMatch ? lineaSinHora.replace(fechaMatch[0], " ") : lineaSinHora;
+          const horaMatch = linea.match(/\b(\d{1,2}:\d{2}(?::\d{2})?)\b/);
+          hora = horaMatch ? limpiarHora(horaMatch[1]) : "";
 
-        const numeroMatch = lineaSinFecha.match(/\b(\d{3,10})\b/);
-        const numero = numeroMatch ? numeroMatch[1] : "";
+          const docCandidato = partes.find(p => /^\d{3,10}$/.test(p));
+          numero = docCandidato || "";
 
-        const lineaRestante = numeroMatch
-          ? lineaSinFecha.slice(lineaSinFecha.indexOf(numeroMatch[0]) + numeroMatch[0].length)
-          : lineaSinFecha;
+          const montosCandidatos = partes
+            .map(p => parseNumeroMonto(p))
+            .filter(n => !Number.isNaN(n));
+          total = montosCandidatos.length ? montosCandidatos[0] : NaN;
+          anulado = /\banulado\b/i.test(linea);
+        }
 
-        const montos = [...lineaRestante.matchAll(/\b\d+(?:[.,]\d{1,2})?\b/g)].map(m => m[0]);
-        const montoRaw = montos.length ? montos[montos.length - 1] : "";
-        const total = parseFloat(String(montoRaw).replace(/,/g, ""));
-
-        if (!numero || !fecha || Number.isNaN(total)) {
+        if (anulado || !numero || !fecha || Number.isNaN(total) || total < 0) {
           omitidos++;
           continue;
         }
@@ -627,7 +676,7 @@
 
       if (!nuevosTickets.length) {
         estadoFactoa.style.color = "#fbbf24";
-        estadoFactoa.textContent = `No se enviaron nuevos (${duplicados} duplicados omitidos, ${omitidos} líneas sin formato).`;
+        estadoFactoa.textContent = `No se enviaron nuevos (${duplicados} duplicados omitidos, ${omitidos} líneas de resumen/sin formato).`;
         return;
       }
 
@@ -647,9 +696,9 @@
         });
 
         textarea.value = "";
-        estadoFactoa.textContent = `Listo: ${nuevosTickets.length} nuevo(s) enviado(s) en orden, ${duplicados} duplicado(s) omitido(s), ${omitidos} omitido(s). Actualizando...`;
+        estadoFactoa.textContent = `Listo: ${nuevosTickets.length} nuevo(s) enviado(s) en orden, ${duplicados} duplicado(s) omitido(s), ${omitidos} resumen/omitido(s). Actualizando...`;
         isSyncing = false;
-        setTimeout(sincronizarTickets, 1100);
+        setTimeout(sincronizarTickets, 1300);
       } catch (err) {
         isSyncing = false;
         estadoFactoa.style.color = "#f87171";
