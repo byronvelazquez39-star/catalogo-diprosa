@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel de Ruta — DIPROSA</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #0f4c81;
+      --primary-hover: #0a355c;
+      --ok: #15803d;
+      --warn: #b45309;
+      --bad: #b91c1c;
+      --border: #e2e8f0;
+      --locked-bg: #f1f5f9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
+    }
+    .container { max-width: 980px; margin: 0 auto; }
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .brand-title { font-size: 1.15rem; font-weight: 700; margin: 0; }
+    .vendor-badge {
+      background: #e0f2fe;
+      color: var(--primary);
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1rem; }
+    .grid-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    input, select {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+    input[readonly] {
+      background: var(--locked-bg);
+      color: #334155;
+      font-weight: 700;
+      cursor: not-allowed;
+    }
+    button {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-danger { background: #fee2e2; color: var(--bad); padding: 6px 10px; font-size: 0.82rem; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .kpi .lbl { font-size: 0.78rem; color: var(--muted); }
+    .kpi .val { font-size: 1.2rem; font-weight: 700; margin-top: 4px; }
+    .ok { color: var(--ok); }
+    .bad { color: var(--bad); }
+    .warn { color: var(--warn); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f8fafc; color: var(--muted); font-size: 0.8rem; }
+    .status { font-size: 0.85rem; margin-top: 8px; min-height: 20px; }
+    .hidden { display: none; }
+    .ref-box {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.85rem;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1 class="brand-title">DIPROSA — Control de Ruta</h1>
+        <small style="color: var(--muted);">Sincronizado en tiempo real con Google Sheets</small>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <span class="vendor-badge" id="vendorBadge">VENDEDOR: ---</span>
+        <button class="btn-secondary" type="button" onclick="cargarDatos()">🔄 Actualizar</button>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabTicketsBtn" type="button" onclick="cambiarTab('tickets')">🎟️ Tickets y Avance</button>
+      <button class="tab-btn" id="tabPedidosBtn" type="button" onclick="cambiarTab('pedidos')">🛒 Pedidos y Catálogo</button>
+    </div>
+
+    <!-- SECCIÓN 1: TICKETS Y AVANCE -->
+    <section id="viewTickets">
+      <div class="kpis">
+        <div class="kpi">
+          <div class="lbl">Venta Acumulada</div>
+          <div class="val" id="kpiVenta">Q0.00</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Meta Mensual</div>
+          <div class="val" id="kpiMeta">Q81,000.00</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Déficit / Faltante</div>
+          <div class="val bad" id="kpiDeficit">Q81,000.00</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Tickets Registrados</div>
+          <div class="val" id="kpiTickets">0 / 81</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Registrar Ticket del Día</h2>
+        <form id="ticketForm" class="grid-form" onsubmit="guardarTicket(event)">
+          <div>
+            <label for="ticketNumero">Número de Ticket</label>
+            <input id="ticketNumero" type="text" required placeholder="Ej. T-1045" />
+          </div>
+          <div>
+            <label for="ticketFecha">Fecha</label>
+            <input id="ticketFecha" type="date" required />
+          </div>
+          <div>
+            <label for="ticketTotal">Venta Total (Q)</label>
+            <input id="ticketTotal" type="number" step="0.01" min="0" required placeholder="0.00" />
+          </div>
+          <div>
+            <button class="btn-primary" style="width:100%;" type="submit">Guardar Ticket</button>
+          </div>
+        </form>
+        <div class="status" id="ticketStatus"></div>
+      </div>
+
+      <div class="card">
+        <h2>Historial de Tickets</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Ticket</th>
+                <th>Total (Q)</th>
+              </tr>
+            </thead>
+            <tbody id="ticketsBody">
+              <tr><td colspan="3" style="color:var(--muted);">Sin datos cargados todavía.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: PEDIDOS Y CATÁLOGO (ESTRUCTURA BASE) -->
+    <section id="viewPedidos" class="hidden">
+      <div class="card">
+        <h2>Cliente y Referencia para Repartidor</h2>
+        <div class="grid-form">
+          <div>
+            <label for="clienteSelect">Buscar / Seleccionar Cliente</label>
+            <select id="clienteSelect" onchange="autocompletarCliente()">
+              <option value="">-- Selecciona o escribe cliente --</option>
+            </select>
+          </div>
+          <div>
+            <label for="clienteNombre">Nombre de Tienda / Negocio</label>
+            <input id="clienteNombre" type="text" placeholder="Ej. Tienda Mahanaim" />
+          </div>
+          <div>
+            <label for="clienteReferencia">Referencia Fija Repartidor</label>
+            <input id="clienteReferencia" type="text" placeholder="Ej. Frente a la iglesia, portón verde" />
+          </div>
+        </div>
+        <div class="ref-box" id="clienteResumenBox">
+          Selecciona un cliente registrado para ver su dirección y referencia guardada.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Agregar Producto al Pedido (Precio Bloqueado 🔒)</h2>
+        <div class="grid-form">
+          <div>
+            <label for="filtroProducto">Filtrar Catálogo (Código o Nombre)</label>
+            <input id="filtroProducto" type="text" placeholder="Escribe para filtrar..." oninput="filtrarProductos()" />
+          </div>
+          <div>
+            <label for="productoSelect">Producto</label>
+            <select id="productoSelect" onchange="actualizarPrecioBloqueado()">
+              <option value="">-- Elige un producto --</option>
+            </select>
+          </div>
+          <div>
+            <label for="precioBloqueado">Precio Unitario (🔒 Bloqueado)</label>
+            <input id="precioBloqueado" type="number" step="0.01" readonly value="0.00" />
+          </div>
+          <div>
+            <label for="cantidadProducto">Cantidad</label>
+            <input id="cantidadProducto" type="number" min="1" step="1" value="1" />
+          </div>
+          <div>
+            <button class="btn-primary" style="width:100%;" type="button" onclick="agregarLineaPedido()">+ Agregar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Detalle del Pedido Actual</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Producto</th>
+                <th>Cant.</th>
+                <th>Precio 🔒</th>
+                <th>Subtotal</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody id="carritoBody">
+              <tr><td colspan="6" style="color:var(--muted);">Aún no has agregado productos a este pedido.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; flex-wrap:wrap; gap:10px;">
+          <div style="font-size:1.05rem; font-weight:700;">Total Pedido: <span id="totalPedido">Q0.00</span></div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn-secondary" type="button" onclick="limpiarCarrito()">Limpiar</button>
+            <button class="btn-primary" type="button" onclick="enviarPedidoBase()">Enviar Pedido</button>
+          </div>
+        </div>
+        <div class="status" id="pedidoStatus"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // PEGA AQUÍ TU URL /exec ACTUAL DEL APPS SCRIPT
+    const EXEC_URL = "PEGA_AQUI_TU_URL_EXEC";
+
+    const params = new URLSearchParams(window.location.search);
+    const VENDEDOR = (params.get("v") || "VENDEDOR").toUpperCase().trim();
+
+    let catalogoProductos = [];
+    let listaClientes = [];
+    let carrito = [];
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("vendorBadge").textContent = `VENDEDOR: ${VENDEDOR}`;
+      document.getElementById("ticketFecha").value = new Date().toISOString().slice(0, 10);
+      cargarDatos();
+    });
+
+    function cambiarTab(tab) {
+      const esTickets = tab === "tickets";
+      document.getElementById("viewTickets").classList.toggle("hidden", !esTickets);
+      document.getElementById("viewPedidos").classList.toggle("hidden", esTickets);
+      document.getElementById("tabTicketsBtn").classList.toggle("active", esTickets);
+      document.getElementById("tabPedidosBtn").classList.toggle("active", !esTickets);
+    }
+
+    function formatoQ(num) {
+      const n = Number(num) || 0;
+      return "Q" + n.toLocaleString("es-GT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    async function cargarDatos() {
+      const statusEl = document.getElementById("ticketStatus");
+      if (!EXEC_URL || EXEC_URL.includes("PEGA_AQUI")) {
+        statusEl.innerHTML = `<span class="warn">Configura primero tu URL /exec en la constante EXEC_URL dentro de vendedor.html.</span>`;
+        return;
+      }
+      statusEl.innerHTML = `<span style="color:var(--muted);">Consultando datos en tiempo real...</span>`;
+
+      try {
+        const url = `${EXEC_URL}?vendedor=${encodeURIComponent(VENDEDOR)}&t=${Date.now()}`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        renderTicketsYAvance(data);
+        renderCatalogoYClientes(data);
+        statusEl.innerHTML = `<span class="ok">Actualizado correctamente.</span>`;
+      } catch (err) {
+        statusEl.innerHTML = `<span class="bad">No se pudo conectar con la URL /exec. Revisa permisos o conexión.</span>`;
+      }
+    }
+
+    function renderTicketsYAvance(data) {
+      const tickets = Array.isArray(data.tickets) ? data.tickets : [];
+      const meta = Number(data.meta || data.config?.meta || 81000);
+      const metaTickets = Number(data.metaTickets || data.config?.metaTickets || 81);
+
+      const ventaTotal = tickets.reduce((acc, item) => acc + (Number(item.total) || 0), 0);
+      const deficit = Math.max(0, meta - ventaTotal);
+
+      document.getElementById("kpiVenta").textContent = formatoQ(ventaTotal);
+      document.getElementById("kpiMeta").textContent = formatoQ(meta);
+      document.getElementById("kpiDeficit").textContent = formatoQ(deficit);
+      document.getElementById("kpiTickets").textContent = `${tickets.length} / ${metaTickets}`;
+
+      const tbody = document.getElementById("ticketsBody");
+      if (!tickets.length) {
+        tbody.innerHTML = `<tr><td colspan="3" style="color:var(--muted);">No hay tickets registrados todavía.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = tickets.slice().reverse().map(t => `
+        <tr>
+          <td>${t.fecha || ""}</td>
+          <td>${t.numero || t.ticket || ""}</td>
+          <td>${formatoQ(t.total)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderCatalogoYClientes(data) {
+      if (Array.isArray(data.productos) && data.productos.length) {
+        catalogoProductos = data.productos;
+        poblarSelectProductos(catalogoProductos);
+      }
+      if (Array.isArray(data.clientes) && data.clientes.length) {
+        listaClientes = data.clientes.filter(c => !c.vendedor || String(c.vendedor).toUpperCase() === VENDEDOR);
+        const sel = document.getElementById("clienteSelect");
+        sel.innerHTML = `<option value="">-- Selecciona cliente --</option>` + listaClientes.map((c, idx) =>
+          `<option value="${idx}">${c.nombre_negocio || c.nombre || "Cliente"} (${c.referencia_piloto || c.referencia || "Sin ref."})</option>`
+        ).join("");
+      }
+    }
+
+    function poblarSelectProductos(lista) {
+      const sel = document.getElementById("productoSelect");
+      sel.innerHTML = `<option value="">-- Elige un producto (${lista.length}) --</option>` + lista.map((p, i) =>
+        `<option value="${i}">${p.codigo ? p.codigo + " — " : ""}${p.producto || p.nombre} (${formatoQ(p.precio)})</option>`
+      ).join("");
+      document.getElementById("precioBloqueado").value = "0.00";
+    }
+
+    function filtrarProductos() {
+      const q = document.getElementById("filtroProducto").value.toLowerCase().trim();
+      if (!q) {
+        poblarSelectProductos(catalogoProductos);
+        return;
+      }
+      const filtrados = catalogoProductos.filter(p =>
+        String(p.codigo || "").toLowerCase().includes(q) ||
+        String(p.producto || p.nombre || "").toLowerCase().includes(q)
+      );
+      poblarSelectProductos(filtrados);
+    }
+
+    function actualizarPrecioBloqueado() {
+      const idx = document.getElementById("productoSelect").value;
+      const inputPrecio = document.getElementById("precioBloqueado");
+      if (idx === "" || !catalogoProductos[idx]) {
+        inputPrecio.value = "0.00";
+        return;
+      }
+      const precioOficial = Number(catalogoProductos[idx].precio) || 0;
+      inputPrecio.value = precioOficial.toFixed(2);
+    }
+
+    function autocompletarCliente() {
+      const idx = document.getElementById("clienteSelect").value;
+      const box = document.getElementById("clienteResumenBox");
+      if (idx === "" || !listaClientes[idx]) {
+        box.textContent = "Selecciona un cliente registrado para ver su dirección y referencia guardada.";
+        return;
+      }
+      const c = listaClientes[idx];
+      document.getElementById("clienteNombre").value = c.nombre_negocio || c.nombre || "";
+      document.getElementById("clienteReferencia").value = c.referencia_piloto || c.referencia || "";
+      box.innerHTML = `<strong>${c.nombre_negocio || c.nombre || ""}</strong> · Dirección: ${c.direccion || "N/D"} · <strong>Ref. repartidor:</strong> ${c.referencia_piloto || c.referencia || "N/D"}`;
+    }
+
+    function agregarLineaPedido() {
+      const idx = document.getElementById("productoSelect").value;
+      const cant = Number(document.getElementById("cantidadProducto").value) || 0;
+      if (idx === "" || !catalogoProductos[idx] || cant < 1) return;
+
+      const prod = catalogoProductos[idx];
+      const precio = Number(prod.precio) || 0;
+      carrito.push({
+        codigo: prod.codigo || "",
+        producto: prod.producto || prod.nombre || "",
+        cantidad: cant,
+        precio: precio,
+        subtotal: precio * cant
+      });
+      renderCarrito();
+    }
+
+    function quitarLinea(i) {
+      carrito.splice(i, 1);
+      renderCarrito();
+    }
+
+    function limpiarCarrito() {
+      carrito = [];
+      renderCarrito();
+    }
+
+    function renderCarrito() {
+      const tbody = document.getElementById("carritoBody");
+      const totalEl = document.getElementById("totalPedido");
+      if (!carrito.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="color:var(--muted);">Aún no has agregado productos a este pedido.</td></tr>`;
+        totalEl.textContent = formatoQ(0);
+        return;
+      }
+      const total = carrito.reduce((s, item) => s + item.subtotal, 0);
+      totalEl.textContent = formatoQ(total);
+      tbody.innerHTML = carrito.map((item, i) => `
+        <tr>
+          <td>${item.codigo}</td>
+          <td>${item.producto}</td>
+          <td>${item.cantidad}</td>
+          <td>${formatoQ(item.precio)} 🔒</td>
+          <td>${formatoQ(item.subtotal)}</td>
+          <td><button class="btn-danger" type="button" onclick="quitarLinea(${i})">Quitar</button></td>
+        </tr>
+      `).join("");
+    }
+
+    async function guardarTicket(e) {
+      e.preventDefault();
+      const statusEl = document.getElementById("ticketStatus");
+      const payload = {
+        accion: "guardar_ticket",
+        vendedor: VENDEDOR,
+        numero: document.getElementById("ticketNumero").value.trim(),
+        fecha: document.getElementById("ticketFecha").value,
+        total: Number(document.getElementById("ticketTotal").value)
+      };
+
+      statusEl.innerHTML = `<span style="color:var(--muted);">Guardando ticket...</span>`;
+      try {
+        await fetch(EXEC_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        document.getElementById("ticketForm").reset();
+        document.getElementById("ticketFecha").value = new Date().toISOString().slice(0, 10);
+        statusEl.innerHTML = `<span class="ok">Ticket enviado. Pulsa Actualizar si tarda unos segundos en reflejarse.</span>`;
+        setTimeout(cargarDatos, 1200);
+      } catch (err) {
+        statusEl.innerHTML = `<span class="bad">Error al enviar el ticket.</span>`;
+      }
+    }
+
+    async function enviarPedidoBase() {
+      const statusEl = document.getElementById("pedidoStatus");
+      const tienda = document.getElementById("clienteNombre").value.trim();
+      const referencia = document.getElementById("clienteReferencia").value.trim();
+      if (!tienda || !carrito.length) {
+        statusEl.innerHTML = `<span class="warn">Indica el nombre de la tienda y agrega al menos un producto.</span>`;
+        return;
+      }
+
+      const payload = {
+        accion: "guardar_pedido",
+        vendedor: VENDEDOR,
+        cliente: tienda,
+        referencia: referencia,
+        lineas: carrito
+      };
+
+      try {
+        await fetch(EXEC_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        statusEl.innerHTML = `<span class="ok">Pedido preparado y enviado a tu URL /exec (se guardará en la hoja cuando actives la acción guardar_pedido en Apps Script).</span>`;
+      } catch (err) {
+        statusEl.innerHTML = `<span class="bad">No se pudo enviar el pedido.</span>`;
+      }
+    }
+  </script>
+</body>
+</html>
