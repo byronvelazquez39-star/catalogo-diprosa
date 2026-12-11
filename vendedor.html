@@ -324,7 +324,6 @@
   </div>
 
   <script>
-    // Coloca aquí tu URL /exec de Google Apps Script (debe terminar en /exec)
     const EXEC_URL = "https://script.google.com/macros/s/AKfycby6rVaXPY6EvWqIBw7EAGpbG7gpKRcxTVJu0ISvrsm73NS62yeA7HynMzTLjAiSmBHT/exec";
 
     const params = new URLSearchParams(window.location.search);
@@ -340,6 +339,15 @@
       document.getElementById("fechaTicket").value = new Date().toISOString().slice(0, 10);
       cargarTodo();
     });
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
     function cambiarTab(tab) {
       const esTickets = tab === "tickets";
@@ -360,7 +368,7 @@
         st.innerHTML = `<span class="warn">Configura tu URL /exec en la constante EXEC_URL dentro de vendedor.html.</span>`;
         return;
       }
-      st.innerHTML = `<span class="sub">Sincronizando datos del vendedor ${VENDEDOR}...</span>`;
+      st.innerHTML = `<span class="sub">Sincronizando datos del vendedor ${escapeHtml(VENDEDOR)}...</span>`;
 
       try {
         const resp = await fetch(`${EXEC_URL}?vendedor=${encodeURIComponent(VENDEDOR)}&ts=${Date.now()}`);
@@ -370,7 +378,7 @@
         pintarCatalogoYClientes(data);
         st.innerHTML = `<span class="ok">Datos actualizados.</span>`;
       } catch (e) {
-        st.innerHTML = `<span class="bad">Error al consultar ${EXEC_URL}. Verifica permisos de implementación.</span>`;
+        st.innerHTML = `<span class="bad">Error al consultar ${escapeHtml(EXEC_URL)}. Verifica permisos de implementación.</span>`;
       }
     }
 
@@ -401,8 +409,8 @@
         const anulado = String(t.estado || "").toLowerCase() === "anulado";
         return `
           <tr class="${anulado ? "anulado" : ""}">
-            <td>${t.fecha || ""}</td>
-            <td>${num}</td>
+            <td>${escapeHtml(t.fecha || "")}</td>
+            <td>${escapeHtml(num)}</td>
             <td>${fmtQ(t.total)}</td>
             <td>
               ${anulado
@@ -423,7 +431,7 @@
         clientes = data.clientes.filter(c => !c.vendedor || String(c.vendedor).toUpperCase().trim() === VENDEDOR);
         const sel = document.getElementById("selCliente");
         sel.innerHTML = `<option value="">-- Seleccionar cliente (${clientes.length}) --</option>` +
-          clientes.map((c, idx) => `<option value="${idx}">${c.nombre_negocio || c.nombre || "Cliente"}</option>`).join("");
+          clientes.map((c, idx) => `<option value="${idx}">${escapeHtml(c.nombre_negocio || c.nombre || "Cliente")}</option>`).join("");
       }
     }
 
@@ -439,7 +447,7 @@
       const sel = document.getElementById("selProd");
       sel.innerHTML = `<option value="">-- Seleccionar producto (${productosFiltrados.length}) --</option>` +
         productosFiltrados.map((p, i) =>
-          `<option value="${i}">${p.codigo ? p.codigo + " · " : ""}${p.producto || p.nombre || ""} (${fmtQ(p.precio)})</option>`
+          `<option value="${i}">${p.codigo ? escapeHtml(p.codigo) + " · " : ""}${escapeHtml(p.producto || p.nombre || "")} (${fmtQ(p.precio)})</option>`
         ).join("");
 
       document.getElementById("precioUnit").value = "0.00";
@@ -467,7 +475,7 @@
       const ref = c.referencia_piloto || c.referencia || "";
       document.getElementById("nombreCliente").value = nombre;
       document.getElementById("refCliente").value = ref;
-      box.innerHTML = `<strong>${nombre}</strong> · Dirección: ${c.direccion || "No registrada"} · <strong>Ref. repartidor:</strong> ${ref || "Sin referencia"}`;
+      box.innerHTML = `<strong>${escapeHtml(nombre)}</strong> · Dirección: ${escapeHtml(c.direccion || "No registrada")} · <strong>Ref. repartidor:</strong> ${escapeHtml(ref || "Sin referencia")}`;
     }
 
     function agregarProducto() {
@@ -509,9 +517,9 @@
       totalEl.textContent = fmtQ(total);
       tbody.innerHTML = carrito.map((item, i) => `
         <tr>
-          <td>${item.codigo}</td>
-          <td>${item.producto}</td>
-          <td>${item.cantidad}</td>
+          <td>${escapeHtml(item.codigo)}</td>
+          <td>${escapeHtml(item.producto)}</td>
+          <td>${escapeHtml(item.cantidad)}</td>
           <td>${fmtQ(item.precio)} 🔒</td>
           <td>${fmtQ(item.subtotal)}</td>
           <td><button class="btn-danger" type="button" onclick="quitarProducto(${i})">Quitar</button></td>
@@ -575,7 +583,7 @@
 
     async function anularTicket(numero) {
       const st = document.getElementById("statusTicket");
-      st.innerHTML = `<span class="sub">Anulando ticket ${numero}...</span>`;
+      st.innerHTML = `<span class="sub">Anulando ticket ${escapeHtml(numero)}...</span>`;
       try {
         await fetch(EXEC_URL, {
           method: "POST",
@@ -587,7 +595,7 @@
             numero: numero
           })
         });
-        st.innerHTML = `<span class="ok">Solicitud de anulación enviada para ticket ${numero}.</span>`;
+        st.innerHTML = `<span class="ok">Solicitud de anulación enviada para ticket ${escapeHtml(numero)}.</span>`;
         setTimeout(cargarTodo, 1200);
       } catch (err) {
         st.innerHTML = `<span class="bad">No se pudo anular el ticket.</span>`;
@@ -619,6 +627,11 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         });
+        vaciarCarrito();
+        document.getElementById("nombreCliente").value = "";
+        document.getElementById("refCliente").value = "";
+        document.getElementById("selCliente").value = "";
+        document.getElementById("boxCliente").textContent = "Selecciona un cliente o escribe el nombre de la tienda y su referencia de entrega.";
         st.innerHTML = `<span class="ok">Pedido enviado a tu URL /exec.</span>`;
       } catch (err) {
         st.innerHTML = `<span class="bad">Error al enviar el pedido.</span>`;
