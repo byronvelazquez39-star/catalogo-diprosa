@@ -89,7 +89,7 @@
     </section>
   </div>
   <script>
-    const API = "https://google.com";
+    const API = ["https://script.google.com/macros/s/", "AKfycbwEFceqjgnMLhRxvoXk8VT-vyoiOA4qPkAmM46VYovvWFnbpttU9n9vvmuPdgQig90", "/exec"].join("");
     const VEND = (new URLSearchParams(location.search).get("v") || "VENDEDOR").toUpperCase().trim();
     let prods = [], filt = [], clis = [], carrito = [];
     const q = id => document.getElementById(id);
