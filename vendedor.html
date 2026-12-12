@@ -87,7 +87,8 @@
     </section>
   </div>
   <script>
-    const API = atob("aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J3RUZjZXFqZ25NTGhSeHZvWGs4VlQtdnlvaU9BNHFQa0FtTTQ2VllvdnZXRm5icHR0VTluOXZ2bXVQZGdRaWc5MC9leGVj");
+        const API = atob("aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J3RUZjZXFqZ25NTGhSeHZvWGs4VlQtdnlvaU9BNHFQa0FtTTQ2VllvdnZXRm5icHR0VTluOXZ2bXVQZGdRaWc5MC9leGVj");
+
     const VEND = (new URLSearchParams(location.search).get("v") || "VENDEDOR").toUpperCase().trim();
     let prods = [], filt = [], clis = [], carrito = [];
     const q = id => document.getElementById(id);
