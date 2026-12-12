@@ -87,11 +87,10 @@
     </section>
   </div>
   <script>
-            const p1 = "https://google.com";
+                const p0 = "https://script.";
+    const p1 = "https://google.com";
     const p2 = "AKfycbwEFceqjgnMLhRxvoXk8VT-vyoiOA4qPkAmM46VYovvWFnbpttU9n9vvmuPdgQig90";
-    const API = p1 + p2 + "/exec";
-
-
+    const API = p0 + p1 + p2 + "/exec";
 
     const VEND = (new URLSearchParams(location.search).get("v") || "VENDEDOR").toUpperCase().trim();
     let prods = [], filt = [], clis = [], carrito = [];
