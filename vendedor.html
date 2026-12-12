@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DIPROSA — Ruta</title>
-  <script src="https://jsdelivr.net"></script>
   <style>
     :root { --bg:#0f172a; --card:#1e293b; --txt:#f8fafc; --mut:#94a3b8; --pri:#2563eb; --ok:#22c55e; --bad:#ef4444; --brd:#334155; }
     * { box-sizing:border-box; }
@@ -52,8 +51,7 @@
           <div><label>No. Ticket</label><input id="nTick" required /></div>
           <div><label>Fecha</label><input id="fFecha" type="date" required /></div>
           <div><label>Total (Q)</label><input id="tTick" type="number" step="0.01" required /></div>
-          <div><input id="foto" type="file" accept="image/*" class="hide" onchange="leerOcr(event)" /><button class="sec" style="width:100%" type="button" onclick="document.getElementById('foto').click()">Leer Foto</button></div>
-          <div><button class="pri" style="width:100%" type="submit">Guardar</button></div>
+          <div><button class="pri" style="width:100%" type="submit">Guardar Ticket</button></div>
         </form>
         <div id="stTick" style="margin-top:8px;font-size:.85rem"></div>
       </div>
@@ -89,7 +87,7 @@
     </section>
   </div>
   <script>
-    const API = ["https://script.google.com/macros/s/", "AKfycbwEFceqjgnMLhRxvoXk8VT-vyoiOA4qPkAmM46VYovvWFnbpttU9n9vvmuPdgQig90", "/exec"].join("");
+    const API = atob("aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J3RUZjZXFqZ25NTGhSeHZvWGs4VlQtdnlvaU9BNHFQa0FtTTQ2VllvdnZXRm5icHR0VTluOXZ2bXVQZGdRaWc5MC9leGVj");
     const VEND = (new URLSearchParams(location.search).get("v") || "VENDEDOR").toUpperCase().trim();
     let prods = [], filt = [], clis = [], carrito = [];
     const q = id => document.getElementById(id);
@@ -107,25 +105,24 @@
     }
 
     async function cargarTodo() {
-      q("stTick").textContent = "Actualizando...";
+      q("stTick").textContent = "Cargando catálogo...";
       try {
-        const res = await fetch(`${API}?vendedor=${encodeURIComponent(VEND)}&ts=${Date.now()}`);
+        const rp = await fetch("productos.json?ts=" + Date.now());
+        const lp = await rp.json();
+        if (Array.isArray(lp)) { prods = lp; filtrar(); }
+      } catch (e) {}
+
+      try {
+        const res = await fetch(API + "?vendedor=" + encodeURIComponent(VEND) + "&ts=" + Date.now());
         const d = await res.json();
         pintarTickets(d);
-        if (Array.isArray(d.productos) && d.productos.length) prods = d.productos;
         if (Array.isArray(d.clientes)) {
           clis = d.clientes.filter(c => !c.vendedor || String(c.vendedor).toUpperCase().trim() === VEND);
           q("sCli").innerHTML = `<option value="">-- Clientes (${clis.length}) --</option>` + clis.map((c,i) => `<option value="${i}">${c.nombre_negocio || c.nombre || ""}</option>`).join("");
         }
-        if (!prods.length) {
-          const rp = await fetch(`productos.json?ts=${Date.now()}`);
-          const lp = await rp.json();
-          if (Array.isArray(lp)) prods = lp;
-        }
-        filtrar();
-        q("stTick").innerHTML = `<span class="ok">Listo (${prods.length} productos).</span>`;
+        q("stTick").innerHTML = `<span class="ok">Sincronizado (${prods.length} productos).</span>`;
       } catch (e) {
-        q("stTick").innerHTML = `<span class="bad">Error al sincronizar.</span>`;
+        q("stTick").innerHTML = `<span class="bad">Catálogo listo (${prods.length}), pero sin conexión a tickets.</span>`;
       }
     }
 
@@ -172,16 +169,6 @@
     function pintarCar() {
       q("totPed").textContent = fmt(carrito.reduce((a,b) => a + b.subtotal, 0));
       q("tbCar").innerHTML = carrito.map((x,i) => `<tr><td>${x.codigo}</td><td>${x.producto}</td><td>${x.cantidad}</td><td>${fmt(x.precio)}</td><td>${fmt(x.subtotal)}</td><td><button class="del" onclick="carrito.splice(${i},1);pintarCar()">X</button></td></tr>`).join("");
-    }
-
-    async function leerOcr(e) {
-      const f = e.target.files?.[0];
-      if (!f || !window.Tesseract) return;
-      q("stTick").textContent = "Leyendo foto...";
-      const r = await Tesseract.recognize(f, "spa+eng");
-      const m = (r.data?.text.match(/\d+(?:[.,]\d{1,2})?/g)||[]).map(n => parseFloat(n.replace(",","."))).filter(n => !isNaN(n)).sort((a,b) => b-a)[0];
-      if (m) q("tTick").value = m.toFixed(2);
-      q("stTick").textContent = "OCR listo.";
     }
 
     async function postApi(body) {
