@@ -87,20 +87,16 @@
     </section>
   </div>
   <script>
-                const p0 = "https://script.";
-        const p1 = "google" + ".com/macros/s/";
-
-            const p2 = "AKfycbxMDmsvGczLA9X1iUQS3W1wzoAW0FPjEbOMOhqT3u799mo0PinCUDZNwJz0w9xBI9VA";
-
-
-
-
+    const p0 = "https://script.";
+    const p1 = "google" + ".com/macros/s/";
+    const p2 = "AKfycbxMDmsvGczLA9X1iUQS3W1wzoAW0FPjEbOMOhqT3u799mo0PinCUDZNwJz0w9xBI9VA";
     const API = p0 + p1 + p2 + "/exec";
 
     const VEND = (new URLSearchParams(location.search).get("v") || "VENDEDOR").toUpperCase().trim();
     let prods = [], filt = [], clis = [], carrito = [];
     const q = id => document.getElementById(id);
     const fmt = n => "Q" + (Number(n)||0).toLocaleString("es-GT", {minimumFractionDigits:2, maximumFractionDigits:2});
+    const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
     document.addEventListener("DOMContentLoaded", () => {
       q("vBadge").textContent = "VENDEDOR: " + VEND;
@@ -149,8 +145,11 @@
     }
 
     function filtrar() {
-      const txt = q("qProd").value.toLowerCase().trim();
-      filt = !txt ? prods.slice() : prods.filter(p => String(p.codigo||"").toLowerCase().includes(txt) || String(p.nombre||p.producto||"").toLowerCase().includes(txt));
+      const palabras = norm(q("qProd").value.trim()).split(/\s+/).filter(Boolean);
+      filt = !palabras.length ? prods.slice() : prods.filter(p => {
+        const texto = norm((p.codigo || "") + " " + (p.nombre || p.producto || ""));
+        return palabras.every(pal => texto.includes(pal));
+      });
       q("sProd").innerHTML = `<option value="">-- Seleccionar (${filt.length}) --</option>` + filt.map((p,i) => `<option value="${i}">${p.codigo ? p.codigo+' · ' : ''}${p.nombre||p.producto} (${fmt(p.precio)})</option>`).join("");
       q("pUnit").value = "0.00";
     }
