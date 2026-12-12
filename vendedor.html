@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DIPROSA — Ruta</title>
+  <script src="https://jsdelivr.net"></script>
   <style>
     :root { --bg:#0f172a; --card:#1e293b; --txt:#f8fafc; --mut:#94a3b8; --pri:#2563eb; --ok:#22c55e; --bad:#ef4444; --brd:#334155; }
     * { box-sizing:border-box; }
@@ -14,20 +15,21 @@
     .tabs, .kpis, .grid { display:grid; gap:8px; margin-bottom:10px; }
     .tabs { grid-template-columns:1fr 1fr; }
     .kpis { grid-template-columns:repeat(auto-fit, minmax(135px, 1fr)); }
-    .grid { grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); align-items:end; }
+    .grid { grid-template-columns:repeat(auto-fit, minmax(155px, 1fr)); align-items:end; }
     label { display:block; font-size:0.75rem; color:var(--mut); margin-bottom:4px; font-weight:600; }
-    input, select { width:100%; padding:9px 10px; border-radius:8px; border:1px solid #475569; background:var(--bg); color:var(--txt); font-size:0.9rem; }
+    input, select { width:100%; padding:9px 10px; border-radius:8px; border:1px solid #475569; background:var(--bg); color:var(--txt); font-size:0.88rem; }
     input[readonly] { color:#fde68a; font-weight:700; border-style:dashed; }
-    button { padding:9px 13px; border-radius:8px; border:none; font-weight:700; cursor:pointer; font-size:0.88rem; }
+    button { padding:9px 13px; border-radius:8px; border:none; font-weight:700; cursor:pointer; font-size:0.86rem; }
     .pri { background:var(--pri); color:#fff; }
     .sec { background:#334155; color:#fff; }
+    .ocr { background:#0d9488; color:#fff; width:100%; margin-bottom:8px; }
     .del { background:rgba(239,68,68,.2); color:#fca5a5; padding:4px 8px; font-size:0.78rem; }
     .tab.on { background:var(--pri); color:#fff; }
     .hide { display:none; }
     .ok { color:var(--ok); } .bad { color:var(--bad); } .off { text-decoration:line-through; opacity:.5; }
     table { width:100%; border-collapse:collapse; font-size:0.82rem; }
     th, td { padding:7px 6px; border-bottom:1px solid var(--brd); text-align:left; }
-    .lista-prod { max-height:220px; overflow-y:auto; border:1px solid #475569; border-radius:8px; background:var(--bg); margin-top:6px; }
+    .lista-prod { max-height:210px; overflow-y:auto; border:1px solid #475569; border-radius:8px; background:var(--bg); margin-top:6px; }
     .item-prod { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; border-bottom:1px solid #1e293b; cursor:pointer; }
     .item-prod:hover, .item-prod.sel { background:#1d4ed8; }
     .item-nom { font-size:0.82rem; line-height:1.25; }
@@ -43,34 +45,43 @@
     </div>
     <div class="tabs">
       <button class="sec tab on" id="bTick" type="button" onclick="verTab(true)">Tickets y Avance</button>
-      <button class="sec tab" id="bPed" type="button" onclick="verTab(false)">Pedidos y Catálogo</button>
+      <button class="sec tab" id="bPed" type="button" onclick="verTab(false)">Pedidos y Facturas</button>
     </div>
     <section id="sTick">
       <div class="kpis">
         <div class="kpi"><small>Venta</small><div id="kVenta">Q0.00</div></div>
         <div class="kpi"><small>Meta</small><div id="kMeta">Q81,000.00</div></div>
         <div class="kpi"><small>Faltante</small><div id="kDef" class="bad">Q81,000.00</div></div>
-        <div class="kpi"><small>Tickets</small><div id="kCant">0 / 81</div></div>
+        <div class="kpi"><small>Tickets / Ped.</small><div id="kCant">0 / 81</div></div>
       </div>
       <div class="box">
+        <input type="file" id="fOcr" accept="image/*" class="hide" onchange="leerFoto(event)" />
+        <button class="ocr" type="button" onclick="q('fOcr').click()">📷 Leer Foto / Captura de Ticket (Factoa)</button>
+        <div id="stOcr" style="font-size:.82rem;margin-bottom:8px;color:#5eead4"></div>
         <form id="fTick" class="grid" onsubmit="enviarTicket(event)">
           <div><label>No. Ticket</label><input id="nTick" required /></div>
           <div><label>Fecha</label><input id="fFecha" type="date" required /></div>
+          <div><label>Hora</label><input id="fHora" placeholder="Ej. 02:03 PM" /></div>
           <div><label>Total (Q)</label><input id="tTick" type="number" step="0.01" required /></div>
+          <div><label>Comprobante</label><select id="tDocOcr"><option value="TICKET">Ticket (CF)</option><option value="FACTURA">Factura con NIT</option></select></div>
+          <div><label>NIT</label><input id="nitOcr" value="CF" /></div>
           <div><button class="pri" style="width:100%" type="submit">Guardar Ticket</button></div>
         </form>
         <div id="stTick" style="margin-top:8px;font-size:.82rem"></div>
       </div>
       <div class="box" style="overflow-x:auto">
-        <table><thead><tr><th>Fecha</th><th>Ticket</th><th>Total</th><th>Acción</th></tr></thead><tbody id="tbTick"></tbody></table>
+        <table><thead><tr><th>Fecha</th><th>Ticket / Cliente</th><th>Total</th><th>Acción</th></tr></thead><tbody id="tbTick"></tbody></table>
       </div>
     </section>
     <section id="sPed" class="hide">
       <div class="box">
         <div class="grid">
+          <div><label>Tipo Comprobante</label><select id="tDocPed" onchange="toggleNit()"><option value="TICKET">Ticket (CF)</option><option value="FACTURA">Factura con NIT</option></select></div>
+          <div id="boxNit" class="hide"><label>NIT del Cliente *</label><input id="nitPed" placeholder="Ej. 1234567-8" /></div>
+          <div><label>No. Tiquete / Factura</label><input id="numPed" placeholder="Opcional (ej. 18090)" /></div>
           <div><label>Cliente Guardado</label><select id="sCli" onchange="usarCli()"><option value="">-- Seleccionar --</option></select></div>
-          <div><label>Tienda / Cliente</label><input id="nCli" /></div>
-          <div><label>Referencia Reparto</label><input id="rCli" /></div>
+          <div><label>Tienda / Cliente *</label><input id="nCli" placeholder="Nombre tienda o cliente" /></div>
+          <div><label>Referencia Reparto</label><input id="rCli" placeholder="Dirección o seña" /></div>
         </div>
       </div>
       <div class="box">
@@ -88,7 +99,7 @@
         <table><thead><tr><th>Cód</th><th>Producto</th><th>Cant</th><th>Precio</th><th>Sub</th><th></th></tr></thead><tbody id="tbCar"></tbody></table>
         <div class="top" style="margin-top:10px">
           <strong>Total: <span id="totPed">Q0.00</span></strong>
-          <div><button class="sec" type="button" onclick="carrito=[];pintarCar()">Vaciar</button> <button class="pri" type="button" onclick="enviarPed()">Registrar Pedido</button></div>
+          <div><button class="sec" type="button" onclick="carrito=[];pintarCar()">Vaciar</button> <button class="pri" type="button" onclick="enviarPed()">Registrar Venta</button></div>
         </div>
         <div id="stPed" style="margin-top:8px;font-size:.82rem"></div>
       </div>
@@ -97,12 +108,11 @@
   <script>
     const p0 = "https://script.";
     const p1 = "google" + ".com/macros/s/";
-        const p2 = "AKfycbwfxfj8s7ALZYN9mUZnxV-u9m6NFXdyJjOM6kkEVkmRBxEuNC2CVotDj7BhvG2g9cOz";
-
+    const p2 = "AKfycbzCYMAReXpWltKDLRBvRfs48MJnAnSDJhmVIDo2cyehdGQT6h064TtOxMmuijr2RQuM";
     const API = p0 + p1 + p2 + "/exec";
 
     const VEND = (new URLSearchParams(location.search).get("v") || "VENDEDOR").toUpperCase().trim();
-    let prods = [], filt = [], clis = [], carrito = [], prodActual = null;
+    let prods = [], filt = [], clis = [], carrito = [], prodActual = null, ocrLineas = [], ocrCliente = "";
     const q = id => document.getElementById(id);
     const fmt = n => "Q" + (Number(n)||0).toLocaleString("es-GT", {minimumFractionDigits:2, maximumFractionDigits:2});
     const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -116,6 +126,12 @@
     function verTab(t) {
       q("sTick").classList.toggle("hide", !t); q("sPed").classList.toggle("hide", t);
       q("bTick").classList.toggle("on", t); q("bPed").classList.toggle("on", !t);
+    }
+
+    function toggleNit() {
+      const esFact = q("tDocPed").value === "FACTURA";
+      q("boxNit").classList.toggle("hide", !esFact);
+      if (!esFact) q("nitPed").value = "";
     }
 
     async function cargarTodo() {
@@ -136,7 +152,7 @@
         }
         q("stTick").innerHTML = `<span class="ok">Sincronizado (${prods.length} productos).</span>`;
       } catch (e) {
-        q("stTick").innerHTML = `<span class="bad">Catálogo listo (${prods.length}), pero sin conexión a tickets.</span>`;
+        q("stTick").innerHTML = `<span class="bad">Catálogo listo (${prods.length}), pero sin conexión.</span>`;
       }
     }
 
@@ -149,8 +165,41 @@
       q("kCant").textContent = `${act.length} / 81`;
       q("tbTick").innerHTML = list.slice().reverse().map(t => {
         const off = String(t.estado||"").toLowerCase() === "anulado" || t.anulado;
-        return `<tr class="${off?'off':''}"><td>${t.fecha||""}</td><td>${t.numero||""}</td><td>${fmt(t.total)}</td><td>${off?'Anulado':`<button class="del" onclick="anular('${t.numero}')">Anular</button>`}</td></tr>`;
-      }).join("") || `<tr><td colspan="4">Sin tickets</td></tr>`;
+        return `<tr class="${off?'off':''}"><td>${t.fecha||""}</td><td>${t.numero||""}</td><td>${fmt(t.total)}</td><td>${off?'Anulado':(t.clave?`<button class="del" onclick="anular('${t.numero}')">Anular</button>`:'Pedido')}</td></tr>`;
+      }).join("") || `<tr><td colspan="4">Sin registros</td></tr>`;
+    }
+
+    async function leerFoto(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      q("stOcr").textContent = "Leyendo comprobante Factoa...";
+      ocrLineas = []; ocrCliente = "";
+      try {
+        const { data: { text } } = await Tesseract.recognize(file, "spa");
+        const mNum = text.match(/Tiquete(?:\s+Venta)?\s*#\s*0*(\d+)/i) || text.match(/(?:No|Numero)\.?\s*[:#]?\s*0*(\d{4,})/i);
+        const mTot = text.match(/Total(?:\s+a)?\s+Pagar\s*:\s*Q\.?\s*([\d,]+\.\d{2})/i);
+        const mHora = text.match(/Hora\s*:\s*(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i);
+        const mFec = text.match(/Fecha\s*:\s*(\d{2})\/(\d{2})\/(\d{4})/i);
+        const mNit = text.match(/NIT\s*:\s*([A-Z0-9-]+)/i);
+        const mRec = text.match(/Receptor\s*:\s*(.+)/i);
+
+        if (mNum) q("nTick").value = mNum[1];
+        if (mTot) q("tTick").value = mTot[1].replace(/,/g, "");
+        if (mHora) q("fHora").value = mHora[1];
+        if (mFec) q("fFecha").value = `${mFec[3]}-${mFec[2]}-${mFec[1]}`;
+        if (mNit && mNit[1].toUpperCase() !== "CF") { q("tDocOcr").value = "FACTURA"; q("nitOcr").value = mNit[1]; }
+        if (mRec) ocrCliente = mRec[1].replace(/^CF\s*-\s*/i, "").trim();
+
+        text.split("\n").forEach(ln => {
+          const mProd = ln.match(/^(\d+(?:\.\d+)?)\s+(.+?)\s+Q\.?\s*([\d,]+\.\d{2})\s+Q\.?\s*([\d,]+\.\d{2})$/);
+          if (mProd) {
+            ocrLineas.push({ codigo: "", cantidad: Number(mProd[1]), producto: mProd[2].trim(), precio: Number(mProd[3].replace(/,/g,"")), subtotal: Number(mProd[4].replace(/,/g,"")) });
+          }
+        });
+        q("stOcr").textContent = `Lectura lista${ocrLineas.length ? ` (${ocrLineas.length} productos detectados)` : ""}. Verifica y toca Guardar Ticket.`;
+      } catch (e) {
+        q("stOcr").textContent = "No se pudo leer la imagen, ingresa los datos manualmente.";
+      }
     }
 
     function filtrar() {
@@ -190,14 +239,8 @@
       const pr = Number(prodActual.precio) || 0;
       carrito.push({ codigo: prodActual.codigo||"", producto: prodActual.nombre||prodActual.producto||"", cantidad: cant, precio: pr, subtotal: pr * cant });
       pintarCar();
-
-      prodActual = null;
-      q("qProd").value = "";
-      q("selNom").value = "";
-      q("pUnit").value = "0.00";
-      q("cProd").value = "";
-      filtrar();
-      q("qProd").focus();
+      prodActual = null; q("qProd").value = ""; q("selNom").value = ""; q("pUnit").value = "0.00"; q("cProd").value = "";
+      filtrar(); q("qProd").focus();
     }
 
     function pintarCar() {
@@ -206,26 +249,3 @@
     }
 
     async function postApi(body) {
-      await fetch(API, { method:"POST", mode:"no-cors", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body) });
-    }
-
-    async function enviarTicket(e) {
-      e.preventDefault();
-      await postApi({ accion:"guardar_ticket", vendedor:VEND, numero:q("nTick").value.trim(), fecha:q("fFecha").value, total:Number(q("tTick").value) });
-      q("fTick").reset(); q("fFecha").value = new Date().toISOString().slice(0,10);
-      setTimeout(cargarTodo, 1200);
-    }
-
-    async function anular(numero) {
-      await postApi({ accion:"anular_ticket", vendedor:VEND, numero });
-      setTimeout(cargarTodo, 1200);
-    }
-
-    async function enviarPed() {
-      if (!q("nCli").value.trim() || !carrito.length) return;
-      await postApi({ accion:"guardar_pedido", vendedor:VEND, cliente:q("nCli").value.trim(), referencia:q("rCli").value.trim(), total:carrito.reduce((a,b)=>a+b.subtotal,0), lineas:carrito });
-      carrito = []; pintarCar(); q("stPed").innerHTML = `<span class="ok">Pedido enviado.</span>`;
-    }
-  </script>
-</body>
-</html>
