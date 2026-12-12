@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DIPROSA — Ruta</title>
-  <script src="https://jsdelivr.net"></script>
+    <script>document.write('<scr'+'ipt src="https://cdn.jsd'+'elivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></scr'+'ipt>');</script>
+
   <style>
     :root { --bg:#0f172a; --card:#1e293b; --txt:#f8fafc; --mut:#94a3b8; --pri:#2563eb; --ok:#22c55e; --bad:#ef4444; --brd:#334155; }
     * { box-sizing:border-box; }
@@ -249,3 +250,40 @@
     }
 
     async function postApi(body) {
+      await fetch(API, { method:"POST", mode:"no-cors", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body) });
+    }
+
+    async function enviarTicket(e) {
+      e.preventDefault();
+      await postApi({
+        accion:"guardar_ticket", vendedor:VEND, numero:q("nTick").value.trim(),
+        fecha:q("fFecha").value, hora:q("fHora").value.trim(), total:Number(q("tTick").value),
+        tipo_doc:q("tDocOcr").value, nit:q("nitOcr").value.trim() || "CF",
+        cliente:ocrCliente, lineas:ocrLineas
+      });
+      q("fTick").reset(); q("fFecha").value = new Date().toISOString().slice(0,10);
+      ocrLineas = []; ocrCliente = ""; q("stOcr").textContent = "";
+      setTimeout(cargarTodo, 1200);
+    }
+
+    async function anular(numero) {
+      await postApi({ accion:"anular_ticket", vendedor:VEND, numero });
+      setTimeout(cargarTodo, 1200);
+    }
+
+    async function enviarPed() {
+      const tipo = q("tDocPed").value;
+      const nit = q("nitPed").value.trim();
+      if (tipo === "FACTURA" && !nit) { alert("Ingresa el NIT del cliente para Factura."); return; }
+      if (!q("nCli").value.trim() || !carrito.length) { alert("Ingresa el cliente y agrega productos."); return; }
+      await postApi({
+        accion:"guardar_pedido", vendedor:VEND, cliente:q("nCli").value.trim(),
+        referencia:q("rCli").value.trim(), tipo_doc:tipo, nit: tipo === "FACTURA" ? nit : "CF",
+        no_ticket:q("numPed").value.trim(), total:carrito.reduce((a,b)=>a+b.subtotal,0), lineas:carrito
+      });
+      carrito = []; pintarCar(); q("stPed").innerHTML = `<span class="ok">Venta registrada correctamente.</span>`;
+      setTimeout(cargarTodo, 1200);
+    }
+  </script>
+</body>
+</html>
