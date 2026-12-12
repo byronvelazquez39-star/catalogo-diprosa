@@ -80,7 +80,7 @@
         <div class="grid" style="margin-top:10px">
           <div><label>Producto Seleccionado</label><input id="selNom" readonly placeholder="Toca un producto arriba" /></div>
           <div><label>Precio 🔒</label><input id="pUnit" readonly value="0.00" /></div>
-          <div><label>Cantidad</label><input id="cProd" type="number" min="1" value="1" /></div>
+          <div><label>Cantidad</label><input id="cProd" type="number" min="1" placeholder="Ej. 1" /></div>
           <div><button class="pri" style="width:100%" type="button" onclick="addItem()">+ Agregar</button></div>
         </div>
       </div>
@@ -189,6 +189,14 @@
       const pr = Number(prodActual.precio) || 0;
       carrito.push({ codigo: prodActual.codigo||"", producto: prodActual.nombre||prodActual.producto||"", cantidad: cant, precio: pr, subtotal: pr * cant });
       pintarCar();
+
+      prodActual = null;
+      q("qProd").value = "";
+      q("selNom").value = "";
+      q("pUnit").value = "0.00";
+      q("cProd").value = "";
+      filtrar();
+      q("qProd").focus();
     }
 
     function pintarCar() {
