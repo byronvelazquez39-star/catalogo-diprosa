@@ -7,26 +7,32 @@
   <style>
     :root { --bg:#0f172a; --card:#1e293b; --txt:#f8fafc; --mut:#94a3b8; --pri:#2563eb; --ok:#22c55e; --bad:#ef4444; --brd:#334155; }
     * { box-sizing:border-box; }
-    body { margin:0; font-family:sans-serif; background:var(--bg); color:var(--txt); padding:14px; }
-    .app { max-width:980px; margin:0 auto; }
-    .box, .kpi { background:var(--card); border:1px solid var(--brd); border-radius:12px; padding:14px; margin-bottom:12px; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--txt); padding:12px; font-size:14px; }
+    .app { max-width:960px; margin:0 auto; }
+    .box, .kpi { background:var(--card); border:1px solid var(--brd); border-radius:12px; padding:12px; margin-bottom:10px; }
     .top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
-    .tabs, .kpis, .grid { display:grid; gap:8px; margin-bottom:12px; }
+    .tabs, .kpis, .grid { display:grid; gap:8px; margin-bottom:10px; }
     .tabs { grid-template-columns:1fr 1fr; }
-    .kpis { grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); }
-    .grid { grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); align-items:end; }
-    label { display:block; font-size:0.78rem; color:var(--mut); margin-bottom:4px; }
-    input, select { width:100%; padding:9px; border-radius:8px; border:1px solid #475569; background:var(--bg); color:var(--txt); }
+    .kpis { grid-template-columns:repeat(auto-fit, minmax(135px, 1fr)); }
+    .grid { grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); align-items:end; }
+    label { display:block; font-size:0.75rem; color:var(--mut); margin-bottom:4px; font-weight:600; }
+    input, select { width:100%; padding:9px 10px; border-radius:8px; border:1px solid #475569; background:var(--bg); color:var(--txt); font-size:0.9rem; }
     input[readonly] { color:#fde68a; font-weight:700; border-style:dashed; }
-    button { padding:10px 14px; border-radius:8px; border:none; font-weight:700; cursor:pointer; }
+    button { padding:9px 13px; border-radius:8px; border:none; font-weight:700; cursor:pointer; font-size:0.88rem; }
     .pri { background:var(--pri); color:#fff; }
     .sec { background:#334155; color:#fff; }
-    .del { background:rgba(239,68,68,.2); color:#fca5a5; padding:5px 9px; }
+    .del { background:rgba(239,68,68,.2); color:#fca5a5; padding:4px 8px; font-size:0.78rem; }
     .tab.on { background:var(--pri); color:#fff; }
     .hide { display:none; }
     .ok { color:var(--ok); } .bad { color:var(--bad); } .off { text-decoration:line-through; opacity:.5; }
-    table { width:100%; border-collapse:collapse; font-size:0.86rem; }
-    th, td { padding:8px; border-bottom:1px solid var(--brd); text-align:left; }
+    table { width:100%; border-collapse:collapse; font-size:0.82rem; }
+    th, td { padding:7px 6px; border-bottom:1px solid var(--brd); text-align:left; }
+    .lista-prod { max-height:220px; overflow-y:auto; border:1px solid #475569; border-radius:8px; background:var(--bg); margin-top:6px; }
+    .item-prod { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; border-bottom:1px solid #1e293b; cursor:pointer; }
+    .item-prod:hover, .item-prod.sel { background:#1d4ed8; }
+    .item-nom { font-size:0.82rem; line-height:1.25; }
+    .item-cod { color:#93c5fd; font-weight:700; font-size:0.75rem; }
+    .item-pre { color:#4ade80; font-weight:800; font-size:0.85rem; white-space:nowrap; }
   </style>
 </head>
 <body>
@@ -53,7 +59,7 @@
           <div><label>Total (Q)</label><input id="tTick" type="number" step="0.01" required /></div>
           <div><button class="pri" style="width:100%" type="submit">Guardar Ticket</button></div>
         </form>
-        <div id="stTick" style="margin-top:8px;font-size:.85rem"></div>
+        <div id="stTick" style="margin-top:8px;font-size:.82rem"></div>
       </div>
       <div class="box" style="overflow-x:auto">
         <table><thead><tr><th>Fecha</th><th>Ticket</th><th>Total</th><th>Acción</th></tr></thead><tbody id="tbTick"></tbody></table>
@@ -68,9 +74,11 @@
         </div>
       </div>
       <div class="box">
-        <div class="grid">
-          <div><label>Buscar Código o Nombre</label><input id="qProd" placeholder="Filtrar..." oninput="filtrar()" /></div>
-          <div><label>Producto</label><select id="sProd" onchange="verPrecio()"><option value="">-- Cargando --</option></select></div>
+        <label>Buscar Código o Nombre (<span id="cntProd">0</span> disponibles)</label>
+        <input id="qProd" placeholder="Escribe código o nombre (ej. azucar)..." oninput="filtrar()" />
+        <div class="lista-prod" id="listaProd"></div>
+        <div class="grid" style="margin-top:10px">
+          <div><label>Producto Seleccionado</label><input id="selNom" readonly placeholder="Toca un producto arriba" /></div>
           <div><label>Precio 🔒</label><input id="pUnit" readonly value="0.00" /></div>
           <div><label>Cantidad</label><input id="cProd" type="number" min="1" value="1" /></div>
           <div><button class="pri" style="width:100%" type="button" onclick="addItem()">+ Agregar</button></div>
@@ -82,7 +90,7 @@
           <strong>Total: <span id="totPed">Q0.00</span></strong>
           <div><button class="sec" type="button" onclick="carrito=[];pintarCar()">Vaciar</button> <button class="pri" type="button" onclick="enviarPed()">Registrar Pedido</button></div>
         </div>
-        <div id="stPed" style="margin-top:8px;font-size:.85rem"></div>
+        <div id="stPed" style="margin-top:8px;font-size:.82rem"></div>
       </div>
     </section>
   </div>
@@ -93,7 +101,7 @@
     const API = p0 + p1 + p2 + "/exec";
 
     const VEND = (new URLSearchParams(location.search).get("v") || "VENDEDOR").toUpperCase().trim();
-    let prods = [], filt = [], clis = [], carrito = [];
+    let prods = [], filt = [], clis = [], carrito = [], prodActual = null;
     const q = id => document.getElementById(id);
     const fmt = n => "Q" + (Number(n)||0).toLocaleString("es-GT", {minimumFractionDigits:2, maximumFractionDigits:2});
     const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -146,17 +154,26 @@
 
     function filtrar() {
       const palabras = norm(q("qProd").value.trim()).split(/\s+/).filter(Boolean);
-      filt = !palabras.length ? prods.slice() : prods.filter(p => {
+      filt = !palabras.length ? prods.slice(0, 60) : prods.filter(p => {
         const texto = norm((p.codigo || "") + " " + (p.nombre || p.producto || ""));
         return palabras.every(pal => texto.includes(pal));
       });
-      q("sProd").innerHTML = `<option value="">-- Seleccionar (${filt.length}) --</option>` + filt.map((p,i) => `<option value="${i}">${p.codigo ? p.codigo+' · ' : ''}${p.nombre||p.producto} (${fmt(p.precio)})</option>`).join("");
-      q("pUnit").value = "0.00";
+      q("cntProd").textContent = !palabras.length ? prods.length : filt.length;
+      q("listaProd").innerHTML = filt.slice(0, 80).map((p, i) => `
+        <div class="item-prod" id="it_${i}" onclick="elegirProd(${i})">
+          <div class="item-nom"><span class="item-cod">${p.codigo || ''}</span> ${p.nombre || p.producto || ''}</div>
+          <div class="item-pre">${fmt(p.precio)}</div>
+        </div>
+      `).join("") || `<div style="padding:10px;color:#94a3b8;font-size:.82rem">Sin resultados</div>`;
     }
 
-    function verPrecio() {
-      const p = filt[q("sProd").value];
-      q("pUnit").value = p ? (Number(p.precio)||0).toFixed(2) : "0.00";
+    function elegirProd(i) {
+      prodActual = filt[i];
+      if (!prodActual) return;
+      document.querySelectorAll(".item-prod").forEach(el => el.classList.remove("sel"));
+      const el = q("it_" + i); if (el) el.classList.add("sel");
+      q("selNom").value = (prodActual.codigo ? prodActual.codigo + " · " : "") + (prodActual.nombre || prodActual.producto || "");
+      q("pUnit").value = (Number(prodActual.precio) || 0).toFixed(2);
     }
 
     function usarCli() {
@@ -167,10 +184,10 @@
     }
 
     function addItem() {
-      const p = filt[q("sProd").value], cant = Number(q("cProd").value)||0;
-      if (!p || cant < 1) return;
-      const pr = Number(p.precio)||0;
-      carrito.push({ codigo: p.codigo||"", producto: p.nombre||p.producto||"", cantidad: cant, precio: pr, subtotal: pr * cant });
+      const cant = Number(q("cProd").value) || 0;
+      if (!prodActual || cant < 1) return;
+      const pr = Number(prodActual.precio) || 0;
+      carrito.push({ codigo: prodActual.codigo||"", producto: prodActual.nombre||prodActual.producto||"", cantidad: cant, precio: pr, subtotal: pr * cant });
       pintarCar();
     }
 
