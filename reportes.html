@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DIPROSA — Reportes y Excel</title>
+  <script>document.write('<scr'+'ipt src="https://cdn.jsd'+'elivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></scr'+'ipt>');</script>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --txt:#f8fafc; --mut:#94a3b8; --pri:#2563eb; --ok:#16a34a; --brd:#334155; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,sans-serif; background:var(--bg); color:var(--txt); padding:12px; font-size:13px; }
+    .app { max-width:1180px; margin:0 auto; }
+    .box { background:var(--card); border:1px solid var(--brd); border-radius:12px; padding:12px; margin-bottom:10px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px; align-items:end; }
+    label { display:block; font-size:0.74rem; color:var(--mut); margin-bottom:4px; font-weight:600; }
+    input, select { width:100%; padding:8px; border-radius:8px; border:1px solid #475569; background:var(--bg); color:var(--txt); }
+    button { padding:9px 13px; border-radius:8px; border:none; font-weight:700; cursor:pointer; color:#fff; }
+    .pri { background:var(--pri); } .xls { background:var(--ok); }
+    .kpis, .vcards { display:grid; grid-template-columns:repeat(auto-fit, minmax(155px, 1fr)); gap:8px; margin-bottom:10px; }
+    .kpi, .vcard { background:var(--card); border:1px solid var(--brd); border-radius:10px; padding:10px; }
+    .kpi big { font-size:1.2rem; font-weight:800; color:#4ade80; display:block; margin-top:3px; }
+    .vcard h4 { margin:0 0 6px 0; color:#fb923c; font-size:0.9rem; }
+    .vcard div { display:flex; justify-content:space-between; font-size:0.78rem; margin:3px 0; }
+    table { width:100%; border-collapse:collapse; font-size:0.78rem; }
+    th, td { padding:6px 7px; border-bottom:1px solid var(--brd); text-align:left; white-space:nowrap; }
+    th { background:#0f172a; color:#93c5fd; position:sticky; top:0; }
+    .badge { padding:2px 6px; border-radius:5px; font-size:0.7rem; font-weight:700; }
+    .b-fact { background:#7c2d12; color:#fed7aa; } .b-tick { background:#1e3a8a; color:#bfdbfe; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="box" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <strong style="font-size:1.05rem">DIPROSA — Supervisión y Reportes Excel</strong>
+      <span id="st" style="color:#94a3b8">Cargando datos...</span>
+    </div>
+
+    <div class="box">
+      <div class="grid">
+        <div><label>Desde Fecha</label><input type="date" id="fIni" onchange="aplicarFiltros()" /></div>
+        <div><label>Hasta Fecha</label><input type="date" id="fFin" onchange="aplicarFiltros()" /></div>
+        <div><label>Vendedor</label><select id="fVend" onchange="aplicarFiltros()"><option value="">-- TODOS (GENERAL) --</option></select></div>
+        <div><label>Comprobante</label><select id="fDoc" onchange="aplicarFiltros()"><option value="">Todos</option><option value="FACTURA">Solo Facturas NIT</option><option value="TICKET">Solo Tickets CF</option></select></div>
+        <div><button class="pri" style="width:100%" onclick="cargar()">🔄 Actualizar</button></div>
+        <div><button class="xls" style="width:100%" onclick="bajarExcel()">📥 Descargar Excel</button></div>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><small>Total Vendido Filtrado</small><big id="kTot">Q0.00</big></div>
+      <div class="kpi"><small>Líneas de Producto</small><big id="kLin" style="color:#f8fafc">0</big></div>
+      <div class="kpi"><small>Facturas con NIT</small><big id="kFac" style="color:#fb923c">0</big></div>
+    </div>
+
+    <div class="vcards" id="vCards"></div>
+    <div class="box" style="overflow-x:auto;max-height:480px">
+      <table>
+        <thead>
+          <tr><th>Vendedor</th><th>Fecha</th><th>Hora</th><th>Doc</th><th>NIT</th><th>No. Ticket</th><th>Cliente</th><th>Cód</th><th>Cant</th><th>Producto</th><th>P. Unit</th><th>Subtotal</th></tr>
+        </thead>
+        <tbody id="tb"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const p0 = "https://script.";
+    const p1 = "google" + ".com/macros/s/";
+    const p2 = "AKfycbzCYMAReXpWltKDLRBvRfs48MJnAnSDJhmVIDo2cyehdGQT6h064TtOxMmuijr2RQuM";
+    const API = p0 + p1 + p2 + "/exec";
+    const METAS = ["CRISTIAN", "ELEAZAR", "ESTUARDO", "JORGE", "JOSE"];
+
+    let todas = [], filtradas = [];
+    const q = id => document.getElementById(id);
+    const fmt = n => "Q" + (Number(n)||0).toLocaleString("es-GT", {minimumFractionDigits:2, maximumFractionDigits:2});
+
+    function aIso(f) {
+      const s = String(f || "").trim();
+      if (/^\d{2}\/\d{2}\/\d{4}$/.test(s)) { const p = s.split("/"); return `${p[2]}-${p[1]}-${p[0]}`; }
+      return s.slice(0, 10);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const hoy = new Date().toISOString().slice(0, 10);
+      q("fIni").value = hoy.slice(0, 8) + "01";
+      q("fFin").value = hoy;
+      cargar();
+    });
+
+    async function cargar() {
+      q("st").textContent = "Consultando hoja central...";
+      try {
+        const res = await fetch(API + "?modo=reporte&ts=" + Date.now());
+        const d = await res.json();
+        const raw = Array.isArray(d.filas) ? d.filas : [];
+        todas = raw.map(r => ({
+          fecha: String(r[0] || ""), fechaIso: aIso(r[0]), hora: String(r[1] || ""),
+          vendedor: String(r[2] || "").toUpperCase().trim(), cliente: String(r[3] || ""),
+          referencia: String(r[4] || ""), codigo: String(r[5] || ""), cantidad: Number(r[6]) || 0,
+          producto: String(r[7] || ""), precio: Number(r[8]) || 0, subtotal: Number(r[9]) || 0,
+          totalPed: Number(r[10]) || 0, tipoDoc: String(r[11] || "TICKET").toUpperCase(),
+          nit: String(r[12] || "CF"), noTicket: String(r[13] || "")
+        }));
+        const vends = [...new Set([...METAS, ...todas.map(x => x.vendedor).filter(Boolean)])].sort();
+        q("fVend").innerHTML = `<option value="">-- TODOS (GENERAL) --</option>` + vends.map(v => `<option value="${v}">${v}</option>`).join("");
+        aplicarFiltros();
+        q("st").textContent = `Actualizado (${todas.length} registros)`;
+      } catch (e) {
+        q("st").textContent = "Error al conectar con Apps Script.";
+      }
+    }
+
+    function aplicarFiltros() {
+      const ini = q("fIni").value, fin = q("fFin").value, vend = q("fVend").value, doc = q("fDoc").value;
+      filtradas = todas.filter(x => {
+        if (ini && x.fechaIso < ini) return false;
+        if (fin && x.fechaIso > fin) return false;
+        if (vend && x.vendedor !== vend) return false;
+        if (doc && x.tipoDoc !== doc) return false;
+        return true;
+      }).sort((a, b) => a.vendedor.localeCompare(b.vendedor) || a.fechaIso.localeCompare(b.fechaIso) || a.cliente.localeCompare(b.cliente));
+
+      const sum = filtradas.reduce((a, b) => a + b.subtotal, 0);
+      const facs = filtradas.filter(x => x.tipoDoc === "FACTURA").length;
+      q("kTot").textContent = fmt(sum);
+      q("kLin").textContent = filtradas.length;
+      q("kFac").textContent = facs;
+
+      const listaV = vend ? [vend] : [...new Set([...METAS, ...filtradas.map(x => x.vendedor)])].sort();
+      q("vCards").innerHTML = listaV.map(v => {
+        const subV = filtradas.filter(x => x.vendedor === v).reduce((a, b) => a + b.subtotal, 0);
+        const falt = Math.max(0, 81000 - subV);
+        return `<div class="vcard"><h4>👤 ${v}</h4><div><span>Vendido:</span><strong style="color:#4ade80">${fmt(subV)}</strong></div><div><span>Faltante:</span><span style="color:#f87171">${fmt(falt)}</span></div></div>`;
+      }).join("");
+
+      q("tb").innerHTML = filtradas.map(x => `
+        <tr>
+          <td><strong>${x.vendedor}</strong></td><td>${x.fecha}</td><td>${x.hora}</td>
+          <td><span class="badge ${x.tipoDoc==='FACTURA'?'b-fact':'b-tick'}">${x.tipoDoc}</span></td>
+          <td>${x.nit}</td><td>${x.noTicket}</td><td>${x.cliente}</td>
+          <td>${x.codigo}</td><td>${x.cantidad}</td><td>${x.producto}</td>
+          <td>${fmt(x.precio)}</td><td><strong>${fmt(x.subtotal)}</strong></td>
+        </tr>
+      `).join("") || `<tr><td colspan="12">Sin ventas en ese rango</td></tr>`;
+    }
+
+    function bajarExcel() {
+      if (!filtradas.length) { alert("No hay datos para descargar."); return; }
+      const rows = filtradas.map(x => ({
+        "Vendedor": x.vendedor, "Fecha": x.fecha, "Hora": x.hora,
+        "Comprobante": x.tipoDoc, "NIT": x.nit, "No. Ticket/Factura": x.noTicket,
+        "Cliente": x.cliente, "Referencia": x.referencia, "Código": x.codigo,
+        "Cantidad": x.cantidad, "Producto": x.producto, "Precio Unit. (Q)": x.precio,
+        "Subtotal (Q)": x.subtotal
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Reporte_Ventas");
+      XLSX.writeFile(wb, `Reporte_DIPROSA_${q("fVend").value || "GENERAL"}_${q("fIni").value}_a_${q("fFin").value}.xlsx`);
+    }
+  </script>
+</body>
+</html>
