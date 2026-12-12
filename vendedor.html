@@ -87,7 +87,11 @@
     </section>
   </div>
   <script>
-        const API = atob("aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J3RUZjZXFqZ25NTGhSeHZvWGs4VlQtdnlvaU9BNHFQa0FtTTQ2VllvdnZXRm5icHR0VTluOXZ2bXVQZGdRaWc5MC9leGVj");
+            const p1 = "https://google.com";
+    const p2 = "AKfycbwEFceqjgnMLhRxvoXk8VT-vyoiOA4qPkAmM46VYovvWFnbpttU9n9vvmuPdgQig90";
+    const API = p1 + p2 + "/exec";
+
+
 
     const VEND = (new URLSearchParams(location.search).get("v") || "VENDEDOR").toUpperCase().trim();
     let prods = [], filt = [], clis = [], carrito = [];
