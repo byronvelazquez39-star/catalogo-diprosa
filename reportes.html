@@ -4,6 +4,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DIPROSA — Reportes y Excel</title>
+    <link id="ico1" rel="icon" type="image/png">
+  <link id="ico2" rel="apple-touch-icon">
+  <script>
+    (function(){
+      const c = document.createElement("canvas"); c.width = 192; c.height = 192;
+      const x = c.getContext("2d");
+      x.fillStyle = "#000000"; x.fillRect(0, 0, 192, 192);
+      x.strokeStyle = "#ff9800"; x.lineWidth = 10; x.strokeRect(5, 5, 182, 182);
+      x.fillStyle = "#4ade80"; x.font = "900 62px Arial"; x.textAlign = "center";
+      x.fillText("DIP", 96, 92);
+      x.fillStyle = "#ffffff"; x.font = "700 34px Arial";
+      x.fillText("EXCEL", 96, 145);
+      const u = c.toDataURL("image/png");
+      document.getElementById("ico1").href = u;
+      document.getElementById("ico2").href = u;
+    })();
+  </script>
+
   <script>document.write('<scr'+'ipt src="https://cdn.jsd'+'elivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></scr'+'ipt>');</script>
   <style>
     :root { --bg:#0f172a; --card:#1e293b; --txt:#f8fafc; --mut:#94a3b8; --pri:#2563eb; --ok:#16a34a; --brd:#334155; }
