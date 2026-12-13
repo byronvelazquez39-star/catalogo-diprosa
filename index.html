@@ -1,154 +1,117 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Catálogo DIPROSA</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #121212;
-            color: #ffffff;
-            margin: 0;
-            padding: 20px;
-        }
-        h1 {
-            text-align: center;
-            color: #f1c40f;
-        }
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-            gap: 15px;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-        .card {
-            background-color: #1e1e1e;
-            border-radius: 8px;
-            padding: 10px;
-            text-align: center;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
-        }
-        .card img {
-            width: 100%;
-            height: 140px;
-            object-fit: cover;
-            border-radius: 5px;
-        }
-        .card h3 {
-            font-size: 0.9em;
-            margin: 10px 0 5px 0;
-            height: 2.8em;
-            overflow: hidden;
-        }
-        .precio {
-            color: #2ecc71;
-            font-weight: bold;
-            font-size: 1.1em;
-            margin: 5px 0;
-        }
-        /* Botón flotante de WhatsApp */
-        .whatsapp-btn {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background-color: #25d366;
-            color: white;
-            padding: 14px 22px;
-            border-radius: 30px;
-            text-decoration: none;
-            font-weight: bold;
-            font-size: 16px;
-            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.4);
-            z-index: 1000;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .whatsapp-btn:hover {
-            background-color: #1ebc57;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catálogo DIPROSA</title>
+  <link id="i1" rel="icon" type="image/png"><link id="i2" rel="apple-touch-icon">
+  <script>(function(){const c=document.createElement("canvas");c.width=192;c.height=192;const x=c.getContext("2d");x.fillStyle="#000";x.fillRect(0,0,192,192);x.strokeStyle="#ff9800";x.lineWidth=10;x.strokeRect(5,5,182,182);x.fillStyle="#4ade80";x.font="900 62px Arial";x.textAlign="center";x.fillText("DIP",96,92);x.fillStyle="#fff";x.font="700 30px Arial";x.fillText("TIENDA",96,145);const u=c.toDataURL();document.getElementById("i1").href=u;document.getElementById("i2").href=u;})();</script>
+  <style>
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,sans-serif; background:#0f172a; color:#f8fafc; padding:12px 12px 90px; }
+    .top { position:sticky; top:0; background:#0f172a; padding:8px 0 12px; z-index:10; border-bottom:1px solid #334155; }
+    h1 { margin:0 0 8px; text-align:center; color:#facc15; font-size:1.3rem; }
+    input { width:100%; padding:10px; border-radius:8px; border:1px solid #475569; background:#1e293b; color:#fff; font-size:0.95rem; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(155px, 1fr)); gap:10px; margin-top:12px; }
+    .card { background:#1e293b; border:1px solid #334155; border-radius:10px; padding:10px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card img { width:100%; height:110px; object-fit:contain; background:#fff; border-radius:6px; margin-bottom:8px; }
+    .cod { font-size:0.72rem; color:#93c5fd; font-weight:700; }
+    .nom { font-size:0.84rem; margin:4px 0 8px; line-height:1.25; }
+    .pre { font-size:1rem; font-weight:800; color:#4ade80; margin-bottom:8px; }
+    .btn { background:#2563eb; color:#fff; border:none; padding:8px; border-radius:6px; font-weight:700; cursor:pointer; width:100%; }
+    .wa { position:fixed; bottom:14px; left:14px; right:14px; max-width:500px; margin:0 auto; background:#16a34a; color:#fff; border:none; padding:14px; border-radius:30px; font-weight:800; font-size:1rem; box-shadow:0 4px 15px rgba(0,0,0,.5); cursor:pointer; z-index:20; }
+    .modal { position:fixed; inset:0; background:rgba(0,0,0,.85); display:none; align-items:center; justify-content:center; padding:14px; z-index:30; }
+    .mbox { background:#1e293b; border:1px solid #475569; border-radius:12px; padding:14px; width:100%; max-width:440px; max-height:85vh; overflow-y:auto; }
+    .row { display:flex; justify-content:space-between; align-items:center; gap:6px; padding:6px 0; border-bottom:1px solid #334155; font-size:0.84rem; }
+  </style>
 </head>
 <body>
-
+  <div class="top">
     <h1>Catálogo DIPROSA</h1>
-    
-    <div class="grid">
-        
-            <div class="card">
-                <img src="" alt="" loading="lazy" onerror="this.src='https://via.placeholder.com/150?text=Sin+Imagen'">
-                <h3></h3>
-                <p class="precio">Q </p>
-            </div>
-            
-            <div class="card">
-                <img src="" alt="" loading="lazy" onerror="this.src='https://via.placeholder.com/150?text=Sin+Imagen'">
-                <h3></h3>
-                <p class="precio">Q </p>
-            </div>
-            
-            <div class="card">
-                <img src="" alt="" loading="lazy" onerror="this.src='https://via.placeholder.com/150?text=Sin+Imagen'">
-                <h3></h3>
-                <p class="precio">Q </p>
-            </div>
-            
-            <div class="card">
-                <img src="" alt="" loading="lazy" onerror="this.src='https://via.placeholder.com/150?text=Sin+Imagen'">
-                <h3></h3>
-                <p class="precio">Q </p>
-            </div>
-            
-            <div class="card">
-                <img src="" alt="" loading="lazy" onerror="this.src='https://via.placeholder.com/150?text=Sin+Imagen'">
-                <h3></h3>
-                <p class="precio">Q </p>
-            </div>
-            
-            <div class="card">
-                <img src="" alt="" loading="lazy" onerror="this.src='https://via.placeholder.com/150?text=Sin+Imagen'">
-                <h3></h3>
-                <p class="precio">Q </p>
-            </div>
-            
-            <div class="card">
-                <img src="" alt="" loading="lazy" onerror="this.src='https://via.placeholder.com/150?text=Sin+Imagen'">
-                <h3></h3>
-                <p class="precio">Q </p>
-            </div>
-            
-            <div class="card">
-                <img src="" alt="" loading="lazy" onerror="this.src='https://via.placeholder.com/150?text=Sin+Imagen'">
-                <h3></h3>
-                <p class="precio">Q </p>
-            </div>
-            
-            <div class="card">
-                <img src="" alt="" loading="lazy" onerror="this.src='https://via.placeholder.com/150?text=Sin+Imagen'">
-                <h3></h3>
-                <p class="precio">Q </p>
-            </div>
-            
-            <div class="card">
-                <img src="" alt="" loading="lazy" onerror="this.src='https://via.placeholder.com/150?text=Sin+Imagen'">
-                <h3></h3>
-                <p class="precio">Q </p>
-            </div>
-            
-            <div class="card">
-                <img src="" alt="" loading="lazy" onerror="this.src='https://via.placeholder.com/150?text=Sin+Imagen'">
-                <h3></h3>
-                <p class="precio">Q </p>
-            </div>
-            
+    <input id="q" placeholder="Buscar producto o código (ej. azucar, gelatina)..." oninput="filtrar()" />
+  </div>
+  <div class="grid" id="grid"></div>
+  <button class="wa" id="btnWa" onclick="verCar()">💬 Ver Pedido (0) — Q0.00</button>
+
+  <div class="modal" id="mod">
+    <div class="mbox">
+      <h3 style="margin:0 0 10px">Tu Pedido DIPROSA</h3>
+      <input id="cli" placeholder="Tu Nombre o Nombre de Tienda *" style="margin-bottom:8px" />
+      <input id="dir" placeholder="Dirección o Referencia de entrega" style="margin-bottom:10px" />
+      <div id="listaCar"></div>
+      <div style="margin:12px 0;font-weight:800;font-size:1.05rem;text-align:right">Total: <span id="tot">Q0.00</span></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn" style="background:#475569" onclick="q('mod').style.display='none'">Seguir viendo</button>
+        <button class="btn" style="background:#16a34a" onclick="enviarWa()">Enviar por WhatsApp</button>
+      </div>
     </div>
+  </div>
 
-    <!-- Botón de WhatsApp -->
-    <a href="https://wa.me/50248502382?text=Hola, me gustaría realizar un pedido del catálogo DIPROSA." class="whatsapp-btn" target="_blank" rel="noopener noreferrer">
-        💬 Pedir por WhatsApp
-    </a>
+  <script>
+    const TEL = "50248502382";
+    let prods = [], car = {};
+    const q = id => document.getElementById(id);
+    const fmt = n => "Q" + (Number(n)||0).toLocaleString("es-GT", {minimumFractionDigits:2, maximumFractionDigits:2});
+    const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
+    fetch("productos.json?ts=" + Date.now()).then(r => r.json()).then(d => { prods = Array.isArray(d) ? d : []; filtrar(); });
+
+    function filtrar() {
+      const pals = norm(q("q").value.trim()).split(/\s+/).filter(Boolean);
+      const list = (!pals.length ? prods : prods.filter(p => pals.every(w => norm((p.codigo||"")+" "+(p.nombre||p.producto||"")).includes(w)))).slice(0, 80);
+      q("grid").innerHTML = list.map((p, i) => {
+        const nom = p.nombre || p.producto || "";
+        const img = p.imagen || p.img || p.foto || "";
+        const pr = Number(p.precio) || 0;
+        const idx = prods.indexOf(p);
+        return `<div class="card">
+          <div>
+            ${img ? `<img src="${img}" onerror="this.style.display='none'">` : ""}
+            <div class="cod">${p.codigo || ""}</div>
+            <div class="nom">${nom}</div>
+          </div>
+          <div>
+            <div class="pre">${fmt(pr)}</div>
+            <button class="btn" onclick="add(${idx})">+ Agregar</button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    function add(idx) {
+      const p = prods[idx]; if (!p) return;
+      const k = p.codigo || (p.nombre || p.producto);
+      if (!car[k]) car[k] = { cod: p.codigo||"", nom: p.nombre||p.producto||"", pr: Number(p.precio)||0, cant: 0 };
+      car[k].cant++;
+      updBtn();
+    }
+
+    function updBtn() {
+      const items = Object.values(car);
+      const c = items.reduce((a, b) => a + b.cant, 0);
+      const t = items.reduce((a, b) => a + b.cant * b.pr, 0);
+      q("btnWa").textContent = `💬 Ver Pedido (${c}) — ${fmt(t)}`;
+    }
+
+    function verCar() {
+      const items = Object.values(car);
+      q("listaCar").innerHTML = items.map((x, i) => {
+        const k = Object.keys(car)[i];
+        return `<div class="row"><span>${x.cant}x ${x.nom}</span><strong>${fmt(x.cant*x.pr)} <button onclick="delete car['${k}'];updBtn();verCar()" style="background:#ef4444;color:#fff;border:none;border-radius:4px;padding:2px 6px">X</button></strong></div>`;
+      }).join("") || "<p style='color:#94a3b8'>Carrito vacío</p>";
+      q("tot").textContent = fmt(items.reduce((a, b) => a + b.cant * b.pr, 0));
+      q("mod").style.display = "flex";
+    }
+
+    function enviarWa() {
+      const items = Object.values(car), cli = q("cli").value.trim();
+      if (!items.length) return alert("Agrega productos primero.");
+      if (!cli) return alert("Escribe tu nombre o tienda.");
+      let txt = `*NUEVO PEDIDO DIPROSA*\n*Cliente:* ${cli}\n*Ref:* ${q("dir").value.trim() || "N/A"}\n\n`;
+      items.forEach(x => txt += `• ${x.cant}x [${x.cod}] ${x.nom} — ${fmt(x.cant * x.pr)}\n`);
+      txt += `\n*TOTAL: ${fmt(items.reduce((a, b) => a + b.cant * b.pr, 0))}*`;
+      window.open("https://wa.me" + TEL + "?text=" + encodeURIComponent(txt), "_blank");
+    }
+  </script>
 </body>
 </html>
