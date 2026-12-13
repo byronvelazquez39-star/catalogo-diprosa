@@ -140,7 +140,7 @@
       const ahora = new Date();
       const fecha = ahora.toLocaleDateString("es-GT", { timeZone: "America/Guatemala" });
       const hora = ahora.toLocaleTimeString("es-GT", { timeZone: "America/Guatemala", hour: "2-digit", minute: "2-digit", hour12: true });
-      const ANCHO = 28;
+            const ANCHO = 24;
       const sep = "-".repeat(ANCHO);
       const dbl = "=".repeat(ANCHO);
       const centrar = t => {
@@ -150,44 +150,41 @@
       const par = (izq, der) => {
         const d = String(der);
         const i = String(izq).slice(0, Math.max(1, ANCHO - d.length - 1));
-        return i + " ".repeat(Math.max(1, ANCHO - i.length - d.length)) + 
+        return i + " ".repeat(Math.max(1, ANCHO - i.length - d.length)) + d;
       };
-      const izq = (s, n) => String(s || "").slice(0, n).padEnd(n, " ");
-      const der = (s, n) => String(s || "").slice(0, n).padStart(n, " ");
 
       const out = [
         dbl,
         centrar("DIPROSA"),
-        centrar("COMPROBANTE DE PEDIDO"),
+        centrar("PEDIDO CONFIRMADO"),
         dbl,
-        `Fecha: ${fecha} ${hora}`,
-        `Vendedor: ${V}`,
+        `Fecha: ${fecha}`,
+        `Hora: ${hora}`,
+        `Asesor: ${V}`,
         `Cliente: ${cli}`,
         `NIT: CF`,
         `Ref: ${ref}`,
         sep,
-        `${izq("COD", 5)} ${der("CANT", 4)} ${der("PRECIO", 7)} ${der("SUBT", 9)}`,
+        par("CANT PRODUCTO", "SUBTOT"),
         sep
       ];
 
       items.forEach(x => {
-        const cod = izq(x.cod || "-", 5);
-        const cant = der(x.cant, 4);
-        const pre = der("Q" + Number(x.pr).toFixed(2), 7);
-        const sub = der("Q" + (x.cant * x.pr).toFixed(2), 9);
-        out.push(String(x.nom || "").toUpperCase().slice(0, ANCHO));
-        out.push(`${cod} ${cant} ${pre} ${sub}`);
+        const sub = "Q" + (x.cant * x.pr).toFixed(2);
+        const desc = String(x.nom || "").replace(/\s+/g, " ").trim().toUpperCase();
+        out.push(par(`${x.cant}x ${desc}`, sub));
       });
 
       out.push(sep);
-      out.push(par("ARTICULOS:", String(items.reduce((a, b) => a + b.cant, 0))));
-      out.push(par("TOTAL A PAGAR:", "Q" + total.toFixed(2)));
+      out.push(par("ARTICULOS", String(items.reduce((a, b) => a + b.cant, 0))));
+      out.push(par("TOTAL", "Q" + total.toFixed(2)));
       out.push(dbl);
       out.push(centrar("GRACIAS POR SU COMPRA"));
 
       const txt = "```\n" + out.join("\n") + "\n```";
       window.open("https://wa.me" + "/" + TEL + "?text=" + encodeURIComponent(txt), "_blank");
     }
+
 
   </script>
 </body>
