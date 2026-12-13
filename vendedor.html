@@ -4,8 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DIPROSA — Ruta</title>
-    <script>document.write('<scr'+'ipt src="https://cdn.jsd'+'elivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></scr'+'ipt>');</script>
-
+  <link id="i1" rel="icon" type="image/png"><link id="i2" rel="apple-touch-icon">
+  <script>(function(){const c=document.createElement("canvas");c.width=192;c.height=192;const x=c.getContext("2d");x.fillStyle="#000";x.fillRect(0,0,192,192);x.strokeStyle="#ff9800";x.lineWidth=10;x.strokeRect(5,5,182,182);x.fillStyle="#4ade80";x.font="900 62px Arial";x.textAlign="center";x.fillText("DIP",96,92);x.fillStyle="#fff";x.font="700 32px Arial";x.fillText("RUTA",96,145);const u=c.toDataURL();document.getElementById("i1").href=u;document.getElementById("i2").href=u;})();</script>
+  <script>document.write('<scr'+'ipt src="https://cdn.jsd'+'elivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></scr'+'ipt>');</script>
   <style>
     :root { --bg:#0f172a; --card:#1e293b; --txt:#f8fafc; --mut:#94a3b8; --pri:#2563eb; --ok:#22c55e; --bad:#ef4444; --brd:#334155; }
     * { box-sizing:border-box; }
@@ -14,19 +15,20 @@
     .box, .kpi { background:var(--card); border:1px solid var(--brd); border-radius:12px; padding:12px; margin-bottom:10px; }
     .top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
     .tabs, .kpis, .grid { display:grid; gap:8px; margin-bottom:10px; }
-    .tabs { grid-template-columns:1fr 1fr; }
+    .tabs { grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); }
     .kpis { grid-template-columns:repeat(auto-fit, minmax(135px, 1fr)); }
-    .grid { grid-template-columns:repeat(auto-fit, minmax(155px, 1fr)); align-items:end; }
+    .grid { grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); align-items:end; }
     label { display:block; font-size:0.75rem; color:var(--mut); margin-bottom:4px; font-weight:600; }
     input, select { width:100%; padding:9px 10px; border-radius:8px; border:1px solid #475569; background:var(--bg); color:var(--txt); font-size:0.88rem; }
     input[readonly] { color:#fde68a; font-weight:700; border-style:dashed; }
-    button { padding:9px 13px; border-radius:8px; border:none; font-weight:700; cursor:pointer; font-size:0.86rem; }
+    button { padding:9px 13px; border-radius:8px; border:none; font-weight:700; cursor:pointer; font-size:0.84rem; }
     .pri { background:var(--pri); color:#fff; }
     .sec { background:#334155; color:#fff; }
+    .wa { background:#16a34a; color:#fff; }
     .ocr { background:#0d9488; color:#fff; width:100%; margin-bottom:8px; }
     .del { background:rgba(239,68,68,.2); color:#fca5a5; padding:4px 8px; font-size:0.78rem; }
     .tab.on { background:var(--pri); color:#fff; }
-    .hide { display:none; }
+    .hide { display:none !important; }
     .ok { color:var(--ok); } .bad { color:var(--bad); } .off { text-decoration:line-through; opacity:.5; }
     table { width:100%; border-collapse:collapse; font-size:0.82rem; }
     th, td { padding:7px 6px; border-bottom:1px solid var(--brd); text-align:left; }
@@ -42,11 +44,15 @@
   <div class="app">
     <div class="box top">
       <div><strong id="vBadge">VENDEDOR: ---</strong></div>
-      <button class="sec" type="button" onclick="cargarTodo()">Actualizar</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="wa" type="button" onclick="compartir15()">📲 Catálogo 15 min</button>
+        <button class="sec" type="button" onclick="cargarTodo()">Actualizar</button>
+      </div>
     </div>
     <div class="tabs">
-      <button class="sec tab on" id="bTick" type="button" onclick="verTab(true)">Tickets y Avance</button>
-      <button class="sec tab" id="bPed" type="button" onclick="verTab(false)">Pedidos y Facturas</button>
+      <button class="sec tab on" id="bTick" type="button" onclick="verTab('tick')">Tickets y Avance</button>
+      <button class="sec tab" id="bPed" type="button" onclick="verTab('ped')">Pedidos y Facturas</button>
+      <button class="sec tab hide" id="bCen" type="button" onclick="verTab('cen')">⚙️ Central Estuardo</button>
     </div>
     <section id="sTick">
       <div class="kpis">
@@ -77,10 +83,10 @@
     <section id="sPed" class="hide">
       <div class="box">
         <div class="grid">
+          <div id="boxAsig" class="hide"><label>Asignar a Vendedor (Central)</label><select id="vAsig"><option value="ESTUARDO">ESTUARDO</option><option value="JORGE">JORGE</option><option value="ELEAZAR">ELEAZAR</option><option value="CRISTIAN">CRISTIAN</option><option value="JOSE">JOSE</option></select></div>
           <div><label>Tipo Comprobante</label><select id="tDocPed" onchange="toggleNit()"><option value="TICKET">Ticket (CF)</option><option value="FACTURA">Factura con NIT</option></select></div>
           <div id="boxNit" class="hide"><label>NIT del Cliente *</label><input id="nitPed" placeholder="Ej. 1234567-8" /></div>
           <div><label>No. Tiquete / Factura</label><input id="numPed" placeholder="Opcional (ej. 18090)" /></div>
-          <div><label>Cliente Guardado</label><select id="sCli" onchange="usarCli()"><option value="">-- Seleccionar --</option></select></div>
           <div><label>Tienda / Cliente *</label><input id="nCli" placeholder="Nombre tienda o cliente" /></div>
           <div><label>Referencia Reparto</label><input id="rCli" placeholder="Dirección o seña" /></div>
         </div>
@@ -105,28 +111,48 @@
         <div id="stPed" style="margin-top:8px;font-size:.82rem"></div>
       </div>
     </section>
+
+    <section id="sCen" class="hide">
+      <div class="box">
+        <strong style="color:#fb923c">⚙️ Control Exclusivo Central Estuardo — Agregar / Editar / Eliminar Producto</strong>
+        <div class="grid" style="margin-top:10px">
+          <div><label>Código</label><input id="cCod" placeholder="Ej. 2050" /></div>
+          <div><label>Nombre del Producto *</label><input id="cNom" placeholder="Descripción completa" /></div>
+          <div><label>Precio (Q) *</label><input id="cPre" type="number" step="0.01" placeholder="Ej. 45.00" /></div>
+          <div><button class="pri" style="width:100%" type="button" onclick="guardarProdCen()">Guardar / Actualizar</button></div>
+          <div><button class="del" style="width:100%;padding:9px" type="button" onclick="eliminarProdCen()">🗑️ Eliminar Producto</button></div>
+        </div>
+        <div id="stCen" style="margin-top:8px;font-size:.82rem"></div>
+      </div>
+    </section>
   </div>
   <script>
     const p0 = "https://script.";
     const p1 = "google" + ".com/macros/s/";
-    const p2 = "AKfycbzCYMAReXpWltKDLRBvRfs48MJnAnSDJhmVIDo2cyehdGQT6h064TtOxMmuijr2RQuM";
+    const p2 = "AKfycbxvGY1BBL-UFVdy0lSrsrrhfzNqxuhdbKuZJFGbpdcMfAyeOwIJr1As5dTOGg5-b1Fc";
     const API = p0 + p1 + p2 + "/exec";
 
     const VEND = (new URLSearchParams(location.search).get("v") || "VENDEDOR").toUpperCase().trim();
-    let prods = [], filt = [], clis = [], carrito = [], prodActual = null, ocrLineas = [], ocrCliente = "";
+    const ES_CENTRAL = (VEND === "ESTUARDO");
+    let prods = [], filt = [], carrito = [], prodActual = null;
     const q = id => document.getElementById(id);
     const fmt = n => "Q" + (Number(n)||0).toLocaleString("es-GT", {minimumFractionDigits:2, maximumFractionDigits:2});
     const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
     document.addEventListener("DOMContentLoaded", () => {
-      q("vBadge").textContent = "VENDEDOR: " + VEND;
+      q("vBadge").textContent = (ES_CENTRAL ? "CENTRAL: " : "VENDEDOR: ") + VEND;
       q("fFecha").value = new Date().toISOString().slice(0,10);
+      if (ES_CENTRAL) { q("bCen").classList.remove("hide"); q("boxAsig").classList.remove("hide"); }
       cargarTodo();
     });
 
     function verTab(t) {
-      q("sTick").classList.toggle("hide", !t); q("sPed").classList.toggle("hide", t);
-      q("bTick").classList.toggle("on", t); q("bPed").classList.toggle("on", !t);
+      q("sTick").classList.toggle("hide", t !== "tick");
+      q("sPed").classList.toggle("hide", t !== "ped");
+      q("sCen").classList.toggle("hide", t !== "cen");
+      q("bTick").classList.toggle("on", t === "tick");
+      q("bPed").classList.toggle("on", t === "ped");
+      q("bCen").classList.toggle("on", t === "cen");
     }
 
     function toggleNit() {
@@ -135,26 +161,28 @@
       if (!esFact) q("nitPed").value = "";
     }
 
-    async function cargarTodo() {
-      q("stTick").textContent = "Cargando catálogo...";
+    async function compartir15() {
       try {
-        const rp = await fetch("productos.json?ts=" + Date.now());
-        const lp = await rp.json();
-        if (Array.isArray(lp)) { prods = lp; filtrar(); }
-      } catch (e) {}
+        const r = await fetch(API + "?modo=firmar&v=" + encodeURIComponent(VEND));
+        const d = await r.json();
+        const base = location.href.split("vendedor.html")[0];
+        const link = `${base}?t=${d.t}&v=${encodeURIComponent(d.v)}&s=${d.s}`;
+        const msg = `Hola, te comparto nuestro *Catálogo DIPROSA* (enlace válido por 15 minutos):\n${link}`;
+        window.open("https://wa.me" + "/?text=" + encodeURIComponent(msg), "_blank");
+      } catch (e) { alert("Error generando enlace temporal."); }
+    }
 
+    async function cargarTodo() {
+      q("stTick").textContent = "Sincronizando con nube...";
       try {
+        const rp = await fetch(API + "?modo=catalogo&rol=vendedor&ts=" + Date.now());
+        const dp = await rp.json();
+        if (Array.isArray(dp.productos)) { prods = dp.productos; filtrar(); }
         const res = await fetch(API + "?vendedor=" + encodeURIComponent(VEND) + "&ts=" + Date.now());
         const d = await res.json();
         pintarTickets(d);
-        if (Array.isArray(d.clientes)) {
-          clis = d.clientes.filter(c => !c.vendedor || String(c.vendedor).toUpperCase().trim() === VEND);
-          q("sCli").innerHTML = `<option value="">-- Clientes (${clis.length}) --</option>` + clis.map((c,i) => `<option value="${i}">${c.nombre_negocio || c.nombre || ""}</option>`).join("");
-        }
-        q("stTick").innerHTML = `<span class="ok">Sincronizado (${prods.length} productos).</span>`;
-      } catch (e) {
-        q("stTick").innerHTML = `<span class="bad">Catálogo listo (${prods.length}), pero sin conexión.</span>`;
-      }
+        q("stTick").innerHTML = `<span class="ok">Sincronizado (${prods.length} productos privados).</span>`;
+      } catch (e) { q("stTick").innerHTML = `<span class="bad">Sin conexión.</span>`; }
     }
 
     function pintarTickets(d) {
@@ -171,74 +199,46 @@
     }
 
     async function leerFoto(ev) {
-      const file = ev.target.files[0];
-      if (!file) return;
+      const file = ev.target.files[0]; if (!file) return;
       q("stOcr").textContent = "Leyendo comprobante Factoa...";
-      ocrLineas = []; ocrCliente = "";
       try {
         const { data: { text } } = await Tesseract.recognize(file, "spa");
-        const mNum = text.match(/Tiquete(?:\s+Venta)?\s*#\s*0*(\d+)/i) || text.match(/(?:No|Numero)\.?\s*[:#]?\s*0*(\d{4,})/i);
+        const mNum = text.match(/Tiquete(?:\s+Venta)?\s*#\s*0*(\d+)/i);
         const mTot = text.match(/Total(?:\s+a)?\s+Pagar\s*:\s*Q\.?\s*([\d,]+\.\d{2})/i);
         const mHora = text.match(/Hora\s*:\s*(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i);
-        const mFec = text.match(/Fecha\s*:\s*(\d{2})\/(\d{2})\/(\d{4})/i);
-        const mNit = text.match(/NIT\s*:\s*([A-Z0-9-]+)/i);
-        const mRec = text.match(/Receptor\s*:\s*(.+)/i);
-
         if (mNum) q("nTick").value = mNum[1];
         if (mTot) q("tTick").value = mTot[1].replace(/,/g, "");
         if (mHora) q("fHora").value = mHora[1];
-        if (mFec) q("fFecha").value = `${mFec[3]}-${mFec[2]}-${mFec[1]}`;
-        if (mNit && mNit[1].toUpperCase() !== "CF") { q("tDocOcr").value = "FACTURA"; q("nitOcr").value = mNit[1]; }
-        if (mRec) ocrCliente = mRec[1].replace(/^CF\s*-\s*/i, "").trim();
-
-        text.split("\n").forEach(ln => {
-          const mProd = ln.match(/^(\d+(?:\.\d+)?)\s+(.+?)\s+Q\.?\s*([\d,]+\.\d{2})\s+Q\.?\s*([\d,]+\.\d{2})$/);
-          if (mProd) {
-            ocrLineas.push({ codigo: "", cantidad: Number(mProd[1]), producto: mProd[2].trim(), precio: Number(mProd[3].replace(/,/g,"")), subtotal: Number(mProd[4].replace(/,/g,"")) });
-          }
-        });
-        q("stOcr").textContent = `Lectura lista${ocrLineas.length ? ` (${ocrLineas.length} productos detectados)` : ""}. Verifica y toca Guardar Ticket.`;
-      } catch (e) {
-        q("stOcr").textContent = "No se pudo leer la imagen, ingresa los datos manualmente.";
-      }
+        q("stOcr").textContent = "Lectura lista. Verifica y toca Guardar Ticket.";
+      } catch (e) { q("stOcr").textContent = "No se pudo leer la imagen."; }
     }
 
     function filtrar() {
       const palabras = norm(q("qProd").value.trim()).split(/\s+/).filter(Boolean);
-      filt = !palabras.length ? prods.slice(0, 60) : prods.filter(p => {
-        const texto = norm((p.codigo || "") + " " + (p.nombre || p.producto || ""));
-        return palabras.every(pal => texto.includes(pal));
-      });
+      filt = !palabras.length ? prods.slice(0, 60) : prods.filter(p => palabras.every(pal => norm((p.codigo||"")+" "+(p.nombre||"")).includes(pal)));
       q("cntProd").textContent = !palabras.length ? prods.length : filt.length;
       q("listaProd").innerHTML = filt.slice(0, 80).map((p, i) => `
         <div class="item-prod" id="it_${i}" onclick="elegirProd(${i})">
-          <div class="item-nom"><span class="item-cod">${p.codigo || ''}</span> ${p.nombre || p.producto || ''}</div>
+          <div class="item-nom"><span class="item-cod">${p.codigo || ''}</span> ${p.nombre || ''}</div>
           <div class="item-pre">${fmt(p.precio)}</div>
         </div>
-      `).join("") || `<div style="padding:10px;color:#94a3b8;font-size:.82rem">Sin resultados</div>`;
+      `).join("") || `<div style="padding:10px;color:#94a3b8">Sin resultados</div>`;
     }
 
     function elegirProd(i) {
-      prodActual = filt[i];
-      if (!prodActual) return;
+      prodActual = filt[i]; if (!prodActual) return;
       document.querySelectorAll(".item-prod").forEach(el => el.classList.remove("sel"));
-      const el = q("it_" + i); if (el) el.classList.add("sel");
-      q("selNom").value = (prodActual.codigo ? prodActual.codigo + " · " : "") + (prodActual.nombre || prodActual.producto || "");
+      if (q("it_" + i)) q("it_" + i).classList.add("sel");
+      q("selNom").value = (prodActual.codigo ? prodActual.codigo + " · " : "") + prodActual.nombre;
       q("pUnit").value = (Number(prodActual.precio) || 0).toFixed(2);
-    }
-
-    function usarCli() {
-      const c = clis[q("sCli").value];
-      if (!c) return;
-      q("nCli").value = c.nombre_negocio || c.nombre || "";
-      q("rCli").value = c.referencia_piloto || c.referencia || "";
+      if (ES_CENTRAL) { q("cCod").value = prodActual.codigo || ""; q("cNom").value = prodActual.nombre || ""; q("cPre").value = (Number(prodActual.precio)||0).toFixed(2); }
     }
 
     function addItem() {
       const cant = Number(q("cProd").value) || 0;
       if (!prodActual || cant < 1) return;
       const pr = Number(prodActual.precio) || 0;
-      carrito.push({ codigo: prodActual.codigo||"", producto: prodActual.nombre||prodActual.producto||"", cantidad: cant, precio: pr, subtotal: pr * cant });
+      carrito.push({ codigo: prodActual.codigo||"", producto: prodActual.nombre||"", cantidad: cant, precio: pr, subtotal: pr * cant });
       pintarCar();
       prodActual = null; q("qProd").value = ""; q("selNom").value = ""; q("pUnit").value = "0.00"; q("cProd").value = "";
       filtrar(); q("qProd").focus();
@@ -246,7 +246,8 @@
 
     function pintarCar() {
       q("totPed").textContent = fmt(carrito.reduce((a,b) => a + b.subtotal, 0));
-      q("tbCar").innerHTML = carrito.map((x,i) => `<tr><td>${x.codigo}</td><td>${x.producto}</td><td>${x.cantidad}</td><td>${fmt(x.precio)}</td><td>${fmt(x.subtotal)}</td><td><button class="del" onclick="carrito.splice(${i},1);pintarCar()">X</button></td></tr>`).join("");
+
+        q("tbCar").innerHTML = carrito.map((x,i) => `<tr><td>${x.codigo}</td><td>${x.producto}</td><td>${x.cantidad}</td><td>${fmt(x.precio)}</td><td>${fmt(x.subtotal)}</td><td><button class="del" onclick="carrito.splice(${i},1);pintarCar()">X</button></td></tr>`).join("");
     }
 
     async function postApi(body) {
@@ -255,35 +256,46 @@
 
     async function enviarTicket(e) {
       e.preventDefault();
-      await postApi({
-        accion:"guardar_ticket", vendedor:VEND, numero:q("nTick").value.trim(),
-        fecha:q("fFecha").value, hora:q("fHora").value.trim(), total:Number(q("tTick").value),
-        tipo_doc:q("tDocOcr").value, nit:q("nitOcr").value.trim() || "CF",
-        cliente:ocrCliente, lineas:ocrLineas
-      });
+      await postApi({ accion:"guardar_ticket", vendedor:VEND, numero:q("nTick").value.trim(), fecha:q("fFecha").value, hora:q("fHora").value.trim(), total:Number(q("tTick").value) });
       q("fTick").reset(); q("fFecha").value = new Date().toISOString().slice(0,10);
-      ocrLineas = []; ocrCliente = ""; q("stOcr").textContent = "";
       setTimeout(cargarTodo, 1200);
     }
 
-    async function anular(numero) {
-      await postApi({ accion:"anular_ticket", vendedor:VEND, numero });
-      setTimeout(cargarTodo, 1200);
-    }
+    async function anular(numero) { await postApi({ accion:"anular_ticket", vendedor:VEND, numero }); setTimeout(cargarTodo, 1200); }
 
     async function enviarPed() {
-      const tipo = q("tDocPed").value;
-      const nit = q("nitPed").value.trim();
-      if (tipo === "FACTURA" && !nit) { alert("Ingresa el NIT del cliente para Factura."); return; }
-      if (!q("nCli").value.trim() || !carrito.length) { alert("Ingresa el cliente y agrega productos."); return; }
+      const tipo = q("tDocPed").value, nit = q("nitPed").value.trim();
+      if (tipo === "FACTURA" && !nit) return alert("Ingresa el NIT para Factura.");
+      if (!q("nCli").value.trim() || !carrito.length) return alert("Ingresa el cliente y productos.");
+      const vendDestino = ES_CENTRAL ? q("vAsig").value : VEND;
       await postApi({
-        accion:"guardar_pedido", vendedor:VEND, cliente:q("nCli").value.trim(),
+        accion:"guardar_pedido", vendedor:vendDestino, cliente:q("nCli").value.trim(),
         referencia:q("rCli").value.trim(), tipo_doc:tipo, nit: tipo === "FACTURA" ? nit : "CF",
         no_ticket:q("numPed").value.trim(), total:carrito.reduce((a,b)=>a+b.subtotal,0), lineas:carrito
       });
-      carrito = []; pintarCar(); q("stPed").innerHTML = `<span class="ok">Venta registrada correctamente.</span>`;
+      carrito = []; pintarCar(); q("stPed").innerHTML = `<span class="ok">Venta registrada a ${vendDestino}.</span>`;
+      setTimeout(cargarTodo, 1200);
+    }
+
+    async function guardarProdCen() {
+      if (!ES_CENTRAL) return;
+      const nom = q("cNom").value.trim(), pre = Number(q("cPre").value);
+      if (!nom || pre <= 0) return alert("Ingresa nombre y precio.");
+      await postApi({ accion:"guardar_producto", autorizado:VEND, codigo:q("cCod").value.trim(), nombre:nom, precio:pre });
+      q("stCen").innerHTML = `<span class="ok">Producto guardado/actualizado.</span>`;
+      setTimeout(cargarTodo, 1200);
+    }
+
+    async function eliminarProdCen() {
+      if (!ES_CENTRAL) return;
+      const cod = q("cCod").value.trim(), nom = q("cNom").value.trim();
+      if (!cod && !nom) return alert("Escribe o selecciona el producto a eliminar.");
+      if (!confirm("¿Seguro que deseas eliminar este producto del catálogo?")) return;
+      await postApi({ accion:"eliminar_producto", autorizado:VEND, codigo:cod, nombre:nom });
+      q("stCen").innerHTML = `<span class="bad">Producto eliminado.</span>`;
       setTimeout(cargarTodo, 1200);
     }
   </script>
 </body>
 </html>
+    
