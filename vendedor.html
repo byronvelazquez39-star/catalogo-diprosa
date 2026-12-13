@@ -133,7 +133,8 @@
     const API = p0 + p1 + p2 + "/exec";
 
     const VEND = (new URLSearchParams(location.search).get("v") || "VENDEDOR").toUpperCase().trim();
-    const ES_CENTRAL = (VEND === "ESTUARDO");
+    const ES_CENTRAL = (VEND === "ESTUARDO" || VEND === "STUARDO");
+
     let prods = [], filt = [], carrito = [], prodActual = null;
     const q = id => document.getElementById(id);
     const fmt = n => "Q" + (Number(n)||0).toLocaleString("es-GT", {minimumFractionDigits:2, maximumFractionDigits:2});
