@@ -162,10 +162,13 @@
         return lines.length ? lines : [""];
       };
 
-      const filas = items.map((x, idx) => {
-        const descLines = wrap(x.nom, 630);
-        return { n: idx + 1, cant: x.cant, descLines, pr: Number(x.pr), sub: x.cant * x.pr, h: Math.max(38, descLines.length * 25 + 14) };
+            const filas = items.map((x, idx) => {
+        const pr = Number(x.pr);
+        const lineaInicio = `${x.cant} x Q${pr.toFixed(2)}  ${x.nom}`;
+        const descLines = wrap(lineaInicio, 780);
+        return { n: idx + 1, cant: x.cant, descLines, pr, sub: x.cant * pr, h: Math.max(38, descLines.length * 25 + 14) };
       });
+
       const tablaH = 38 + filas.reduce((a, f) => a + f.h, 0);
       const H = Math.max(820, 390 + tablaH + 250);
 
@@ -219,12 +222,10 @@
       ctx.fillRect(M, y, CW, 38);
       ctx.fillStyle = "#ffffff";
       ctx.font = "bold 18px Arial, sans-serif";
-      ctx.fillText("#", M + 14, y + 25);
-      ctx.fillText("Cant", M + 68, y + 25);
-      ctx.fillText("Detalle", M + 150, y + 25);
-      ctx.fillText("B/S", M + 805, y + 25);
+            ctx.fillText("#", M + 14, y + 25);
+      ctx.fillText("Cant x Precio / Detalle", M + 68, y + 25);
+      ctx.fillText("B/S", M + 930, y + 25);
       ctx.textAlign = "right";
-      ctx.fillText("P.Unit", M + 975, y + 25);
       ctx.fillText("Total", W - M - 16, y + 25);
       ctx.textAlign = "left";
       y += 38;
@@ -236,16 +237,15 @@
         ctx.fillStyle = "#111827";
         ctx.font = "18px Arial, sans-serif";
         ctx.fillText(String(f.n), M + 14, y + 26);
-        ctx.fillText(String(f.cant), M + 74, y + 26);
-        f.descLines.forEach((ln, li) => ctx.fillText(ln, M + 150, y + 26 + li * 25));
-        ctx.fillText("B", M + 812, y + 26);
+        f.descLines.forEach((ln, li) => ctx.fillText(ln, M + 68, y + 26 + li * 25));
+        ctx.fillText("B", M + 936, y + 26);
         ctx.textAlign = "right";
-        ctx.fillText(f.pr.toFixed(2), M + 975, y + 26);
         ctx.font = "bold 18px Arial, sans-serif";
-        ctx.fillText(f.sub.toFixed(2), W - M - 16, y + 26);
+        ctx.fillText(`Q${f.sub.toFixed(2)}`, W - M - 16, y + 26);
         ctx.textAlign = "left";
         y += f.h;
       });
+
 
       const bx = 760, bw = W - M - bx;
       y += 14;
