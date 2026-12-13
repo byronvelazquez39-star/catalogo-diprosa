@@ -110,8 +110,9 @@
       let txt = `*NUEVO PEDIDO DIPROSA*\n*Cliente:* ${cli}\n*Ref:* ${q("dir").value.trim() || "N/A"}\n\n`;
       items.forEach(x => txt += `• ${x.cant}x [${x.cod}] ${x.nom} — ${fmt(x.cant * x.pr)}\n`);
       txt += `\n*TOTAL: ${fmt(items.reduce((a, b) => a + b.cant * b.pr, 0))}*`;
-      window.open("https://wa.me" + TEL + "?text=" + encodeURIComponent(txt), "_blank");
+            window.open("https://wa.me" + "/" + TEL + "?text=" + encodeURIComponent(txt), "_blank");
     }
   </script>
 </body>
 </html>
+
