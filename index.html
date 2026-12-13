@@ -9,10 +9,14 @@
   <style>
     * { box-sizing:border-box; }
     body { margin:0; font-family:system-ui,sans-serif; background:#0f172a; color:#f8fafc; padding:12px 12px 90px; }
-    .top { position:sticky; top:0; background:#0f172a; padding:8px 0 12px; z-index:10; border-bottom:1px solid #334155; }
+    .top { position:sticky; top:0; background:#0f172a; padding:8px 0 10px; z-index:10; border-bottom:1px solid #334155; }
     h1 { margin:0 0 8px; text-align:center; color:#facc15; font-size:1.3rem; }
+    .busc { position:relative; display:flex; align-items:center; }
+    .busc span { position:absolute; left:11px; font-size:1rem; pointer-events:none; }
+    .busc input { padding-left:34px; }
     input { width:100%; padding:10px; border-radius:8px; border:1px solid #475569; background:#1e293b; color:#fff; font-size:0.95rem; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(155px, 1fr)); gap:10px; margin-top:12px; }
+    .cnt { font-size:0.75rem; color:#94a3b8; margin-top:5px; text-align:right; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(155px, 1fr)); gap:10px; margin-top:10px; }
     .card { background:#1e293b; border:1px solid #334155; border-radius:10px; padding:10px; display:flex; flex-direction:column; justify-content:space-between; }
     .card img { width:100%; height:110px; object-fit:contain; background:#fff; border-radius:6px; margin-bottom:8px; }
     .cod { font-size:0.72rem; color:#93c5fd; font-weight:700; }
@@ -28,7 +32,11 @@
 <body>
   <div class="top">
     <h1>Catálogo DIPROSA</h1>
-    <input id="q" placeholder="Buscar producto o código (ej. azucar, gelatina)..." oninput="filtrar()" />
+    <div class="busc">
+      <span>🔍</span>
+      <input id="q" placeholder="Buscar producto o código (ej. azucar, gelatina)..." oninput="filtrar()" />
+    </div>
+    <div class="cnt" id="cnt">Cargando productos...</div>
   </div>
   <div class="grid" id="grid"></div>
   <button class="wa" id="btnWa" onclick="verCar()">💬 Ver Pedido (0) — Q0.00</button>
@@ -58,8 +66,10 @@
 
     function filtrar() {
       const pals = norm(q("q").value.trim()).split(/\s+/).filter(Boolean);
-      const list = (!pals.length ? prods : prods.filter(p => pals.every(w => norm((p.codigo||"")+" "+(p.nombre||p.producto||"")).includes(w)))).slice(0, 80);
-      q("grid").innerHTML = list.map((p, i) => {
+      const encontrados = !pals.length ? prods : prods.filter(p => pals.every(w => norm((p.codigo||"")+" "+(p.nombre||p.producto||"")).includes(w)));
+      q("cnt").textContent = !pals.length ? `Catálogo completo: ${prods.length} productos` : `${encontrados.length} encontrados de ${prods.length}`;
+      const list = encontrados.slice(0, 300);
+      q("grid").innerHTML = list.map(p => {
         const nom = p.nombre || p.producto || "";
         const img = p.imagen || p.img || p.foto || "";
         const pr = Number(p.precio) || 0;
@@ -110,9 +120,8 @@
       let txt = `*NUEVO PEDIDO DIPROSA*\n*Cliente:* ${cli}\n*Ref:* ${q("dir").value.trim() || "N/A"}\n\n`;
       items.forEach(x => txt += `• ${x.cant}x [${x.cod}] ${x.nom} — ${fmt(x.cant * x.pr)}\n`);
       txt += `\n*TOTAL: ${fmt(items.reduce((a, b) => a + b.cant * b.pr, 0))}*`;
-            window.open("https://wa.me" + "/" + TEL + "?text=" + encodeURIComponent(txt), "_blank");
+      window.open("https://wa.me" + "/" + TEL + "?text=" + encodeURIComponent(txt), "_blank");
     }
   </script>
 </body>
 </html>
-
