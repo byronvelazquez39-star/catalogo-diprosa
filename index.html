@@ -124,23 +124,68 @@
       q("mod").style.display = "flex";
     }
 
-    async function enviarWa() {
+        async function enviarWa() {
       const items = Object.values(car), cli = q("cli").value.trim();
       if (!items.length) return alert("Agrega productos primero.");
       if (!cli) return alert("Escribe tu nombre o tienda.");
+      const ref = q("dir").value.trim() || "N/A";
       const total = items.reduce((a, b) => a + b.cant * b.pr, 0);
       const lineas = items.map(x => ({ codigo: x.cod, producto: x.nom, cantidad: x.cant, precio: x.pr, subtotal: x.cant * x.pr }));
 
       await fetch(API, {
         method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ accion: "guardar_pedido", vendedor: V, cliente: cli, referencia: q("dir").value.trim(), tipo_doc: "TICKET", nit: "CF", total, lineas })
+        body: JSON.stringify({ accion: "guardar_pedido", vendedor: V, cliente: cli, referencia: ref, tipo_doc: "TICKET", nit: "CF", total, lineas })
       });
 
-      let txt = `*NUEVO PEDIDO DIPROSA*\n*Vendedor:* ${V}\n*Cliente:* ${cli}\n*Ref:* ${q("dir").value.trim() || "N/A"}\n\n`;
-      items.forEach(x => txt += `• ${x.cant}x [${x.cod}] ${x.nom} — ${fmt(x.cant * x.pr)}\n`);
-      txt += `\n*TOTAL: ${fmt(total)}*`;
+      const ahora = new Date();
+      const fecha = ahora.toLocaleDateString("es-GT", { timeZone: "America/Guatemala" });
+      const hora = ahora.toLocaleTimeString("es-GT", { timeZone: "America/Guatemala", hour: "2-digit", minute: "2-digit", hour12: true });
+      const ANCHO = 32;
+      const sep = "-".repeat(ANCHO);
+      const dbl = "=".repeat(ANCHO);
+      const centrar = t => {
+        const s = String(t || "").slice(0, ANCHO);
+        return " ".repeat(Math.max(0, Math.floor((ANCHO - s.length) / 2))) + s;
+      };
+      const par = (izq, der) => {
+        const d = String(der);
+        const i = String(izq).slice(0, Math.max(1, ANCHO - d.length - 1));
+        return i + " ".repeat(Math.max(1, ANCHO - i.length - d.length)) + d;
+      };
+
+      const out = [
+        dbl,
+        centrar("DIPROSA"),
+        centrar("COMPROBANTE DE PEDIDO"),
+        dbl,
+        `Fecha: ${fecha} ${hora}`,
+        `Vendedor: ${V}`,
+        `Cliente: ${cli}`,
+        `NIT: CF`,
+        `Ref: ${ref}`,
+        sep,
+        par("CANT DESCRIPCION", "SUBTOTAL"),
+        sep
+      ];
+
+      items.forEach(x => {
+        const sub = "Q" + (x.cant * x.pr).toFixed(2);
+        const unit = "Q" + Number(x.pr).toFixed(2);
+        const nombre = `[${x.cod}] ${x.nom}`.toUpperCase().slice(0, ANCHO);
+        out.push(nombre);
+        out.push(par(` ${x.cant} x ${unit}`, sub));
+      });
+
+      out.push(sep);
+      out.push(par("ARTICULOS:", String(items.reduce((a, b) => a + b.cant, 0))));
+      out.push(par("TOTAL A PAGAR:", "Q" + total.toFixed(2)));
+      out.push(dbl);
+      out.push(centrar("GRACIAS POR SU COMPRA"));
+
+      const txt = "```\n" + out.join("\n") + "\n```";
       window.open("https://wa.me" + "/" + TEL + "?text=" + encodeURIComponent(txt), "_blank");
     }
+
   </script>
 </body>
 </html>
