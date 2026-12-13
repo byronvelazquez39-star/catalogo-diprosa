@@ -300,18 +300,49 @@
       await postApi({ accion:"eliminar_producto", autorizado:VEND, codigo:cod, nombre:nom });
       q("stCen").innerHTML = `<span class="bad">Producto eliminado.</span>`;
       setTimeout(cargarTodo, 1200);
-    }
         (() => {
       const inp = document.getElementById("qHist");
       const sec = inp ? inp.closest("section") : null;
       const tb = sec ? sec.querySelector("tbody") : null;
       if (!inp || !tb) return;
 
+      inp.placeholder = "Ej: watzaap 13/12/2026, factoa 10/12/2026 o cliente...";
+
+      const info = document.createElement("div");
+      info.style.cssText = "font-size:.82rem;color:#38bdf8;margin-bottom:6px;font-weight:bold";
+      inp.insertAdjacentElement("afterend", info);
+
       const filtrar = () => {
-        const q = inp.value.trim().toLowerCase();
+        const palabras = inp.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        const esWa = palabras.some(w => ["whatsapp", "watzaap", "watzap", "wasap", "wa"].includes(w));
+        const esFac = palabras.some(w => ["factoa", "vendedor", "ticket"].includes(w));
+        const resto = palabras.filter(w => !["whatsapp", "watzaap", "watzap", "wasap", "wa", "factoa", "vendedor", "ticket"].includes(w));
+
+        let suma = 0, vis = 0;
         tb.querySelectorAll("tr").forEach(tr => {
-          tr.style.display = !q || tr.innerText.toLowerCase().includes(q) ? "" : "none";
+          const celdas = [...tr.querySelectorAll("td")];
+          const acc = (celdas[3]?.innerText || "").trim().toLowerCase();
+          const esPedido = acc === "pedido";
+          const texto = tr.innerText.toLowerCase();
+
+          let mostrar = true;
+          if (esWa && !esFac) mostrar = esPedido;
+          else if (esFac && !esWa) mostrar = !esPedido;
+          if (mostrar && resto.length) {
+            mostrar = resto.every(w => texto.includes(w));
+          }
+
+          tr.style.display = mostrar ? "" : "none";
+          if (mostrar) {
+            vis++;
+            const m = parseFloat((celdas[2]?.innerText || "0").replace(/[^0-9.-]/g, ""));
+            if (!isNaN(m)) suma += m;
+          }
         });
+
+        info.textContent = palabras.length
+          ? `Filtrado: ${vis} registro(s) — Total: Q${suma.toLocaleString("es-GT", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+          : "";
       };
 
       inp.addEventListener("input", filtrar);
@@ -348,12 +379,13 @@
           }
           body.innerHTML = `<table><thead><tr><th>Cant</th><th>Producto</th><th>Sub</th></tr></thead><tbody>${lista.map(x => `<tr><td>${x.cantidad || x.cant || 1}</td><td>${x.producto || x.nom || ""}</td><td>Q${Number(x.subtotal || x.sub || 0).toFixed(2)}</td></tr>`).join("")}</tbody></table>`;
         } catch {
-          body.textContent = "Resumen cargado. Para ver cada artículo por fila aquí mismo, falta habilitar modo=detalle en doGet de Apps Script (mientras tanto están en la pestaña Pedidos de Google Sheets).";
+          body.textContent = "Resumen cargado. Revisa el desglose completo en la pestaña Pedidos de Google Sheets.";
         }
       });
     })();
-
   </script>
 </body>
 </html>
+
+
     
