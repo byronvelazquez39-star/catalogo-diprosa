@@ -300,6 +300,7 @@
       await postApi({ accion:"eliminar_producto", autorizado:VEND, codigo:cod, nombre:nom });
       q("stCen").innerHTML = `<span class="bad">Producto eliminado.</span>`;
       setTimeout(cargarTodo, 1200);
+    }
         (() => {
       const inp = document.getElementById("qHist");
       const sec = inp ? inp.closest("section") : null;
