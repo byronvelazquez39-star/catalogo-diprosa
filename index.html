@@ -326,6 +326,10 @@ ${x.nom}</span><strong>${fmt(x.cant*x.pr)} <button onclick="delete car['${k}'];u
         <div style="max-width:520px;margin:0 auto;background:#fff;border-radius:12px;padding:14px;font-family:Arial,sans-serif;">
           <h3 style="margin:0 0 8px;font-size:16px;color:#16243e;">Comprobante listo — ${cli} (Q${total.toFixed(2)})</h3>
           <img src="${urlImg}" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:10px;">
+                  <div style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b;border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:.84rem;line-height:1.35">
+          <strong>👉 Paso final:</strong> Toca el botón verde <strong>Enviar imagen WA</strong> para mandarnos tu comprobante por WhatsApp y confirmar tu entrega. <em>(Si deseas copia en tu teléfono, toca primero <strong>Guardar PNG</strong>).</em>
+        </div>
+
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
             <button id="btn-compartir" style="padding:10px;background:#16a34a;color:#fff;border:0;border-radius:8px;font-weight:bold;">Enviar imagen WA</button>
             <a href="${urlImg}" download="${archivo.name}" style="padding:10px;background:#16243e;color:#fff;text-decoration:none;text-align:center;border-radius:8px;font-weight:bold;">Guardar PNG</a>
