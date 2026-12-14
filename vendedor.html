@@ -196,7 +196,8 @@
         const d = await r.json();
         const base = location.href.split("vendedor.html")[0];
         const link = `${base}?t=${d.t}&v=${encodeURIComponent(d.v)}&s=${d.s}`;
-        const msg = `Hola, te comparto nuestro *Catálogo DIPROSA* (enlace válido por 15 minutos):\n${link}`;
+              const msg = `Hola 👋 Te comparto nuestro *Catálogo DIPROSA* (este enlace dura 15 minutos):\n\n🔗 ${link}\n\n*¿Cómo hacer tu pedido en 3 pasos?*\n1️⃣ Busca tus productos y toca *Agregar*.\n2️⃣ Toca abajo el botón verde *Ver Pedido*, escribe tu nombre y dale *Enviar Pedido*.\n3️⃣ Cuando veas tu comprobante, toca el botón verde *Enviar imagen WA* para mandármelo por aquí y confirmar tu entrega. 🚚`;
+
         window.open("https://wa.me" + "/?text=" + encodeURIComponent(msg), "_blank");
       } catch (e) { alert("Error generando enlace temporal."); }
     }
