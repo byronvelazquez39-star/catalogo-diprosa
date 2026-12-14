@@ -25,7 +25,12 @@
     })();
   </script>
 
-  <script>document.write('<scr'+'ipt src="https://cdn.jsd'+'elivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></scr'+'ipt>');</script>
+  <script>
+document.write('<scr'+'ipt src="https://cdn.jsdelivr.net/npm/' + 'xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></scr'+'ipt>');
+</script>
+
+
+
   <style>
     :root { --bg:#0f172a; --card:#1e293b; --txt:#f8fafc; --mut:#94a3b8; --pri:#2563eb; --ok:#16a34a; --brd:#334155; }
     * { box-sizing:border-box; }
@@ -77,7 +82,8 @@
     <div class="box" style="overflow-x:auto;max-height:480px">
       <table>
         <thead>
-          <tr><th>Vendedor</th><th>Fecha</th><th>Hora</th><th>Doc</th><th>NIT</th><th>No. Ticket</th><th>Cliente</th><th>Cód</th><th>Cant</th><th>Producto</th><th>P. Unit</th><th>Subtotal</th></tr>
+         <tr><th>Vendedor</th><th>Fecha</th><th>Hora</th><th>Doc</th><th>NIT</th><th>Cliente</th><th>Ref</th><th>Cód</th><th>Cant</th><th>Producto</th><th>P. Unit</th><th>Subtotal</th></tr>
+
         </thead>
         <tbody id="tb"></tbody>
       </table>
@@ -119,15 +125,32 @@
       try {
         const res = await fetch(API + "?modo=reporte&ts=" + Date.now());
         const d = await res.json();
-        const raw = Array.isArray(d.filas) ? d.filas : [];
+                const limpiarFec = v => {
+          const s = String(v || "").trim();
+          if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
+            const d = new Date(s);
+            if (!isNaN(d)) return d.toLocaleDateString("es-GT", { timeZone: "America/Guatemala", day: "2-digit", month: "2-digit", year: "numeric" });
+          }
+          return s;
+        };
+        const limpiarHora = v => {
+          const s = String(v || "").trim();
+          if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
+            const d = new Date(s);
+            if (!isNaN(d)) return d.toLocaleTimeString("es-GT", { timeZone: "America/Guatemala", hour: "2-digit", minute: "2-digit", hour12: false });
+          }
+          return s;
+        };
         todas = raw.map(r => ({
-          fecha: String(r[0] || ""), fechaIso: aIso(r[0]), hora: String(r[1] || ""),
+          fecha: limpiarFec(r[0]), fechaIso: aIso(r[0]), hora: limpiarHora(r[1]),
           vendedor: String(r[2] || "").toUpperCase().trim(), cliente: String(r[3] || ""),
           referencia: String(r[4] || ""), codigo: String(r[5] || ""), cantidad: Number(r[6]) || 0,
           producto: String(r[7] || ""), precio: Number(r[8]) || 0, subtotal: Number(r[9]) || 0,
           totalPed: Number(r[10]) || 0, tipoDoc: String(r[11] || "TICKET").toUpperCase(),
           nit: String(r[12] || "CF"), noTicket: String(r[13] || "")
         }));
+
+      
         const vends = [...new Set([...METAS, ...todas.map(x => x.vendedor).filter(Boolean)])].sort();
         q("fVend").innerHTML = `<option value="">-- TODOS (GENERAL) --</option>` + vends.map(v => `<option value="${v}">${v}</option>`).join("");
         aplicarFiltros();
@@ -160,31 +183,51 @@
         return `<div class="vcard"><h4>👤 ${v}</h4><div><span>Vendido:</span><strong style="color:#4ade80">${fmt(subV)}</strong></div><div><span>Faltante:</span><span style="color:#f87171">${fmt(falt)}</span></div></div>`;
       }).join("");
 
-      q("tb").innerHTML = filtradas.map(x => `
+            q("tb").innerHTML = filtradas.map(x => `
         <tr>
           <td><strong>${x.vendedor}</strong></td><td>${x.fecha}</td><td>${x.hora}</td>
           <td><span class="badge ${x.tipoDoc==='FACTURA'?'b-fact':'b-tick'}">${x.tipoDoc}</span></td>
-          <td>${x.nit}</td><td>${x.noTicket}</td><td>${x.cliente}</td>
+          <td>${x.nit}</td><td>${x.cliente}</td><td>${x.referencia}</td>
           <td>${x.codigo}</td><td>${x.cantidad}</td><td>${x.producto}</td>
           <td>${fmt(x.precio)}</td><td><strong>${fmt(x.subtotal)}</strong></td>
         </tr>
-      `).join("") || `<tr><td colspan="12">Sin ventas en ese rango</td></tr>`;
+      `).join("") || '<tr><td colspan="12">Sin ventas en ese rango</td></tr>';
     }
 
     function bajarExcel() {
       if (!filtradas.length) { alert("No hay datos para descargar."); return; }
       const rows = filtradas.map(x => ({
         "Vendedor": x.vendedor, "Fecha": x.fecha, "Hora": x.hora,
-        "Comprobante": x.tipoDoc, "NIT": x.nit, "No. Ticket/Factura": x.noTicket,
+        "Comprobante": x.tipoDoc, "NIT": x.nit,
         "Cliente": x.cliente, "Referencia": x.referencia, "Código": x.codigo,
         "Cantidad": x.cantidad, "Producto": x.producto, "Precio Unit. (Q)": x.precio,
         "Subtotal (Q)": x.subtotal
       }));
       const ws = XLSX.utils.json_to_sheet(rows);
+      const headers = Object.keys(rows[0]);
+      ws["!cols"] = headers.map(h => {
+        let maxLen = h.length;
+        rows.forEach(r => { const len = String(r[h] ?? "").length; if (len > maxLen) maxLen = len; });
+        return { wch: Math.min(Math.max(maxLen + 3, 10), 48) };
+      });
+      const range = XLSX.utils.decode_range(ws["!ref"]);
+      const colsIzq =[5,6,9]
+      for (let R = range.s.r; R <= range.e.r; ++R) {
+        for (let C = range.s.c; C <= range.e.c; ++C) {
+          const addr = XLSX.utils.encode_cell({ r: R, c: C });
+          if (!ws[addr]) continue;
+          const al = R === 0 ? "center" : (colsIzq.includes(C) ? "left" : "center");
+          ws[addr].s = {
+            font: { bold: R === 0 },
+            alignment: { horizontal: al, vertical: "center" }
+          };
+        }
+      }
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Reporte_Ventas");
-      XLSX.writeFile(wb, `Reporte_DIPROSA_${q("fVend").value || "GENERAL"}_${q("fIni").value}_a_${q("fFin").value}.xlsx`);
+      XLSX.utils.book_append_sheet(wb, ws, "Reportes DIPROSA");
+      XLSX.writeFile(wb, `Reporte_DIPROSA_${q("fVend").value||"TODOS"}_${q("fIni").value}.xlsx`);
     }
+
   </script>
 </body>
 </html>
