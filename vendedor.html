@@ -157,7 +157,7 @@
       q("vBadge").textContent = (ES_CENTRAL ? "CENTRAL: " : "VENDEDOR: ") + VEND;
       q("fFecha").value = new Date().toISOString().slice(0,10);
             if (ES_CENTRAL) { q("bCen").classList.remove("hide"); q("boxAsig").classList.remove("hide"); }
-      ["tDocPed", "nCli", "nitPed", "rCli", "numPed"].forEach(id => {
+            ["tDocPed", "nCli", "nitPed", "rCli", "numPed", "nTick", "tTick", "fHora", "tComp", "nit"].forEach(id => {
         if (!q(id)) return;
         const g = localStorage.getItem(K_VEND + "_" + id);
         if (g !== null) q(id).value = g;
@@ -166,16 +166,19 @@
       });
       if (typeof toggleNit === "function") toggleNit();
       if (typeof pintarCar === "function") pintarCar();
-
+      const tabGuardada = localStorage.getItem(K_VEND + "_tab");
+      if (tabGuardada && ["tick", "ped", "cen"].includes(tabGuardada)) verTab(tabGuardada);
       cargarTodo();
     });
 
     window.addEventListener("beforeunload", e => {
-      if (carrito.length) { e.preventDefault(); e.returnValue = ""; }
+      if (carrito.length || (q("nTick") && q("nTick").value.trim()) || (q("tTick") && q("tTick").value.trim())) {
+        e.preventDefault(); e.returnValue = "";
+      }
     });
 
-
     function verTab(t) {
+      localStorage.setItem(K_VEND + "_tab", t);
       q("sTick").classList.toggle("hide", t !== "tick");
       q("sPed").classList.toggle("hide", t !== "ped");
       q("sCen").classList.toggle("hide", t !== "cen");
@@ -183,6 +186,7 @@
       q("bPed").classList.toggle("on", t === "ped");
       q("bCen").classList.toggle("on", t === "cen");
     }
+
 
     function toggleNit() {
       const esFact = q("tDocPed").value === "FACTURA";
@@ -290,6 +294,8 @@
       e.preventDefault();
       await postApi({ accion:"guardar_ticket", vendedor:VEND, numero:q("nTick").value.trim(), fecha:q("fFecha").value, hora:q("fHora").value.trim(), total:Number(q("tTick").value) });
       q("fTick").reset(); q("fFecha").value = new Date().toISOString().slice(0,10);
+            ["_nTick", "_tTick", "_fHora", "_tComp", "_nit"].forEach(s => localStorage.removeItem(K_VEND + s));
+
       setTimeout(cargarTodo, 1200);
     }
 
