@@ -125,7 +125,8 @@ document.write('<scr'+'ipt src="https://cdn.jsdelivr.net/npm/' + 'xlsx-js-style@
       try {
         const res = await fetch(API + "?modo=reporte&ts=" + Date.now());
         const d = await res.json();
-        const raw = d.filas || d.reporte || d.datos || d.rows || [];
+        const raw = Array.isArray(d) ? d : (Object.values(d).find(v => Array.isArray(v)) || []);
+
 
 
                 const limpiarFec = v => {
