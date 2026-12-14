@@ -56,6 +56,8 @@
       <button class="sec tab on" id="bTick" type="button" onclick="verTab('tick')">Tickets y Avance</button>
       <button class="sec tab" id="bPed" type="button" onclick="verTab('ped')">Pedidos y Facturas</button>
       <button class="sec tab hide" id="bCen" type="button" onclick="verTab('cen')">⚙️ Central Estuardo</button>
+      <button class="sec tab hide" id="bRep" type="button" onclick="location.href='reportes.html'">📊 Reportes Excel</button>
+
     </div>
     <section id="sTick">
       <div class="kpis">
@@ -159,7 +161,8 @@
       document.body.style.overscrollBehaviorY = "contain";
       q("vBadge").textContent = (ES_CENTRAL ? "CENTRAL: " : "VENDEDOR: ") + VEND;
       q("fFecha").value = new Date().toISOString().slice(0,10);
-            if (ES_CENTRAL) { q("bCen").classList.remove("hide"); q("boxAsig").classList.remove("hide"); }
+            if (ES_CENTRAL) { q("bCen").classList.remove("hide"); q("bRep").classList.remove("hide"); 
+q("boxAsig").classList.remove("hide"); }
             ["tDocPed", "nCli", "nitPed", "rCli", "numPed", "nTick", "tTick", "fHora", "tComp", "nit"].forEach(id => {
         if (!q(id)) return;
         const g = localStorage.getItem(K_VEND + "_" + id);
