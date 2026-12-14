@@ -131,7 +131,8 @@
   <script>
     const p0 = "https://script.";
     const p1 = "google" + ".com/macros/s/";
-    const p2 = "AKfycbyydNJ6RyJG3VEdXi19fuC5SE9qI_TkjBbJ9lsMsE73Y2EgIFgGwIfMsWVRBIF2drfO";
+    const p2 = "AKfycbxAtx-cPe8_pT_pySulKoXeIS1qPrt5XE-eejS1hU4Yal8wCA0fSsR9qZlgMpfX_43J";
+
 
 
 
@@ -367,23 +368,84 @@
         modal.classList.remove("hide");
         document.getElementById("cerrDet").onclick = () => modal.classList.add("hide");
 
-        const body = document.getElementById("detBody");
-        try {
-          const base = typeof API !== "undefined" ? API : "";
-          if (!base) throw new Error("sin url");
-          const r = await fetch(`${base}?modo=detalle&cliente=${encodeURIComponent(cli)}&fecha=${encodeURIComponent(fecha)}`);
-          const j = await r.json();
-          const lista = j.lineas || j.productos || j.items || [];
-          if (!lista.length) {
-            body.textContent = "Este registro no devolvió líneas de producto desde Apps Script; revisa el desglose en la pestaña Pedidos de Google Sheets.";
-            return;
+                const body = document.getElementById("detBody");
+        const dibujarDetalle = async () => {
+          body.textContent = "Cargando productos...";
+          try {
+            const base = typeof API !== "undefined" ? API : "";
+            if (!base) throw new Error("sin url");
+            const r = await fetch(`${base}?modo=detalle&cliente=${encodeURIComponent(cli)}&fecha=${encodeURIComponent(fecha)}`);
+            const j = await r.json();
+            const lista = j.lineas || j.productos || j.items || [];
+            const sumaDet = lista.reduce((a, b) => a + Number(b.subtotal || b.sub || 0), 0);
+            modal.querySelector("div > div:nth-child(2)").innerHTML = `Total actualizado: <strong>Q${sumaDet.toFixed(2)}</strong>`;
+
+            const tablaHtml = lista.length
+              ? `<table><thead><tr><th>Cant</th><th>Producto</th><th>Sub</th><th></th></tr></thead><tbody>${lista.map(x => {
+                  const nom = String(x.producto || x.nom || "");
+                  const sub = Number(x.subtotal || x.sub || 0);
+                  return `<tr><td>${x.cantidad || x.cant || 1}</td><td>${nom}</td><td>Q${sub.toFixed(2)}</td><td><button type="button" class="bad btn-quit" data-prod="${nom.replace(/"/g, "&quot;")}" style="padding:4px 8px;font-size:.75rem">Quitar</button></td></tr>`;
+                }).join("")}</tbody></table>`
+              : `<div style="margin:6px 0">Sin productos activos en este pedido.</div>`;
+
+            body.innerHTML = `${tablaHtml}
+              <div style="margin-top:12px;padding-top:10px;border-top:1px solid #334155">
+                <strong style="color:#f8fafc;display:block;margin-bottom:6px">+ Agregar producto al pedido</strong>
+                <input id="addBusq" placeholder="Buscar en los 1,340 productos..." style="margin-bottom:6px">
+                <div id="addRes" style="max-height:150px;overflow:auto"></div>
+              </div>`;
+
+            body.querySelectorAll(".btn-quit").forEach(btn => {
+              btn.onclick = async () => {
+                const prod = btn.dataset.prod;
+                if (!confirm(`¿Quitar "${prod}" de este pedido?`)) return;
+                btn.disabled = true; btn.textContent = "...";
+                await postApi({ accion: "editar_linea_pedido", op: "quitar", cliente: cli, fecha, producto: prod });
+                await dibujarDetalle();
+                if (typeof cargarTodo === "function") cargarTodo();
+              };
+            });
+
+            const addBusq = document.getElementById("addBusq");
+            const addRes = document.getElementById("addRes");
+            addBusq.oninput = () => {
+              const q = addBusq.value.trim().toLowerCase();
+              const cat = typeof PRODS !== "undefined" ? PRODS : (typeof prods !== "undefined" ? prods : []);
+              if (q.length < 2) { addRes.innerHTML = ""; return; }
+              const hits = cat.filter(p => `${p.cod || ""} ${p.nom || p.nombre || ""}`.toLowerCase().includes(q)).slice(0, 8);
+              addRes.innerHTML = hits.map((p, idx) => {
+                const nom = String(p.nom || p.nombre || "");
+                const pr = Number(p.pr || p.precio || 0);
+                return `<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #1e293b">
+                  <span style="font-size:.78rem;color:#e2e8f0;padding-right:6px">${nom} (<strong>Q${pr.toFixed(2)}</strong>)</span>
+                  <button type="button" class="ok btn-addp" data-i="${idx}" style="padding:4px 8px;font-size:.75rem;white-space:nowrap">+ Agregar</button>
+                </div>`;
+              }).join("");
+
+              addRes.querySelectorAll(".btn-addp").forEach(b => {
+                b.onclick = async () => {
+                  const p = hits[Number(b.dataset.i)];
+                  const cant = Number(prompt(`¿Cuántas unidades de "${p.nom || p.nombre}"?`, "1"));
+                  if (!cant || cant <= 0) return;
+                  const pr = Number(p.pr || p.precio || 0);
+                  b.disabled = true; b.textContent = "...";
+                  await postApi({
+                    accion: "editar_linea_pedido", op: "agregar", cliente: cli, fecha,
+                    item: { codigo: p.cod || "", producto: p.nom || p.nombre || "", cantidad: cant, precio: pr, subtotal: cant * pr }
+                  });
+                  await dibujarDetalle();
+                  if (typeof cargarTodo === "function") cargarTodo();
+                };
+              });
+            };
+          } catch {
+            body.textContent = "Error al cargar productos.";
           }
-          body.innerHTML = `<table><thead><tr><th>Cant</th><th>Producto</th><th>Sub</th></tr></thead><tbody>${lista.map(x => `<tr><td>${x.cantidad || x.cant || 1}</td><td>${x.producto || x.nom || ""}</td><td>Q${Number(x.subtotal || x.sub || 0).toFixed(2)}</td></tr>`).join("")}</tbody></table>`;
-        } catch {
-          body.textContent = "Resumen cargado. Revisa el desglose completo en la pestaña Pedidos de Google Sheets.";
-        }
+        };
+        dibujarDetalle();
       });
     })();
+
   </script>
 </body>
 </html>
