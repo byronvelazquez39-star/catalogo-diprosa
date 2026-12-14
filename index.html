@@ -1,373 +1,154 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Catálogo DIPROSA</title>
-  <link id="i1" rel="icon" type="image/png"><link id="i2" rel="apple-touch-icon">
-  <script>(function(){const c=document.createElement("canvas");c.width=192;c.height=192;const x=c.getContext("2d");x.fillStyle="#000";x.fillRect(0,0,192,192);x.strokeStyle="#ff9800";x.lineWidth=10;x.strokeRect(5,5,182,182);x.fillStyle="#4ade80";x.font="900 62px Arial";x.textAlign="center";x.fillText("DIP",96,92);x.fillStyle="#fff";x.font="700 30px Arial";x.fillText("TIENDA",96,145);const u=c.toDataURL();document.getElementById("i1").href=u;document.getElementById("i2").href=u;})();</script>
-  <style>
-    * { box-sizing:border-box; user-select:none; -webkit-user-select:none; }
-    input { user-select:text; -webkit-user-select:text; }
-    body { margin:0; font-family:system-ui,sans-serif; background:#0f172a; color:#f8fafc; padding:12px 12px 90px; }
-    .top { position:sticky; top:0; background:#0f172a; padding:8px 0 10px; z-index:10; border-bottom:1px solid #334155; }
-    h1 { margin:0 0 8px; text-align:center; color:#facc15; font-size:1.3rem; }
-    .busc { position:relative; display:flex; align-items:center; }
-    .busc span { position:absolute; left:11px; font-size:1rem; pointer-events:none; }
-    .busc input { padding-left:34px; }
-    input { width:100%; padding:10px; border-radius:8px; border:1px solid #475569; background:#1e293b; color:#fff; font-size:0.95rem; }
-    .cnt { font-size:0.75rem; color:#94a3b8; margin-top:5px; text-align:right; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(155px, 1fr)); gap:10px; margin-top:10px; }
-    .card { background:#1e293b; border:1px solid #334155; border-radius:10px; padding:10px; display:flex; flex-direction:column; justify-content:space-between; }
-    .cod { font-size:0.72rem; color:#93c5fd; font-weight:700; }
-    .nom { font-size:0.84rem; margin:4px 0 8px; line-height:1.25; }
-    .pre { font-size:1rem; font-weight:800; color:#4ade80; margin-bottom:8px; }
-    .btn { background:#2563eb; color:#fff; border:none; padding:8px; border-radius:6px; font-weight:700; cursor:pointer; width:100%; }
-    .wa { position:fixed; bottom:14px; left:14px; right:14px; max-width:500px; margin:0 auto; background:#16a34a; color:#fff; border:none; padding:14px; border-radius:30px; font-weight:800; font-size:1rem; box-shadow:0 4px 15px rgba(0,0,0,.5); cursor:pointer; z-index:20; }
-    .modal { position:fixed; inset:0; background:rgba(0,0,0,.85); display:none; align-items:center; justify-content:center; padding:14px; z-index:30; }
-    .mbox { background:#1e293b; border:1px solid #475569; border-radius:12px; padding:14px; width:100%; max-width:440px; max-height:85vh; overflow-y:auto; }
-    .row { display:flex; justify-content:space-between; align-items:center; gap:6px; padding:6px 0; border-bottom:1px solid #334155; font-size:0.84rem; }
-    .lock { text-align:center; padding:40px 20px; background:#1e293b; border:1px solid #ef4444; border-radius:12px; margin-top:30px; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo DIPROSA</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #121212;
+            color: #ffffff;
+            margin: 0;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            color: #f1c40f;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 15px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .card {
+            background-color: #1e1e1e;
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        .card img {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+        .card h3 {
+            font-size: 0.9em;
+            margin: 10px 0 5px 0;
+            height: 2.8em;
+            overflow: hidden;
+        }
+        .precio {
+            color: #2ecc71;
+            font-weight: bold;
+            font-size: 1.1em;
+            margin: 5px 0;
+        }
+        /* Botón flotante de WhatsApp */
+        .whatsapp-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #25d366;
+            color: white;
+            padding: 14px 22px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 16px;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.4);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .whatsapp-btn:hover {
+            background-color: #1ebc57;
+        }
+    </style>
 </head>
-<body oncontextmenu="return false">
-  <div id="app">
-    <div class="top">
-      <h1>Catálogo DIPROSA</h1>
-      <div class="busc"><span>🔍</span><input id="q" placeholder="Buscar producto o código..." oninput="buscar()" /></div>
-      <div class="cnt" id="cnt">Verificando acceso...</div>
-    </div>
-    <div class="grid" id="grid"></div>
-    <button class="wa" id="btnWa" onclick="verCar()">💬 Ver Pedido (0) — Q0.00</button>
-  </div>
+<body>
 
-  <div class="modal" id="mod">
-    <div class="mbox">
-      <h3 style="margin:0 0 10px">Tu Pedido DIPROSA</h3>
-      <input id="cli" placeholder="Tu Nombre o Nombre de Tienda *" style="margin-bottom:8px" />
-      <input id="dir" placeholder="Dirección o Referencia de entrega" style="margin-bottom:10px" />
-      <div id="listaCar"></div>
-      <div style="margin:12px 0;font-weight:800;font-size:1.05rem;text-align:right">Total: <span id="tot">Q0.00</span></div>
-      <div style="display:flex;gap:8px">
-        <button class="btn" style="background:#475569" onclick="q('mod').style.display='none'">Seguir viendo</button>
-        <button class="btn" style="background:#16a34a" onclick="enviarWa()">Enviar Pedido</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const p0 = "https://script.";
-    const p1 = "google" + ".com/macros/s/";
-    const p2 = "AKfycbxAtx-cPe8_pT_pySulKoXeIS1qPrt5XE-eejS1hU4Yal8wCA0fSsR9qZlgMpfX_43J";
-
-
-
-
-    const API = p0 + p1 + p2 + "/exec";
-    const TEL = "50248502382";
-
-    const params = new URLSearchParams(location.search);
-    const T = params.get("t") || "";
-    const V = (params.get("v") || "CENTRAL").toUpperCase().trim();
-    const S = params.get("s") || "";
-    let prods = [], car = {}, timer = null;
-    const q = id => document.getElementById(id);
-    const fmt = n => "Q" + (Number(n)||0).toLocaleString("es-GT", {minimumFractionDigits:2, maximumFractionDigits:2});
-
-    document.addEventListener("DOMContentLoaded", () => {
-      if (!T || !S) return bloquear("Acceso restringido. Solicita a tu vendedor DIPROSA un enlace temporal vigente por WhatsApp.");
-      buscar();
-    });
-
-    function bloquear(msg) {
-      q("app").innerHTML = `<div class="lock"><h2 style="color:#f87171;margin-top:0">⏳ Enlace Expirado o No Autorizado</h2><p>${msg}</p></div>`;
-    }
-
-    function buscar() {
-      clearTimeout(timer);
-      timer = setTimeout(async () => {
-        q("cnt").textContent = "Buscando en catálogo privado...";
-        try {
-          const url = `${API}?modo=catalogo&t=${encodeURIComponent(T)}&v=${encodeURIComponent(V)}&s=${encodeURIComponent(S)}&q=${encodeURIComponent(q("q").value.trim())}`;
-          const r = await fetch(url);
-          const d = await r.json();
-          if (!d.ok) return bloquear(d.error || "Este enlace de 15 minutos ha caducado. Solicita uno nuevo a tu vendedor.");
-          prods = d.productos || [];
-          q("cnt").textContent = `Mostrando ${prods.length} de ${d.total} productos (Asesor: ${V})`;
-          q("grid").innerHTML = prods.map((p, i) => `
+    <h1>Catálogo DIPROSA</h1>
+    
+    <div class="grid">
+        
             <div class="card">
-              <div><div class="cod">${p.codigo || ""}</div><div class="nom">${p.nombre || ""}</div></div>
-              <div><div class="pre">${fmt(p.precio)}</div><button class="btn" onclick="add(${i})">+ Agregar</button></div>
+                <img src="" alt="" loading="lazy" onerror="this.src='https://via.placeholder.com/150?text=Sin+Imagen'">
+                <h3></h3>
+                <p class="precio">Q </p>
             </div>
-          `).join("");
-        } catch (e) { q("cnt").textContent = "Error de conexión."; }
-      }, 300);
-    }
+            
+            <div class="card">
+                <img src="" alt="" loading="lazy" onerror="this.src='https://via.placeholder.com/150?text=Sin+Imagen'">
+                <h3></h3>
+                <p class="precio">Q </p>
+            </div>
+            
+            <div class="card">
+                <img src="" alt="" loading="lazy" onerror="this.src='https://via.placeholder.com/150?text=Sin+Imagen'">
+                <h3></h3>
+                <p class="precio">Q </p>
+            </div>
+            
+            <div class="card">
+                <img src="" alt="" loading="lazy" onerror="this.src='https://via.placeholder.com/150?text=Sin+Imagen'">
+                <h3></h3>
+                <p class="precio">Q </p>
+            </div>
+            
+            <div class="card">
+                <img src="" alt="" loading="lazy" onerror="this.src='https://via.placeholder.com/150?text=Sin+Imagen'">
+                <h3></h3>
+                <p class="precio">Q </p>
+            </div>
+            
+            <div class="card">
+                <img src="" alt="" loading="lazy" onerror="this.src='https://via.placeholder.com/150?text=Sin+Imagen'">
+                <h3></h3>
+                <p class="precio">Q </p>
+            </div>
+            
+            <div class="card">
+                <img src="" alt="" loading="lazy" onerror="this.src='https://via.placeholder.com/150?text=Sin+Imagen'">
+                <h3></h3>
+                <p class="precio">Q </p>
+            </div>
+            
+            <div class="card">
+                <img src="" alt="" loading="lazy" onerror="this.src='https://via.placeholder.com/150?text=Sin+Imagen'">
+                <h3></h3>
+                <p class="precio">Q </p>
+            </div>
+            
+            <div class="card">
+                <img src="" alt="" loading="lazy" onerror="this.src='https://via.placeholder.com/150?text=Sin+Imagen'">
+                <h3></h3>
+                <p class="precio">Q </p>
+            </div>
+            
+            <div class="card">
+                <img src="" alt="" loading="lazy" onerror="this.src='https://via.placeholder.com/150?text=Sin+Imagen'">
+                <h3></h3>
+                <p class="precio">Q </p>
+            </div>
+            
+            <div class="card">
+                <img src="" alt="" loading="lazy" onerror="this.src='https://via.placeholder.com/150?text=Sin+Imagen'">
+                <h3></h3>
+                <p class="precio">Q </p>
+            </div>
+            
+    </div>
 
-    function add(idx) {
-      const p = prods[idx]; if (!p) return;
-      const k = p.codigo || p.nombre;
-      if (!car[k]) car[k] = { cod: p.codigo||"", nom: p.nombre||"", pr: Number(p.precio)||0, cant: 0 };
-      car[k].cant++; updBtn();
-    }
+    <!-- Botón de WhatsApp -->
+    <a href="https://wa.me/50248502382?text=Hola, me gustaría realizar un pedido del catálogo DIPROSA." class="whatsapp-btn" target="_blank" rel="noopener noreferrer">
+        💬 Pedir por WhatsApp
+    </a>
 
-    function updBtn() {
-      const items = Object.values(car);
-      q("btnWa").textContent = `💬 Ver Pedido (${items.reduce((a,b)=>a+b.cant,0)}) — ${fmt(items.reduce((a,b)=>a+b.cant*b.pr,0))}`;
-    }
-
-    function verCar() {
-      const items = Object.values(car);
-      q("listaCar").innerHTML = items.map((x, i) => {
-        const k = Object.keys(car)[i];
-        return `<div class="row"><span>${x.cant}x ${x.nom}</span><strong>${fmt(x.cant*x.pr)} <button onclick="delete car['${k}'];updBtn();verCar()" style="background:#ef4444;color:#fff;border:none;border-radius:4px;padding:2px 6px">X</button></strong></div>`;
-      }).join("") || "<p style='color:#94a3b8'>Carrito vacío</p>";
-      q("tot").textContent = fmt(items.reduce((a, b) => a + b.cant * b.pr, 0));
-      q("mod").style.display = "flex";
-    }
-
-                function montoEnLetras(num) {
-      const u = ["", "UN", "DOS", "TRES", "CUATRO", "CINCO", "SEIS", "SIETE", "OCHO", "NUEVE", "DIEZ", "ONCE", "DOCE", "TRECE", "CATORCE", "QUINCE", "DIECISEIS", "DIECISIETE", "DIECIOCHO", "DIECINUEVE", "VEINTE"];
-      const d = ["", "", "VEINTI", "TREINTA", "CUARENTA", "CINCUENTA", "SESENTA", "SETENTA", "OCHENTA", "NOVENTA"];
-      const c = ["", "CIENTO", "DOSCIENTOS", "TRESCIENTOS", "CUATROCIENTOS", "QUINIENTOS", "SEISCIENTOS", "SETECIENTOS", "OCHOCIENTOS", "NOVECIENTOS"];
-      const conv = n => {
-        if (n === 0) return "";
-        if (n <= 20) return u[n];
-        if (n < 30) return d[2] + u[n - 20];
-        if (n < 100) return d[Math.floor(n / 10)] + (n % 10 ? " Y " + u[n % 10] : "");
-        if (n === 100) return "CIEN";
-        if (n < 1000) return c[Math.floor(n / 100)] + (n % 100 ? " " + conv(n % 100) : "");
-        const mil = Math.floor(n / 1000), resto = n % 1000;
-        const pMil = mil === 1 ? "MIL" : conv(mil) + " MIL";
-        return pMil + (resto ? " " + conv(resto) : "");
-      };
-      const ent = Math.floor(num);
-      const cts = Math.round((num - ent) * 100);
-      const txt = ent === 0 ? "CERO" : conv(ent);
-      return `${txt} QUETZALES${cts > 0 ? " CON " + String(cts).padStart(2, "0") + "/100" : ""}`;
-    }
-
-    function generarImagenTicket({ fecha, hora, vendedor, cliente, ref, items, total }) {
-      const W = 1200, M = 36, CW = W - M * 2;
-      const tmp = document.createElement("canvas").getContext("2d");
-      tmp.font = "19px Arial, sans-serif";
-      const wrap = (txt, maxW) => {
-        const words = String(txt || "").replace(/\s+/g, " ").trim().split(" ");
-        const lines = [];
-        let cur = "";
-        for (const w of words) {
-          const test = cur ? cur + " " + w : w;
-          if (tmp.measureText(test).width <= maxW) cur = test;
-          else { if (cur) lines.push(cur); cur = w; }
-        }
-        if (cur) lines.push(cur);
-        return lines.length ? lines : [""];
-      };
-
-            const filas = items.map((x, idx) => {
-        const pr = Number(x.pr);
-        const lineaInicio = `${x.cant} x Q${pr.toFixed(2)}  ${x.nom}`;
-        const descLines = wrap(lineaInicio, 780);
-        return { n: idx + 1, cant: x.cant, descLines, pr, sub: x.cant * pr, h: Math.max(38, descLines.length * 25 + 14) };
-      });
-
-      const tablaH = 38 + filas.reduce((a, f) => a + f.h, 0);
-      const H = Math.max(820, 390 + tablaH + 250);
-
-      const cv = document.createElement("canvas");
-      cv.width = W; cv.height = H;
-      const ctx = cv.getContext("2d");
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, W, H);
-
-      ctx.fillStyle = "#16243e";
-      ctx.fillRect(M, 30, 190, 56);
-      ctx.fillStyle = "#e11d48";
-      ctx.fillRect(M, 30, 14, 56);
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 28px Arial, sans-serif";
-      ctx.fillText("DIPROSA", M + 26, 68);
-
-      ctx.fillStyle = "#111827";
-      ctx.textAlign = "right";
-      ctx.font = "bold 24px Arial, sans-serif";
-      ctx.fillText("Comprobante de Pedido", W - M, 56);
-      ctx.font = "17px Arial, sans-serif";
-      ctx.fillText(`Fecha: ${fecha} ${hora}`, W - M, 82);
-      ctx.textAlign = "left";
-
-      ctx.strokeStyle = "#cbd5e1";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(M, 106); ctx.lineTo(W - M, 106); ctx.stroke();
-
-      ctx.fillStyle = "#111827";
-      ctx.font = "bold 17px Arial, sans-serif";
-      ctx.fillText("Emisor: DISTRIBUIDORA DIPROSITRIX", M, 134);
-      ctx.font = "16px Arial, sans-serif";
-      ctx.fillText("Razón Social: DIPROSA Distribuidora de Productos", M, 158);
-      ctx.fillText("NIT: 11220181-4   |   Teléfono: 4569 5192", M, 182);
-      ctx.fillText("Correo: byronvelazquez39@gmail.com", M, 206);
-      ctx.fillText("SECTOR 1 0-68 COMUNIDAD DE ZET PROYECTO LOS ENCINOS", M, 230);
-      ctx.fillText("SAN JUAN SACATEPEQUEZ, GUATEMALA", M, 254);
-
-      const rx = 640;
-      ctx.font = "bold 17px Arial, sans-serif";
-      ctx.fillText(`Receptor: ${cliente}`, rx, 134);
-      ctx.font = "16px Arial, sans-serif";
-      ctx.fillText(`Asesor: ${vendedor}`, rx, 158);
-      ctx.fillText("NIT: CF   |   Forma de Pago: Contado", rx, 182);
-      ctx.fillText("Moneda: Quetzal", rx, 206);
-      wrap(`Dirección / Ref: ${ref}`, W - M - rx).slice(0, 2).forEach((ln, i) => ctx.fillText(ln, rx, 230 + i * 24));
-
-      let y = 290;
-      ctx.fillStyle = "#16243e";
-      ctx.fillRect(M, y, CW, 38);
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 18px Arial, sans-serif";
-            ctx.fillText("#", M + 14, y + 25);
-      ctx.fillText("Cant x Precio / Detalle", M + 68, y + 25);
-      ctx.fillText("B/S", M + 930, y + 25);
-      ctx.textAlign = "right";
-      ctx.fillText("Total", W - M - 16, y + 25);
-      ctx.textAlign = "left";
-      y += 38;
-
-      filas.forEach((f, i) => {
-        if (i % 2 === 1) { ctx.fillStyle = "#f8fafc"; ctx.fillRect(M, y, CW, f.h); }
-        ctx.strokeStyle = "#e2e8f0";
-        ctx.beginPath(); ctx.moveTo(M, y + f.h); ctx.lineTo(W - M, y + f.h); ctx.stroke();
-        ctx.fillStyle = "#111827";
-        ctx.font = "18px Arial, sans-serif";
-        ctx.fillText(String(f.n), M + 14, y + 26);
-        f.descLines.forEach((ln, li) => ctx.fillText(ln, M + 68, y + 26 + li * 25));
-        ctx.fillText("B", M + 936, y + 26);
-        ctx.textAlign = "right";
-        ctx.font = "bold 18px Arial, sans-serif";
-        ctx.fillText(`Q${f.sub.toFixed(2)}`, W - M - 16, y + 26);
-        ctx.textAlign = "left";
-        y += f.h;
-      });
-
-
-      const bx = 760, bw = W - M - bx;
-      y += 14;
-      ctx.fillStyle = "#16243e";
-      ctx.fillRect(bx, y, bw, 32);
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 17px Arial, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("Detalle de Venta", bx + bw / 2, y + 22);
-      ctx.textAlign = "left";
-      y += 32;
-
-      const resumen = [
-        ["Precio:", `Q ${total.toFixed(2)}`, false],
-        ["Monto Gravable:", `Q ${total.toFixed(2)}`, false],
-        ["Monto IVA:", "Q 0.00", false],
-        ["Total Venta:", `Q ${total.toFixed(2)}`, true],
-        ["Total a Pagar:", `Q ${total.toFixed(2)}`, true]
-      ];
-      resumen.forEach(([k, v, bold]) => {
-        ctx.strokeStyle = "#cbd5e1";
-        ctx.strokeRect(bx, y, bw, 32);
-        ctx.fillStyle = "#111827";
-        ctx.font = (bold ? "bold " : "") + "17px Arial, sans-serif";
-        ctx.fillText(k, bx + 12, y + 22);
-        ctx.textAlign = "right";
-        ctx.fillText(v, bx + bw - 12, y + 22);
-        ctx.textAlign = "left";
-        y += 32;
-      });
-
-      const py = y + 22;
-      ctx.fillStyle = "#111827";
-      ctx.font = "bold 16px Arial, sans-serif";
-      ctx.fillText("Detalles:", M, py);
-      ctx.font = "16px Arial, sans-serif";
-      ctx.fillText(`SON: ${montoEnLetras(total)}`, M, py + 24);
-      ctx.fillText(`Referencia: ${ref}`, M, py + 48);
-
-      return new Promise(res => cv.toBlob(b => res(b), "image/png"));
-        }
-
-    let ultimoPedidoId = "";
-
-    function mostrarControlPedido(blob, archivo, cli, ref, total) {
-      let box = document.getElementById("ctrl-pedido");
-      if (!box) {
-        box = document.createElement("div");
-        box.id = "ctrl-pedido";
-        box.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.85);z-index:9999;overflow:auto;padding:16px;";
-        document.body.appendChild(box);
-      }
-      const urlImg = URL.createObjectURL(blob);
-      box.innerHTML = `
-        <div style="max-width:520px;margin:0 auto;background:#fff;border-radius:12px;padding:14px;font-family:Arial,sans-serif;">
-          <h3 style="margin:0 0 8px;font-size:16px;color:#16243e;">Comprobante listo — ${cli} (Q${total.toFixed(2)})</h3>
-          <img src="${urlImg}" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:10px;">
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <button id="btn-compartir" style="padding:10px;background:#16a34a;color:#fff;border:0;border-radius:8px;font-weight:bold;">Enviar imagen WA</button>
-            <a href="${urlImg}" download="${archivo.name}" style="padding:10px;background:#16243e;color:#fff;text-decoration:none;text-align:center;border-radius:8px;font-weight:bold;">Guardar PNG</a>
-            <button id="btn-editar" style="padding:10px;background:#f59e0b;color:#111827;border:0;border-radius:8px;font-weight:bold;">Editar productos</button>
-            <button id="btn-anular" style="padding:10px;background:#dc2626;color:#fff;border:0;border-radius:8px;font-weight:bold;">Cancelar pedido</button>
-          </div>
-        </div>`;
-
-      document.getElementById("btn-compartir").onclick = async () => {
-        if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
-          try {
-            await navigator.share({ files: [archivo], title: "Pedido DIPROSA", text: `Pedido DIPROSA - ${cli} (${ref}) - Total Q${total.toFixed(2)}` });
-            return;
-          } catch (e) {}
-        }
-        window.open("https://wa.me" + "/" + TEL + "?text=" + encodeURIComponent(`Pedido DIPROSA - ${cli} (${ref}) - Total Q${total.toFixed(2)}. Adjunto comprobante.`), "_blank");
-      };
-
-      document.getElementById("btn-editar").onclick = () => {
-        box.remove();
-        if (typeof verCar === "function") verCar();
-      };
-
-      document.getElementById("btn-anular").onclick = async () => {
-        if (!confirm("¿Seguro que deseas cancelar y vaciar este pedido?")) return;
-        await fetch(API, {
-          method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ accion: "anular_pedido", id_pedido: ultimoPedidoId, vendedor: V, cliente: cli, total })
-        });
-        Object.keys(car).forEach(k => delete car[k]);
-        ultimoPedidoId = "";
-        box.remove();
-        if (typeof verCar === "function") verCar();
-        alert("Pedido cancelado y carrito vaciado.");
-      };
-    }
-
-    async function enviarWa() {
-      const items = Object.values(car), cli = q("cli").value.trim();
-      if (!items.length) return alert("Agrega productos primero.");
-      if (!cli) return alert("Escribe tu nombre o tienda.");
-      const ref = q("dir").value.trim() || "N/A";
-      const total = items.reduce((a, b) => a + b.cant * b.pr, 0);
-      const lineas = items.map(x => ({ codigo: x.cod, producto: x.nom, cantidad: x.cant, precio: x.pr, subtotal: x.cant * x.pr }));
-      if (!ultimoPedidoId) ultimoPedidoId = `${V}_${Date.now()}`;
-
-      await fetch(API, {
-        method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ accion: "guardar_pedido", id_pedido: ultimoPedidoId, vendedor: V, cliente: cli, referencia: ref, tipo_doc: "TICKET", nit: "CF", total, lineas })
-      });
-
-      const ahora = new Date();
-      const fecha = ahora.toLocaleDateString("es-GT", { timeZone: "America/Guatemala" });
-      const hora = ahora.toLocaleTimeString("es-GT", { timeZone: "America/Guatemala", hour: "2-digit", minute: "2-digit", hour12: true });
-      const blob = await generarImagenTicket({ fecha, hora, vendedor: V, cliente: cli, ref, items, total });
-      const archivo = new File([blob], `pedido-${cli.replace(/[^a-z0-9]/gi, "_")}.png`, { type: "image/png" });
-      mostrarControlPedido(blob, archivo, cli, ref, total);
-    }
-
-
-
-
-
-  </script>
 </body>
 </html>
