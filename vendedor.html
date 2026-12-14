@@ -145,17 +145,35 @@
     const VEND = (new URLSearchParams(location.search).get("v") || "VENDEDOR").toUpperCase().trim();
     const ES_CENTRAL = (VEND === "ESTUARDO" || VEND === "STUARDO");
 
-    let prods = [], filt = [], carrito = [], prodActual = null;
+        const K_VEND = "diprosa_vend_" + VEND;
+    let prods = [], filt = [], carrito = JSON.parse(localStorage.getItem(K_VEND) || "[]"), prodActual = null;
     const q = id => document.getElementById(id);
-    const fmt = n => "Q" + (Number(n)||0).toLocaleString("es-GT", {minimumFractionDigits:2, maximumFractionDigits:2});
+    const fmt = n => "Q" + (Number(n)||0).toLocaleString("es-GT",{minimumFractionDigits:2,maximumFractionDigits:2});
     const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
     document.addEventListener("DOMContentLoaded", () => {
+      document.documentElement.style.overscrollBehaviorY = "contain";
+      document.body.style.overscrollBehaviorY = "contain";
       q("vBadge").textContent = (ES_CENTRAL ? "CENTRAL: " : "VENDEDOR: ") + VEND;
       q("fFecha").value = new Date().toISOString().slice(0,10);
-      if (ES_CENTRAL) { q("bCen").classList.remove("hide"); q("boxAsig").classList.remove("hide"); }
+            if (ES_CENTRAL) { q("bCen").classList.remove("hide"); q("boxAsig").classList.remove("hide"); }
+      ["tDocPed", "nCli", "nitPed", "rCli", "numPed"].forEach(id => {
+        if (!q(id)) return;
+        const g = localStorage.getItem(K_VEND + "_" + id);
+        if (g !== null) q(id).value = g;
+        q(id).addEventListener("input", () => localStorage.setItem(K_VEND + "_" + id, q(id).value));
+        q(id).addEventListener("change", () => localStorage.setItem(K_VEND + "_" + id, q(id).value));
+      });
+      if (typeof toggleNit === "function") toggleNit();
+      if (typeof pintarCar === "function") pintarCar();
+
       cargarTodo();
     });
+
+    window.addEventListener("beforeunload", e => {
+      if (carrito.length) { e.preventDefault(); e.returnValue = ""; }
+    });
+
 
     function verTab(t) {
       q("sTick").classList.toggle("hide", t !== "tick");
@@ -256,6 +274,8 @@
     }
 
     function pintarCar() {
+            localStorage.setItem(K_VEND, JSON.stringify(carrito));
+
       q("totPed").textContent = fmt(carrito.reduce((a,b) => a + b.subtotal, 0));
 
         q("tbCar").innerHTML = carrito.map((x,i) => `<tr><td>${x.codigo}</td><td>${x.producto}</td><td>${x.cantidad}</td><td>${fmt(x.precio)}</td><td>${fmt(x.subtotal)}</td><td><button class="del" onclick="carrito.splice(${i},1);pintarCar()">X</button></td></tr>`).join("");
@@ -285,6 +305,8 @@
         no_ticket:q("numPed").value.trim(), total:carrito.reduce((a,b)=>a+b.subtotal,0), lineas:carrito
       });
       carrito = []; pintarCar(); q("stPed").innerHTML = `<span class="ok">Venta registrada a ${vendDestino}.</span>`;
+            ["", "_tDocPed", "_nCli", "_nitPed", "_rCli", "_numPed"].forEach(s => localStorage.removeItem(K_VEND + s));
+
       setTimeout(cargarTodo, 1200);
     }
 
