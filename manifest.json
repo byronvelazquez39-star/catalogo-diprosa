@@ -1,0 +1,9 @@
+{
+  "name": "DIPROSA Ruta",
+  "short_name": "DIPROSA",
+  "start_url": "vendedor.html",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "orientation": "portrait"
+}
