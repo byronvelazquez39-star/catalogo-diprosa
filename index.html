@@ -71,14 +71,31 @@
     const T = params.get("t") || "";
     const V = (params.get("v") || "CENTRAL").toUpperCase().trim();
     const S = params.get("s") || "";
-    let prods = [], car = {}, timer = null;
-    const q = id => document.getElementById(id);
-    const fmt = n => "Q" + (Number(n)||0).toLocaleString("es-GT", {minimumFractionDigits:2, maximumFractionDigits:2});
+      const K_CAR = "diprosa_car_" + V;
+  let prods = [], car = JSON.parse(localStorage.getItem(K_CAR) || "{}"), timer = null;
+  const q = id => document.getElementById(id);
+  const fmt = n => "Q" + (Number(n)||0).toLocaleString("es-GT",{minimumFractionDigits:2,maximumFractionDigits:2});
 
-    document.addEventListener("DOMContentLoaded", () => {
-      if (!T || !S) return bloquear("Acceso restringido. Solicita a tu vendedor DIPROSA un enlace temporal vigente por WhatsApp.");
-      buscar();
-    });
+  document.addEventListener("DOMContentLoaded", () => {
+    document.documentElement.style.overscrollBehaviorY = "contain";
+    document.body.style.overscrollBehaviorY = "contain";
+    if (!T || !S) return bloquear("Acceso restringido. Solicita a tu vendedor DIPROSA un enlace temporal válido.");
+    if (q("cli")) {
+      q("cli").value = localStorage.getItem(K_CAR + "_cli") || "";
+      q("cli").addEventListener("input", () => localStorage.setItem(K_CAR + "_cli", q("cli").value));
+    }
+    if (q("dir")) {
+      q("dir").value = localStorage.getItem(K_CAR + "_dir") || "";
+      q("dir").addEventListener("input", () => localStorage.setItem(K_CAR + "_dir", q("dir").value));
+    }
+    updBtn();
+    buscar();
+  });
+
+  window.addEventListener("beforeunload", e => {
+    if (Object.keys(car).length) { e.preventDefault(); e.returnValue = ""; }
+  });
+
 
     function bloquear(msg) {
       q("app").innerHTML = `<div class="lock"><h2 style="color:#f87171;margin-top:0">⏳ Enlace Expirado o No Autorizado</h2><p>${msg}</p></div>`;
@@ -114,6 +131,8 @@
 
     function updBtn() {
       const items = Object.values(car);
+          localStorage.setItem(K_CAR, JSON.stringify(car));
+
       q("btnWa").textContent = `💬 Ver Pedido (${items.reduce((a,b)=>a+b.cant,0)}) — ${fmt(items.reduce((a,b)=>a+b.cant*b.pr,0))}`;
     }
 
@@ -339,6 +358,8 @@ ${x.nom}</span><strong>${fmt(x.cant*x.pr)} <button onclick="delete car['${k}'];u
         Object.keys(car).forEach(k => delete car[k]);
         ultimoPedidoId = "";
         box.remove();
+              localStorage.removeItem(K_CAR); localStorage.removeItem(K_CAR + "_cli"); localStorage.removeItem(K_CAR + "_dir");
+
         if (typeof verCar === "function") verCar();
         alert("Pedido cancelado y carrito vaciado.");
       };
@@ -364,6 +385,8 @@ ${x.nom}</span><strong>${fmt(x.cant*x.pr)} <button onclick="delete car['${k}'];u
       const blob = await generarImagenTicket({ fecha, hora, vendedor: V, cliente: cli, ref, items, total });
       const archivo = new File([blob], `pedido-${cli.replace(/[^a-z0-9]/gi, "_")}.png`, { type: "image/png" });
       mostrarControlPedido(blob, archivo, cli, ref, total);
+          localStorage.removeItem(K_CAR); localStorage.removeItem(K_CAR + "_cli"); localStorage.removeItem(K_CAR + "_dir");
+
     }
 
 
