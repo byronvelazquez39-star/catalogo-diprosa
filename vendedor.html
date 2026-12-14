@@ -432,15 +432,70 @@
                   const cant = Number(prompt(`¿Cuántas unidades de "${p.nom || p.nombre}"?`, "1"));
                   if (!cant || cant <= 0) return;
                   const pr = Number(p.pr || p.precio || 0);
-                  b.disabled = true; b.textContent = "...";
-                  await postApi({
-                    accion: "editar_linea_pedido", op: "agregar", cliente: cli, fecha,
-                    item: { codigo: p.cod || "", producto: p.nom || p.nombre || "", cantidad: cant, precio: pr, subtotal: cant * pr }
-                  });
-                  await dibujarDetalle();
-                  if (typeof cargarTodo === "function") cargarTodo();
-                };
+                              const btnWa = document.createElement("button");
+            btnWa.type = "button";
+            btnWa.className = "ok";
+            btnWa.style.cssText = "width:100%;margin-top:10px";
+            btnWa.textContent = "📲 Generar y enviar comprobante WA";
+            body.appendChild(btnWa);
+
+            btnWa.onclick = async () => {
+              if (!lista.length) return alert("El pedido no tiene productos.");
+              btnWa.disabled = true;
+              btnWa.textContent = "Generando imagen...";
+              const cv = document.createElement("canvas");
+              const alto = 320 + lista.length * 36;
+              cv.width = 760; cv.height = alto;
+              const ctx = cv.getContext("2d");
+              ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, 760, alto);
+              ctx.fillStyle = "#16243e"; ctx.fillRect(24, 24, 150, 56);
+              ctx.fillStyle = "#ffffff"; ctx.font = "bold 24px Arial"; ctx.fillText("DIPROSA", 42, 60);
+              ctx.fillStyle = "#111827"; ctx.font = "bold 20px Arial"; ctx.fillText("Comprobante de Pedido Actualizado", 195, 50);
+              ctx.font = "14px Arial"; ctx.fillStyle = "#4b5563"; ctx.fillText(`Fecha: ${fecha}   |   Asesor: ${typeof V !== "undefined" ? V : "ESTUARDO"}`, 195, 74);
+              ctx.fillStyle = "#111827"; ctx.font = "bold 16px Arial"; ctx.fillText(`Receptor: ${cli}`, 24, 112);
+
+              let y = 148;
+              ctx.fillStyle = "#e5e7eb"; ctx.fillRect(24, y - 22, 712, 30);
+              ctx.fillStyle = "#111827"; ctx.font = "bold 14px Arial";
+              ctx.fillText("Cant x Precio", 34, y - 2);
+              ctx.fillText("Descripción", 165, y - 2);
+              ctx.fillText("Total", 665, y - 2);
+              y += 26;
+
+              ctx.font = "14px Arial";
+              lista.forEach(x => {
+                const c = Number(x.cantidad || x.cant || 1);
+                const sub = Number(x.subtotal || x.sub || 0);
+                const pr = c > 0 ? sub / c : sub;
+                const nom = String(x.producto || x.nom || "").slice(0, 48);
+                ctx.fillStyle = "#111827";
+                ctx.fillText(`${c} x Q${pr.toFixed(2)}`, 34, y);
+                ctx.fillText(nom, 165, y);
+                ctx.fillText(`Q${sub.toFixed(2)}`, 655, y);
+                ctx.strokeStyle = "#f1f5f9"; ctx.beginPath(); ctx.moveTo(24, y + 10); ctx.lineTo(736, y + 10); ctx.stroke();
+                y += 34;
               });
+
+              y += 14;
+              ctx.fillStyle = "#16243e"; ctx.fillRect(460, y - 22, 276, 38);
+              ctx.fillStyle = "#ffffff"; ctx.font = "bold 18px Arial";
+              ctx.fillText(`TOTAL: Q${sumaDet.toFixed(2)}`, 480, y + 3);
+
+              const blob = await new Promise(res => cv.toBlob(b => res(b), "image/png"));
+              const archivo = new File([blob], `pedido-${cli.replace(/[^a-z0-9]/gi, "_")}.png`, { type: "image/png" });
+              btnWa.disabled = false;
+              btnWa.textContent = "📲 Generar y enviar comprobante WA";
+
+              if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
+                try {
+                  await navigator.share({ files: [archivo], title: "Pedido DIPROSA", text: `Pedido actualizado DIPROSA - ${cli} - Total Q${sumaDet.toFixed(2)}` });
+                  return;
+                } catch (e) {}
+              }
+              const a = document.createElement("a");
+              a.href = URL.createObjectURL(blob);
+              a.download = archivo.name;
+              a.click();
             };
           } catch {
             body.textContent = "Error al cargar productos.";
