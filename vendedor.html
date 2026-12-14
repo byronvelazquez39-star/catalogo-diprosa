@@ -432,6 +432,17 @@
                   const cant = Number(prompt(`¿Cuántas unidades de "${p.nom || p.nombre}"?`, "1"));
                   if (!cant || cant <= 0) return;
                   const pr = Number(p.pr || p.precio || 0);
+                                    b.disabled = true; b.textContent = "...";
+                  await postApi({
+                    accion: "editar_linea_pedido", op: "agregar", cliente: cli, fecha,
+                    item: { codigo: p.cod || "", producto: p.nom || p.nombre || "", cantidad: cant, precio: pr, subtotal: cant * pr }
+                  });
+                  await dibujarDetalle();
+                  if (typeof cargarTodo === "function") cargarTodo();
+                };
+              });
+            };
+
                               const btnWa = document.createElement("button");
             btnWa.type = "button";
             btnWa.className = "ok";
