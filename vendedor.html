@@ -233,10 +233,17 @@ q("boxAsig").classList.remove("hide"); }
       q("kVenta").textContent = fmt(vta);
       q("kDef").textContent = fmt(Math.max(0, 81000 - vta));
       q("kCant").textContent = `${act.length} / 81`;
-            q("tbTick").innerHTML = list.slice().reverse().map(t => {
+                  const fmtHora = h => {
+        const s = String(h || "").trim();
+        const m = s.match(/(\d{1,2}:\d{2})(?::\d{2})?\s*(AM|PM)?/i);
+        return m ? (m[1] + (m[2] ? " " + m[2].toUpperCase() : "")) : s;
+      };
+      q("tbTick").innerHTML = list.slice().reverse().map(t => {
         const off = String(t.estado||"").toLowerCase() === "anulado" || t.anulado;
-        return `<tr class="${off?'off':''}"><td>${t.fecha||""}</td><td>${t.hora||""}</td><td>${t.numero||""}</td><td>${fmt(t.total)}</td><td>${off?'Anulado':(t.clave?`<button class="del" onclick="anular('${t.numero}')">Anular</button>`:'Pedido')}</td></tr>`;
+        const ref = t.referencia && t.referencia !== "N/A" ? `<br><small style="color:#94a3b8">${t.referencia}</small>` : "";
+        return `<tr class="${off?'off':''}"><td>${t.fecha||""}</td><td>${fmtHora(t.hora)}</td><td>${t.numero||""}${ref}</td><td>${fmt(t.total)}</td><td>${off?'Anulado':(t.clave?`<button class="del" onclick="anular('${t.numero}')">Anular</button>`:'Pedido')}</td></tr>`;
       }).join("") || `<tr><td colspan="5">Sin registros</td></tr>`;
+
 
     }
 
