@@ -77,7 +77,8 @@
     <div class="box" style="overflow-x:auto;max-height:480px">
       <table>
         <thead>
-          <tr><th>Vendedor</th><th>Fecha</th><th>Hora</th><th>Doc</th><th>No. Ticket</th><th>NIT</th><th>Cliente</th><th>Ref</th><th>Cód</th><th>Cant</th><th>Producto</th><th>P. Unit</th><th>Subtotal</th></tr>
+                    <tr><th>Vendedor</th><th>Fecha</th><th>Hora</th><th>Doc</th><th>No. Ticket</th><th>NIT</th><th>Cliente</th><th>Ref</th><th>Cód</th><th>Cant</th><th>Producto</th><th>P. Unit</th><th>Subtotal</th><th>Total Pedido</th></tr>
+
         </thead>
         <tbody id="tb"></tbody>
       </table>
@@ -133,14 +134,18 @@
           return s;
         };
 
-        todas = raw.map(r => ({
-          fecha: limpiarFec(r[0]), fechaIso: aIso(limpiarFec(r[0])), hora: limpiarHora(r[1]),
-          vendedor: String(r[2] || "").toUpperCase().trim(), cliente: String(r[3] || ""),
-          referencia: String(r[4] || ""), codigo: String(r[5] || ""), cantidad: Number(r[6]) || 0,
-          producto: String(r[7] || ""), precio: Number(r[8]) || 0, subtotal: Number(r[9]) || 0,
-          totalPed: Number(r[10]) || 0, tipoDoc: String(r[11] || "TICKET").toUpperCase(),
-          nit: String(r[12] || "CF"), noTicket: String(r[13] || "").trim()
-        }));
+                todas = raw.map(r => {
+          const cod = String(r[5] || "").trim(), ntk = String(r[13] || "").trim();
+          return {
+            fecha: limpiarFec(r[0]), fechaIso: aIso(limpiarFec(r[0])), hora: limpiarHora(r[1]),
+            vendedor: String(r[2] || "").toUpperCase().trim(), cliente: String(r[3] || ""),
+            referencia: String(r[4] || ""), codigo: cod, cantidad: Number(r[6]) || 0,
+            producto: String(r[7] || ""), precio: Number(r[8]) || 0, subtotal: Number(r[9]) || 0,
+            totalPed: Number(r[10]) || 0, tipoDoc: String(r[11] || "TICKET").toUpperCase(),
+            nit: String(r[12] || "CF"), noTicket: (ntk && ntk !== cod) ? ntk : ""
+          };
+        });
+
 
         const vends = [...new Set([...METAS, ...todas.map(x => x.vendedor).filter(Boolean)])].sort();
         q("fVend").innerHTML = `<option value="">-- TODOS (GENERAL) --</option>` + vends.map(v => `<option value="${v}">${v}</option>`).join("");
@@ -174,26 +179,40 @@
         return `<div class="vcard"><h4>👤 ${v}</h4><div><span>Vendido:</span><strong style="color:#4ade80">${fmt(subV)}</strong></div><div><span>Faltante:</span><span style="color:#f87171">${fmt(falt)}</span></div></div>`;
       }).join("");
 
-      q("tb").innerHTML = filtradas.map(x => `
-        <tr>
-          <td><strong>${x.vendedor}</strong></td><td>${x.fecha}</td><td>${x.hora}</td>
-          <td><span class="badge ${x.tipoDoc==='FACTURA'?'b-fact':'b-tick'}">${x.tipoDoc}</span></td>
-          <td>${x.noTicket || "-"}</td><td>${x.nit}</td><td>${x.cliente}</td><td>${x.referencia}</td>
+            q("tb").innerHTML = filtradas.map((x, idx) => {
+        const key = `${x.vendedor}|${x.fechaIso}|${x.hora}|${x.cliente}|${x.noTicket}`;
+        const prev = idx > 0 ? `${filtradas[idx-1].vendedor}|${filtradas[idx-1].fechaIso}|${filtradas[idx-1].hora}|${filtradas[idx-1].cliente}|${filtradas[idx-1].noTicket}` : "";
+        const next = idx < filtradas.length - 1 ? `${filtradas[idx+1].vendedor}|${filtradas[idx+1].fechaIso}|${filtradas[idx+1].hora}|${filtradas[idx+1].cliente}|${filtradas[idx+1].noTicket}` : "";
+        const esPrimero = key !== prev, esUltimo = key !== next;
+        const totGrupo = esUltimo ? filtradas.filter(z => `${z.vendedor}|${z.fechaIso}|${z.hora}|${z.cliente}|${z.noTicket}` === key).reduce((a, b) => a + b.subtotal, 0) : 0;
+        const bordeFin = esUltimo ? ' style="border-bottom:2px solid #475569"' : '';
+        return `<tr${bordeFin}>
+          <td><strong>${esPrimero ? x.vendedor : ""}</strong></td><td>${esPrimero ? x.fecha : ""}</td><td>${esPrimero ? x.hora : ""}</td>
+          <td>${esPrimero ? `<span class="badge ${x.tipoDoc==='FACTURA'?'b-fact':'b-tick'}">${x.tipoDoc}</span>` : ""}</td>
+          <td>${esPrimero ? (x.noTicket || "-") : ""}</td><td>${esPrimero ? x.nit : ""}</td><td>${esPrimero ? x.cliente : ""}</td><td>${esPrimero ? x.referencia : ""}</td>
           <td>${x.codigo}</td><td>${x.cantidad}</td><td>${x.producto}</td>
-          <td>${fmt(x.precio)}</td><td><strong>${fmt(x.subtotal)}</strong></td>
-        </tr>
-      `).join("") || '<tr><td colspan="13">Sin ventas en ese rango</td></tr>';
+          <td>${fmt(x.precio)}</td><td>${fmt(x.subtotal)}</td>
+          <td>${esUltimo ? `<strong style="color:#4ade80">${fmt(totGrupo)}</strong>` : ""}</td>
+        </tr>`;
+      }).join("") || '<tr><td colspan="14">Sin ventas en ese rango</td></tr>';
     }
 
     function bajarExcel() {
       if (!filtradas.length) { alert("No hay datos para descargar."); return; }
-      const rows = filtradas.map(x => ({
-        "Vendedor": x.vendedor, "Fecha": x.fecha, "Hora": x.hora,
-        "Comprobante": x.tipoDoc, "No. Ticket": x.noTicket || "", "NIT": x.nit,
-        "Cliente": x.cliente, "Referencia": x.referencia, "Código": x.codigo,
-        "Cantidad": x.cantidad, "Producto": x.producto, "Precio Unit. (Q)": x.precio,
-        "Subtotal (Q)": x.subtotal
-      }));
+      const rows = filtradas.map((x, idx) => {
+        const key = `${x.vendedor}|${x.fechaIso}|${x.hora}|${x.cliente}|${x.noTicket}`;
+        const next = idx < filtradas.length - 1 ? `${filtradas[idx+1].vendedor}|${filtradas[idx+1].fechaIso}|${filtradas[idx+1].hora}|${filtradas[idx+1].cliente}|${filtradas[idx+1].noTicket}` : "";
+        const esUltimo = key !== next;
+        const totGrupo = esUltimo ? filtradas.filter(z => `${z.vendedor}|${z.fechaIso}|${z.hora}|${z.cliente}|${z.noTicket}` === key).reduce((a, b) => a + b.subtotal, 0) : "";
+        return {
+          "Vendedor": x.vendedor, "Fecha": x.fecha, "Hora": x.hora,
+          "Comprobante": x.tipoDoc, "No. Ticket": x.noTicket || "", "NIT": x.nit,
+          "Cliente": x.cliente, "Referencia": x.referencia, "Código": x.codigo,
+          "Cantidad": x.cantidad, "Producto": x.producto, "Precio Unit. (Q)": x.precio,
+          "Subtotal (Q)": x.subtotal, "Total Pedido (Q)": totGrupo
+        };
+      });
+
       const ws = XLSX.utils.json_to_sheet(rows);
       const headers = Object.keys(rows[0]);
       ws["!cols"] = headers.map(h => {
