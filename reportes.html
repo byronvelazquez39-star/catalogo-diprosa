@@ -3,11 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="manifest" href="manifest-reportes.json">
+  <link rel="manifest" href="manifest-reportes.json">
   <meta name="theme-color" content="#0b1120">
-
   <title>DIPROSA — Reportes y Excel</title>
-    <link id="ico1" rel="icon" type="image/png">
+  <link id="ico1" rel="icon" type="image/png">
   <link id="ico2" rel="apple-touch-icon">
   <script>
     (function(){
@@ -24,13 +23,9 @@
       document.getElementById("ico2").href = u;
     })();
   </script>
-
   <script>
-document.write('<scr'+'ipt src="https://cdn.jsdelivr.net/npm/' + 'xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></scr'+'ipt>');
-</script>
-
-
-
+    document.write('<scr'+'ipt src="https://cdn.jsdelivr.net/npm/' + 'xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></scr'+'ipt>');
+  </script>
   <style>
     :root { --bg:#0f172a; --card:#1e293b; --txt:#f8fafc; --mut:#94a3b8; --pri:#2563eb; --ok:#16a34a; --brd:#334155; }
     * { box-sizing:border-box; }
@@ -82,8 +77,7 @@ document.write('<scr'+'ipt src="https://cdn.jsdelivr.net/npm/' + 'xlsx-js-style@
     <div class="box" style="overflow-x:auto;max-height:480px">
       <table>
         <thead>
-         <tr><th>Vendedor</th><th>Fecha</th><th>Hora</th><th>Doc</th><th>NIT</th><th>Cliente</th><th>Ref</th><th>Cód</th><th>Cant</th><th>Producto</th><th>P. Unit</th><th>Subtotal</th></tr>
-
+          <tr><th>Vendedor</th><th>Fecha</th><th>Hora</th><th>Doc</th><th>No. Ticket</th><th>NIT</th><th>Cliente</th><th>Ref</th><th>Cód</th><th>Cant</th><th>Producto</th><th>P. Unit</th><th>Subtotal</th></tr>
         </thead>
         <tbody id="tb"></tbody>
       </table>
@@ -93,15 +87,7 @@ document.write('<scr'+'ipt src="https://cdn.jsdelivr.net/npm/' + 'xlsx-js-style@
   <script>
     const p0 = "https://script.";
     const p1 = "google" + ".com/macros/s/";
-        const p2 = "AKfycbxIQZqrFemXGIMzk0MZQrDPAioCyY_yFKML1MicmjJAI4lafRO6h368x_uI3VMvZyXY";
-
-
-
-
-
-
-
-
+    const p2 = "AKfycbxIQZqrFemXGIMzk0MZQrDPAioCyY_yFKML1MicmjJAI4lafRO6h368x_uI3VMvZyXY";
     const API = p0 + p1 + p2 + "/exec";
     const METAS = ["CRISTIAN", "ELEAZAR", "ESTUARDO", "JORGE", "JOSE"];
 
@@ -129,34 +115,32 @@ document.write('<scr'+'ipt src="https://cdn.jsdelivr.net/npm/' + 'xlsx-js-style@
         const d = await res.json();
         const raw = Array.isArray(d) ? d : (Object.values(d).find(v => Array.isArray(v)) || []);
 
-
-
-                const limpiarFec = v => {
+        const limpiarFec = v => {
           const s = String(v || "").trim();
           if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
-            const d = new Date(s);
-            if (!isNaN(d)) return d.toLocaleDateString("es-GT", { timeZone: "America/Guatemala", day: "2-digit", month: "2-digit", year: "numeric" });
+            const dt = new Date(s);
+            if (!isNaN(dt)) return dt.toLocaleDateString("es-GT", { timeZone: "America/Guatemala", day: "2-digit", month: "2-digit", year: "numeric" });
           }
           return s;
         };
         const limpiarHora = v => {
           const s = String(v || "").trim();
           if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
-            const d = new Date(s);
-            if (!isNaN(d)) return d.toLocaleTimeString("es-GT", { timeZone: "America/Guatemala", hour: "2-digit", minute: "2-digit", hour12: false });
+            const dt = new Date(s);
+            if (!isNaN(dt)) return dt.toLocaleTimeString("es-GT", { timeZone: "America/Guatemala", hour: "2-digit", minute: "2-digit", hour12: false });
           }
           return s;
         };
+
         todas = raw.map(r => ({
-          fecha: limpiarFec(r[0]), fechaIso: aIso(r[0]), hora: limpiarHora(r[1]),
+          fecha: limpiarFec(r[0]), fechaIso: aIso(limpiarFec(r[0])), hora: limpiarHora(r[1]),
           vendedor: String(r[2] || "").toUpperCase().trim(), cliente: String(r[3] || ""),
           referencia: String(r[4] || ""), codigo: String(r[5] || ""), cantidad: Number(r[6]) || 0,
           producto: String(r[7] || ""), precio: Number(r[8]) || 0, subtotal: Number(r[9]) || 0,
           totalPed: Number(r[10]) || 0, tipoDoc: String(r[11] || "TICKET").toUpperCase(),
-          nit: String(r[12] || "CF"), noTicket: String(r[13] || "")
+          nit: String(r[12] || "CF"), noTicket: String(r[13] || "").trim()
         }));
 
-      
         const vends = [...new Set([...METAS, ...todas.map(x => x.vendedor).filter(Boolean)])].sort();
         q("fVend").innerHTML = `<option value="">-- TODOS (GENERAL) --</option>` + vends.map(v => `<option value="${v}">${v}</option>`).join("");
         aplicarFiltros();
@@ -174,7 +158,7 @@ document.write('<scr'+'ipt src="https://cdn.jsdelivr.net/npm/' + 'xlsx-js-style@
         if (vend && x.vendedor !== vend) return false;
         if (doc && x.tipoDoc !== doc) return false;
         return true;
-      }).sort((a, b) => a.vendedor.localeCompare(b.vendedor) || a.fechaIso.localeCompare(b.fechaIso) || a.cliente.localeCompare(b.cliente));
+      }).sort((a, b) => a.vendedor.localeCompare(b.vendedor) || b.fechaIso.localeCompare(a.fechaIso) || a.cliente.localeCompare(b.cliente));
 
       const sum = filtradas.reduce((a, b) => a + b.subtotal, 0);
       const facs = filtradas.filter(x => x.tipoDoc === "FACTURA").length;
@@ -189,22 +173,22 @@ document.write('<scr'+'ipt src="https://cdn.jsdelivr.net/npm/' + 'xlsx-js-style@
         return `<div class="vcard"><h4>👤 ${v}</h4><div><span>Vendido:</span><strong style="color:#4ade80">${fmt(subV)}</strong></div><div><span>Faltante:</span><span style="color:#f87171">${fmt(falt)}</span></div></div>`;
       }).join("");
 
-            q("tb").innerHTML = filtradas.map(x => `
+      q("tb").innerHTML = filtradas.map(x => `
         <tr>
           <td><strong>${x.vendedor}</strong></td><td>${x.fecha}</td><td>${x.hora}</td>
           <td><span class="badge ${x.tipoDoc==='FACTURA'?'b-fact':'b-tick'}">${x.tipoDoc}</span></td>
-          <td>${x.nit}</td><td>${x.cliente}</td><td>${x.referencia}</td>
+          <td>${x.noTicket || "-"}</td><td>${x.nit}</td><td>${x.cliente}</td><td>${x.referencia}</td>
           <td>${x.codigo}</td><td>${x.cantidad}</td><td>${x.producto}</td>
           <td>${fmt(x.precio)}</td><td><strong>${fmt(x.subtotal)}</strong></td>
         </tr>
-      `).join("") || '<tr><td colspan="12">Sin ventas en ese rango</td></tr>';
+      `).join("") || '<tr><td colspan="13">Sin ventas en ese rango</td></tr>';
     }
 
     function bajarExcel() {
       if (!filtradas.length) { alert("No hay datos para descargar."); return; }
       const rows = filtradas.map(x => ({
         "Vendedor": x.vendedor, "Fecha": x.fecha, "Hora": x.hora,
-        "Comprobante": x.tipoDoc, "NIT": x.nit,
+        "Comprobante": x.tipoDoc, "No. Ticket": x.noTicket || "", "NIT": x.nit,
         "Cliente": x.cliente, "Referencia": x.referencia, "Código": x.codigo,
         "Cantidad": x.cantidad, "Producto": x.producto, "Precio Unit. (Q)": x.precio,
         "Subtotal (Q)": x.subtotal
@@ -217,7 +201,7 @@ document.write('<scr'+'ipt src="https://cdn.jsdelivr.net/npm/' + 'xlsx-js-style@
         return { wch: Math.min(Math.max(maxLen + 3, 10), 48) };
       });
       const range = XLSX.utils.decode_range(ws["!ref"]);
-      const colsIzq =[5,6,9]
+      const colsIzq =;
       for (let R = range.s.r; R <= range.e.r; ++R) {
         for (let C = range.s.c; C <= range.e.c; ++C) {
           const addr = XLSX.utils.encode_cell({ r: R, c: C });
@@ -233,7 +217,6 @@ document.write('<scr'+'ipt src="https://cdn.jsdelivr.net/npm/' + 'xlsx-js-style@
       XLSX.utils.book_append_sheet(wb, ws, "Reportes DIPROSA");
       XLSX.writeFile(wb, `Reporte_DIPROSA_${q("fVend").value||"TODOS"}_${q("fIni").value}.xlsx`);
     }
-
   </script>
 </body>
 </html>
