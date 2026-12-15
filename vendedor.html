@@ -60,12 +60,19 @@
 
     </div>
     <section id="sTick">
-      <div class="kpis">
-        <div class="kpi"><small>Venta</small><div id="kVenta">Q0.00</div></div>
-        <div class="kpi"><small>Meta</small><div id="kMeta">Q81,000.00</div></div>
-        <div class="kpi"><small>Faltante</small><div id="kDef" class="bad">Q81,000.00</div></div>
-        <div class="kpi"><small>Tickets / Ped.</small><div id="kCant">0 / 81</div></div>
+            <div class="kpis">
+        <div class="kpi"><small>Venta Mes</small><div id="kVenta">Q0.00</div></div>
+        <div class="kpi"><small>Cuota Mes</small><div id="kMeta">Q81,000.00</div></div>
+        <div class="kpi"><small>Déficit Mes</small><div id="kDef" class="bad">Q81,000.00</div></div>
+        <div class="kpi"><small>Tickets / Ped. Mes</small><div id="kCant">0 / 81</div></div>
       </div>
+      <div class="kpis">
+        <div class="kpi"><small>Venta Hoy (Meta Q3,000)</small><div id="kHoyVta">Q0.00</div><small id="kHoyDef" class="bad">Déficit: Q3,000.00</small></div>
+        <div class="kpi"><small>Drop Size Hoy</small><div id="kDrop">Q0.00</div><small style="color:#94a3b8" id="kHoyCli">0 clientes</small></div>
+        <div class="kpi"><small>Efectividad (25 cli.)</small><div id="kEfec">0%</div><small style="color:#94a3b8" id="kEfecSub">0 / 25 activos</small></div>
+        <div class="kpi"><small>SKUs Hoy</small><div id="kSku">0 únicos</div><small style="color:#94a3b8" id="kSkuRep">0 líneas · 0 rep.</small></div>
+      </div>
+
       <div class="box">
         <input type="file" id="fOcr" accept="image/*" class="hide" onchange="leerFoto(event)" />
         <button class="ocr" type="button" onclick="q('fOcr').click()">📷 Leer Foto / Captura de Ticket (Factoa)</button>
@@ -223,17 +230,43 @@ q("boxAsig").classList.remove("hide"); }
         const res = await fetch(API + "?vendedor=" + encodeURIComponent(VEND) + "&ts=" + Date.now());
         const d = await res.json();
         pintarTickets(d);
-        q("stTick").innerHTML = `<span class="ok">Sincronizado (${prods.length} productos privados).</span>`;
-      } catch (e) { q("stTick").innerHTML = `<span class="bad">Sin conexión.</span>`; }
-    }
+              q("stTick").innerHTML = `<span class="ok">Sincronizado (${prods.length} productos privados).</span>`;
+    } catch (e) { q("stTick").innerHTML = `<span class="bad">Sin conexión.</span>`; }
+  }
 
-    function pintarTickets(d) {
-      const list = Array.isArray(d.tickets) ? d.tickets : [];
-      const act = list.filter(t => String(t.estado||"").toLowerCase() !== "anulado" && !t.anulado);
-      const vta = act.reduce((a,b) => a + (Number(b.total)||0), 0);
-      q("kVenta").textContent = fmt(vta);
-      q("kDef").textContent = fmt(Math.max(0, 81000 - vta));
-      q("kCant").textContent = `${act.length} / 81`;
+  function pintarTickets(d) {
+    const list = Array.isArray(d.tickets) ? d.tickets : [];
+    const hoyGt = new Date().toLocaleDateString("es-GT", { timeZone: "America/Guatemala", day: "2-digit", month: "2-digit", year: "numeric" });
+    const mesActual = hoyGt.slice(3);
+    const act = list.filter(t => String(t.estado||"").toLowerCase() !== "anulado" && !t.anulado && String(t.fecha||"").endsWith(mesActual));
+    const vta = act.reduce((a,b) => a + (Number(b.total)||0), 0);
+    const defMes = Math.max(0, 81000 - vta);
+    q("kVenta").textContent = fmt(vta);
+    q("kDef").textContent = fmt(defMes);
+    q("kDef").className = defMes > 0 ? "bad" : "ok";
+    q("kCant").textContent = `${act.length} / 81`;
+
+    const deHoy = act.filter(t => String(t.fecha || "").trim() === hoyGt);
+    const vtaHoy = deHoy.reduce((a, b) => a + (Number(b.total) || 0), 0);
+    const cliHoy = deHoy.length;
+    const defHoy = Math.max(0, 3000 - vtaHoy);
+    const dropHoy = cliHoy > 0 ? (vtaHoy / cliHoy) : 0;
+    const efecHoy = Math.round((cliHoy / 25) * 100);
+
+    q("kHoyVta").textContent = fmt(vtaHoy);
+    q("kHoyDef").textContent = defHoy > 0 ? ("Déficit: " + fmt(defHoy)) : "¡Meta diaria cumplida!";
+    q("kHoyDef").className = defHoy > 0 ? "bad" : "ok";
+    q("kDrop").textContent = fmt(dropHoy);
+    q("kHoyCli").textContent = `${cliHoy} cliente(s)`;
+    q("kEfec").textContent = `${efecHoy}%`;
+    q("kEfecSub").textContent = `${cliHoy} / 25 activos`;
+
+    const unicos = Number(d.skus_unicos || 0);
+    const lineasTot = Number(d.skus_lineas || 0);
+    const rep = Math.max(0, lineasTot - unicos);
+    q("kSku").textContent = `${unicos} únicos`;
+    q("kSkuRep").textContent = `${lineasTot} líneas · ${rep} rep.`;
+
                   const fmtHora = h => {
         const s = String(h || "").trim();
         const m = s.match(/(\d{1,2}:\d{2})(?::\d{2})?\s*(AM|PM)?/i);
