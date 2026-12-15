@@ -286,20 +286,68 @@ q("boxAsig").classList.remove("hide"); }
 
     }
 
-    async function leerFoto(ev) {
+        async function leerFoto(ev) {
       const file = ev.target.files[0]; if (!file) return;
-      q("stOcr").textContent = "Leyendo comprobante Factoa...";
+      q("stOcr").textContent = "Procesando imagen Factoa en alta nitidez...";
       try {
-        const { data: { text } } = await Tesseract.recognize(file, "spa");
-        const mNum = text.match(/Tiquete(?:\s+Venta)?\s*#\s*0*(\d+)/i);
-        const mTot = text.match(/Total(?:\s+a)?\s+Pagar\s*:\s*Q\.?\s*([\d,]+\.\d{2})/i);
-        const mHora = text.match(/Hora\s*:\s*(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i);
-        if (mNum) q("nTick").value = mNum[1];
-        if (mTot) q("tTick").value = mTot[1].replace(/,/g, "");
-        if (mHora) q("fHora").value = mHora[1];
-        q("stOcr").textContent = "Lectura lista. Verifica y toca Guardar Ticket.";
+        const img = await createImageBitmap(file);
+        const cv = document.createElement("canvas");
+        const esc = Math.min(2.2, 1600 / Math.max(img.width, 1));
+        cv.width = Math.round(img.width * esc);
+        cv.height = Math.round(img.height * esc);
+        const cx = cv.getContext("2d");
+        cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height);
+        cx.filter = "grayscale(1) contrast(185%) brightness(108%)";
+        cx.drawImage(img, 0, 0, cv.width, cv.height);
+
+        const { data: { text } } = await Tesseract.recognize(cv, "spa");
+        const mNum = text.match(/(?:Tiquete|Factura)[^#\n]*#\s*0*(\d+)/i);
+        const mTot = text.match(/Total\s*(?:a\s*)?Pagar\s*:?\s*Q\.?\s*([\d,]+[.,]\d{2})/i) || text.match(/Sub\s*Total\s*:?\s*Q\.?\s*([\d,]+[.,]\d{2})/i);
+        const mHora = text.match(/Hora\s*:?\s*(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i);
+        const mFec = text.match(/Fecha\s*:?\s*(\d{2})\/(\d{2})\/(\d{4})/i);
+        const mRec = text.match(/Receptor\s*:?\s*(?:([A-Z0-9-]+)\s*-\s*)?([^\n]+)/i);
+        const mDet = text.match(/Detalle\s*:?\s*([^\n]+(?:\n(?![A-ZÁÉÍÓÚ]{4,})[^\n]+)?)/i);
+
+        const numVal = mNum ? mNum[1] : "";
+        const totVal = mTot ? mTot[1].replace(/,/g, "").replace(/(\.\d{2})$/, "$1") : "";
+        const horaVal = mHora ? mHora[1].trim() : "";
+        const fecIso = mFec ? `${mFec[3]}-${mFec[2]}-${mFec[1]}` : "";
+        const nitVal = (mRec && mRec[1]) ? mRec[1].trim().toUpperCase() : "CF";
+        const cliVal = (mRec && mRec[2]) ? mRec[2].trim() : "";
+        const detVal = mDet ? mDet[1].replace(/\s+/g, " ").trim() : "";
+
+        if (numVal) q("nTick").value = numVal;
+        if (totVal) q("tTick").value = totVal;
+        if (horaVal) q("fHora").value = horaVal;
+        if (fecIso) q("fFecha").value = fecIso;
+        if (nitVal && nitVal !== "CF") { q("tDocOcr").value = "FACTURA"; q("nitOcr").value = nitVal; }
+        else { q("tDocOcr").value = "TICKET"; q("nitOcr").value = "CF"; }
+
+        if (numVal) q("numPed").value = numVal;
+        if (cliVal) q("nCli").value = cliVal;
+        if (detVal) q("rCli").value = detVal;
+        if (nitVal && nitVal !== "CF") { q("tDocPed").value = "FACTURA"; toggleNit(); q("nitPed").value = nitVal; }
+
+        const lineasRx = [...text.matchAll(/(\d+(?:\.\d+)?)\s+([A-Za-zÁÉÍÓÚÑáéíóúñ][^\n]{4,}?)\s+Q\.?\s*([\d,]+[.,]\d{2})\s+Q\.?\s*([\d,]+[.,]\d{2})/g)];
+        if (lineasRx.length) {
+          carrito = lineasRx.map(m => {
+            const cant = Number(m[1]) || 1;
+            const nomOcr = m[2].replace(/\s+/g, " ").trim();
+            const pr = Number(m[3].replace(/,/g, "")) || 0;
+            const sub = Number(m[4].replace(/,/g, "")) || (cant * pr);
+            const hit = prods.find(p => norm(p.nombre).includes(norm(nomOcr).slice(0, 14)));
+            return { codigo: hit ? (hit.codigo || "") : "", producto: hit ? hit.nombre : nomOcr, cantidad: cant, precio: pr, subtotal: sub };
+          });
+          pintarCar();
+          verTab("ped");
+          q("stPed").innerHTML = `<span class="ok">✅ Factoa #${numVal} cargado completo (${carrito.length} producto/s). Verifica y toca Registrar Venta.</span>`;
+        } else {
+          q("stOcr").textContent = numVal ? `✅ Leído Ticket #${numVal} (${cliVal || "CF"}). Verifica y guarda.` : "No se detectó número de ticket; ingrésalo manual.";
+        }
       } catch (e) { q("stOcr").textContent = "No se pudo leer la imagen."; }
+      ev.target.value = "";
     }
+
 
     function filtrar() {
       const palabras = norm(q("qProd").value.trim()).split(/\s+/).filter(Boolean);
