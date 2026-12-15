@@ -276,8 +276,11 @@ q("boxAsig").classList.remove("hide"); }
       q("tbTick").innerHTML = list.slice().reverse().map(t => {
         const off = String(t.estado||"").toLowerCase() === "anulado" || t.anulado;
         const ref = t.referencia && t.referencia !== "N/A" ? `<br><small style="color:#94a3b8">${t.referencia}</small>` : "";
-        return `<tr class="${off?'off':''}"><td>${t.fecha||""}</td><td>${fmtHora(t.hora)}</td><td>${t.numero||""}${ref}</td><td>${fmt(t.total)}</td><td>${off?'Anulado':(t.clave?`<button class="del" onclick="anular('${t.numero}')">Anular</button>`:'Pedido')}</td></tr>`;
-      }).join("") || `<tr><td colspan="5">Sin registros</td></tr>`;
+                const nTk = t.clave ? (t.numero || "-") : (t.no_ticket || "-");
+        const cliNom = t.clave ? "Ticket Factoa" : (t.numero || "");
+        return `<tr class="${off?'off':''}"><td>${t.fecha||""}</td><td>${fmtHora(t.hora)}</td><td>${nTk}</td><td>${cliNom}${ref}</td><td>${fmt(t.total)}</td><td>${off?'Anulado':(t.clave?`<button class="del" onclick="anular('${t.numero}')">Anular</button>`:'Pedido')}</td></tr>`;
+      }).join("") || `<tr><td colspan="6">Sin registros</td></tr>`;
+
 
 
     }
