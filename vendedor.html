@@ -274,7 +274,13 @@ q("boxAsig").classList.remove("hide"); }
         const m = s.match(/(\d{1,2}:\d{2})(?::\d{2})?\s*(AM|PM)?/i);
         return m ? (m[1] + (m[2] ? " " + m[2].toUpperCase() : "")) : s;
       };
-      q("tbTick").innerHTML = list.slice().reverse().map(t => {
+            const ord = list.slice().reverse().sort((a, b) => {
+        const fa = String(a.fecha || "").split("/").reverse().join("");
+        const fb = String(b.fecha || "").split("/").reverse().join("");
+        return fb.localeCompare(fa);
+      });
+      q("tbTick").innerHTML = ord.map(t => {
+
         const off = String(t.estado||"").toLowerCase() === "anulado" || t.anulado;
         const ref = t.referencia && t.referencia !== "N/A" ? `<br><small style="color:#94a3b8">${t.referencia}</small>` : "";
                 const nTk = t.clave ? (t.numero || "-") : (t.no_ticket || "-");
@@ -395,7 +401,8 @@ q("boxAsig").classList.remove("hide"); }
 
     async function enviarTicket(e) {
       e.preventDefault();
-      await postApi({ accion:"guardar_ticket", vendedor:VEND, numero:q("nTick").value.trim(), fecha:q("fFecha").value, hora:q("fHora").value.trim(), total:Number(q("tTick").value) });
+            await postApi({ accion:"guardar_ticket", vendedor:VEND, numero:q("nTick").value.trim(), fecha:q("fFecha").value, hora:q("fHora").value.trim(), total:Number(q("tTick").value), referencia:q("rCli").value.trim() });
+
       q("fTick").reset(); q("fFecha").value = new Date().toISOString().slice(0,10);
             ["_nTick", "_tTick", "_fHora", "_tComp", "_nit"].forEach(s => localStorage.removeItem(K_VEND + s));
 
