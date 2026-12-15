@@ -301,7 +301,8 @@ q("boxAsig").classList.remove("hide"); }
         cx.drawImage(img, 0, 0, cv.width, cv.height);
 
         const { data: { text } } = await Tesseract.recognize(cv, "spa");
-        const mNum = text.match(/(?:Tiquete|Factura)[^#\n]*#\s*0*(\d+)/i);
+                const mNum = text.match(/(?:Tiquete|Factura)\s*(?:Venta)?[^\d\n]{0,8}0*(\d{4,9})/i) || text.match(/\b0{2,4}(\d{4,6})\b/);
+
         const mTot = text.match(/Total\s*(?:a\s*)?Pagar\s*:?\s*Q\.?\s*([\d,]+[.,]\d{2})/i) || text.match(/Sub\s*Total\s*:?\s*Q\.?\s*([\d,]+[.,]\d{2})/i);
         const mHora = text.match(/Hora\s*:?\s*(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i);
         const mFec = text.match(/Fecha\s*:?\s*(\d{2})\/(\d{2})\/(\d{4})/i);
