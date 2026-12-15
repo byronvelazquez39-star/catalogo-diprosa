@@ -297,7 +297,7 @@ q("boxAsig").classList.remove("hide"); }
         cv.height = Math.round(img.height * esc);
         const cx = cv.getContext("2d");
         cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height);
-        cx.filter = "grayscale(1) contrast(185%) brightness(108%)";
+        cx.filter = "grayscale(1) contrast(185%) brightness(82%)";
         cx.drawImage(img, 0, 0, cv.width, cv.height);
 
         const { data: { text } } = await Tesseract.recognize(cv, "spa");
