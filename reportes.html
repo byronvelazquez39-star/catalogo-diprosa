@@ -179,17 +179,19 @@
         return `<div class="vcard"><h4>👤 ${v}</h4><div><span>Vendido:</span><strong style="color:#4ade80">${fmt(subV)}</strong></div><div><span>Faltante:</span><span style="color:#f87171">${fmt(falt)}</span></div></div>`;
       }).join("");
 
-            q("tb").innerHTML = filtradas.map((x, idx) => {
-        const key = `${x.vendedor}|${x.fechaIso}|${x.hora}|${x.cliente}|${x.noTicket}`;
-        const prev = idx > 0 ? `${filtradas[idx-1].vendedor}|${filtradas[idx-1].fechaIso}|${filtradas[idx-1].hora}|${filtradas[idx-1].cliente}|${filtradas[idx-1].noTicket}` : "";
-        const next = idx < filtradas.length - 1 ? `${filtradas[idx+1].vendedor}|${filtradas[idx+1].fechaIso}|${filtradas[idx+1].hora}|${filtradas[idx+1].cliente}|${filtradas[idx+1].noTicket}` : "";
+                  q("tb").innerHTML = filtradas.map((x, idx) => {
+        const key = `${x.vendedor}|${x.fechaIso}|${x.hora}|${x.cliente}|${x.referencia}`;
+        const prev = idx > 0 ? `${filtradas[idx-1].vendedor}|${filtradas[idx-1].fechaIso}|${filtradas[idx-1].hora}|${filtradas[idx-1].cliente}|${filtradas[idx-1].referencia}` : "";
+        const next = idx < filtradas.length - 1 ? `${filtradas[idx+1].vendedor}|${filtradas[idx+1].fechaIso}|${filtradas[idx+1].hora}|${filtradas[idx+1].cliente}|${filtradas[idx+1].referencia}` : "";
         const esPrimero = key !== prev, esUltimo = key !== next;
-        const totGrupo = esUltimo ? filtradas.filter(z => `${z.vendedor}|${z.fechaIso}|${z.hora}|${z.cliente}|${z.noTicket}` === key).reduce((a, b) => a + b.subtotal, 0) : 0;
+        const grupo = filtradas.filter(z => `${z.vendedor}|${z.fechaIso}|${z.hora}|${z.cliente}|${z.referencia}` === key);
+        const totGrupo = esUltimo ? grupo.reduce((a, b) => a + b.subtotal, 0) : 0;
+        const tkGrupo = (grupo.length > 1 && new Set(grupo.map(g => g.noTicket)).size > 1) ? "-" : (x.noTicket || "-");
         const bordeFin = esUltimo ? ' style="border-bottom:2px solid #475569"' : '';
         return `<tr${bordeFin}>
           <td><strong>${esPrimero ? x.vendedor : ""}</strong></td><td>${esPrimero ? x.fecha : ""}</td><td>${esPrimero ? x.hora : ""}</td>
           <td>${esPrimero ? `<span class="badge ${x.tipoDoc==='FACTURA'?'b-fact':'b-tick'}">${x.tipoDoc}</span>` : ""}</td>
-          <td>${esPrimero ? (x.noTicket || "-") : ""}</td><td>${esPrimero ? x.nit : ""}</td><td>${esPrimero ? x.cliente : ""}</td><td>${esPrimero ? x.referencia : ""}</td>
+          <td>${esPrimero ? tkGrupo : ""}</td><td>${esPrimero ? x.nit : ""}</td><td>${esPrimero ? x.cliente : ""}</td><td>${esPrimero ? x.referencia : ""}</td>
           <td>${x.codigo}</td><td>${x.cantidad}</td><td>${x.producto}</td>
           <td>${fmt(x.precio)}</td><td>${fmt(x.subtotal)}</td>
           <td>${esUltimo ? `<strong style="color:#4ade80">${fmt(totGrupo)}</strong>` : ""}</td>
@@ -200,18 +202,21 @@
     function bajarExcel() {
       if (!filtradas.length) { alert("No hay datos para descargar."); return; }
       const rows = filtradas.map((x, idx) => {
-        const key = `${x.vendedor}|${x.fechaIso}|${x.hora}|${x.cliente}|${x.noTicket}`;
-        const next = idx < filtradas.length - 1 ? `${filtradas[idx+1].vendedor}|${filtradas[idx+1].fechaIso}|${filtradas[idx+1].hora}|${filtradas[idx+1].cliente}|${filtradas[idx+1].noTicket}` : "";
+        const key = `${x.vendedor}|${x.fechaIso}|${x.hora}|${x.cliente}|${x.referencia}`;
+        const next = idx < filtradas.length - 1 ? `${filtradas[idx+1].vendedor}|${filtradas[idx+1].fechaIso}|${filtradas[idx+1].hora}|${filtradas[idx+1].cliente}|${filtradas[idx+1].referencia}` : "";
         const esUltimo = key !== next;
-        const totGrupo = esUltimo ? filtradas.filter(z => `${z.vendedor}|${z.fechaIso}|${z.hora}|${z.cliente}|${z.noTicket}` === key).reduce((a, b) => a + b.subtotal, 0) : "";
+        const grupo = filtradas.filter(z => `${z.vendedor}|${z.fechaIso}|${z.hora}|${z.cliente}|${z.referencia}` === key);
+        const totGrupo = esUltimo ? grupo.reduce((a, b) => a + b.subtotal, 0) : "";
+        const tkGrupo = (grupo.length > 1 && new Set(grupo.map(g => g.noTicket)).size > 1) ? "" : (x.noTicket || "");
         return {
           "Vendedor": x.vendedor, "Fecha": x.fecha, "Hora": x.hora,
-          "Comprobante": x.tipoDoc, "No. Ticket": x.noTicket || "", "NIT": x.nit,
+          "Comprobante": x.tipoDoc, "No. Ticket": tkGrupo, "NIT": x.nit,
           "Cliente": x.cliente, "Referencia": x.referencia, "Código": x.codigo,
           "Cantidad": x.cantidad, "Producto": x.producto, "Precio Unit. (Q)": x.precio,
           "Subtotal (Q)": x.subtotal, "Total Pedido (Q)": totGrupo
         };
       });
+
 
       const ws = XLSX.utils.json_to_sheet(rows);
       const headers = Object.keys(rows[0]);
