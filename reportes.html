@@ -201,12 +201,14 @@
         return { wch: Math.min(Math.max(maxLen + 3, 10), 48) };
       });
       const range = XLSX.utils.decode_range(ws["!ref"]);
-      const colsIzq =;
+      const colsIzq = new Set([6, 7, 10]);
+
       for (let R = range.s.r; R <= range.e.r; ++R) {
         for (let C = range.s.c; C <= range.e.c; ++C) {
           const addr = XLSX.utils.encode_cell({ r: R, c: C });
-          if (!ws[addr]) continue;
-          const al = R === 0 ? "center" : (colsIzq.includes(C) ? "left" : "center");
+          const al = R === 0 ? "center" : (colsIzq.has(C) ? "left" : "center");
+
+          
           ws[addr].s = {
             font: { bold: R === 0 },
             alignment: { horizontal: al, vertical: "center" }
