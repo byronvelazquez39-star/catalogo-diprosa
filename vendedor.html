@@ -413,7 +413,8 @@ q("boxAsig").classList.remove("hide"); }
           try {
             const base = typeof API !== "undefined" ? API : "";
             if (!base) throw new Error("sin url");
-            const r = await fetch(`${base}?modo=detalle&cliente=${encodeURIComponent(cli)}&fecha=${encodeURIComponent(fecha)}`);
+            const r = await fetch(`${base}?modo=detalle&cliente=${encodeURIComponent(cli)}&fecha=${encodeURIComponent(fecha)}&ts=${Date.now()}`);
+
             const j = await r.json();
             const lista = j.lineas || j.productos || j.items || [];
             const sumaDet = lista.reduce((a, b) => a + Number(b.subtotal || b.sub || 0), 0);
@@ -440,6 +441,8 @@ q("boxAsig").classList.remove("hide"); }
                 if (!confirm(`¿Quitar "${prod}" de este pedido?`)) return;
                 btn.disabled = true; btn.textContent = "...";
                 await postApi({ accion: "editar_linea_pedido", op: "quitar", cliente: cli, fecha, producto: prod });
+               await new Promise(r => setTimeout(r, 1300));
+
                 await dibujarDetalle();
                 if (typeof cargarTodo === "function") cargarTodo();
               };
@@ -472,6 +475,8 @@ q("boxAsig").classList.remove("hide"); }
                     accion: "editar_linea_pedido", op: "agregar", cliente: cli, fecha,
                     item: { codigo: p.cod || "", producto: p.nom || p.nombre || "", cantidad: cant, precio: pr, subtotal: cant * pr }
                   });
+                  await new Promise(r => setTimeout(r, 1300));
+
                   await dibujarDetalle();
                   if (typeof cargarTodo === "function") cargarTodo();
                 };
