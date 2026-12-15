@@ -84,7 +84,8 @@
           <input id="qHist" placeholder="Buscar ticket, cliente, fecha o monto..." style="margin-bottom:8px">
     <div class="box" style="overflow-x:auto">
 
-        <table><thead><tr><th>Fecha</th><th>Ticket / Cliente</th><th>Total</th><th>Acción</th></tr></thead><tbody id="tbTick"></tbody></table>
+                <table><thead><tr><th>Fecha</th><th>Hora</th><th>Ticket / Cliente</th><th>Total</th><th>Acción</th></tr></thead><tbody id="tbTick"></tbody></table>
+
       </div>
     </section>
     <section id="sPed" class="hide">
@@ -232,10 +233,11 @@ q("boxAsig").classList.remove("hide"); }
       q("kVenta").textContent = fmt(vta);
       q("kDef").textContent = fmt(Math.max(0, 81000 - vta));
       q("kCant").textContent = `${act.length} / 81`;
-      q("tbTick").innerHTML = list.slice().reverse().map(t => {
+            q("tbTick").innerHTML = list.slice().reverse().map(t => {
         const off = String(t.estado||"").toLowerCase() === "anulado" || t.anulado;
-        return `<tr class="${off?'off':''}"><td>${t.fecha||""}</td><td>${t.numero||""}</td><td>${fmt(t.total)}</td><td>${off?'Anulado':(t.clave?`<button class="del" onclick="anular('${t.numero}')">Anular</button>`:'Pedido')}</td></tr>`;
-      }).join("") || `<tr><td colspan="4">Sin registros</td></tr>`;
+        return `<tr class="${off?'off':''}"><td>${t.fecha||""}</td><td>${t.hora||""}</td><td>${t.numero||""}</td><td>${fmt(t.total)}</td><td>${off?'Anulado':(t.clave?`<button class="del" onclick="anular('${t.numero}')">Anular</button>`:'Pedido')}</td></tr>`;
+      }).join("") || `<tr><td colspan="5">Sin registros</td></tr>`;
+
     }
 
     async function leerFoto(ev) {
@@ -362,7 +364,7 @@ q("boxAsig").classList.remove("hide"); }
         let suma = 0, vis = 0;
         tb.querySelectorAll("tr").forEach(tr => {
           const celdas = [...tr.querySelectorAll("td")];
-          const acc = (celdas[3]?.innerText || "").trim().toLowerCase();
+          const acc = (celdas[4]?.innerText || "").trim().toLowerCase();
           const esPedido = acc === "pedido";
           const texto = tr.innerText.toLowerCase();
 
@@ -376,7 +378,7 @@ q("boxAsig").classList.remove("hide"); }
           tr.style.display = mostrar ? "" : "none";
           if (mostrar) {
             vis++;
-            const m = parseFloat((celdas[2]?.innerText || "0").replace(/[^0-9.-]/g, ""));
+            const m = parseFloat((celdas[3]?.innerText || "0").replace(/[^0-9.-]/g, ""));
             if (!isNaN(m)) suma += m;
           }
         });
@@ -400,8 +402,8 @@ q("boxAsig").classList.remove("hide"); }
         if (!tr) return;
         const celdas = [...tr.querySelectorAll("td")].map(td => td.innerText.trim());
         const fecha = celdas[0] || "";
-        const cli = celdas[1] || "";
-        const total = celdas[2] || "";
+        const cli = celdas[2] || "";
+        const total = celdas[3] || "";
 
         modal.innerHTML = `<div class="box" style="max-width:520px;margin:20px auto"><div class="top"><strong>${cli} (${fecha})</strong><button type="button" class="sec" id="cerrDet">Cerrar</button></div><div style="margin:6px 0">Total: <strong>${total}</strong></div><div id="detBody" style="font-size:.82rem;color:#94a3b8">Buscando detalle...</div></div>`;
         modal.classList.remove("hide");
