@@ -410,7 +410,8 @@ q("boxAsig").classList.remove("hide"); }
         if (!tr) return;
         const celdas = [...tr.querySelectorAll("td")].map(td => td.innerText.trim());
         const fecha = celdas[0] || "";
-        const cli = celdas[2] || "";
+        const cli = (celdas[2] || "").split("\n")[0].trim();
+
         const total = celdas[3] || "";
 
         modal.innerHTML = `<div class="box" style="max-width:520px;margin:20px auto"><div class="top"><strong>${cli} (${fecha})</strong><button type="button" class="sec" id="cerrDet">Cerrar</button></div><div style="margin:6px 0">Total: <strong>${total}</strong></div><div id="detBody" style="font-size:.82rem;color:#94a3b8">Buscando detalle...</div></div>`;
