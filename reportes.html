@@ -213,7 +213,8 @@
       });
 
       gruposPedidos = Array.from(mapa.values()).map(g => {
-        g.noTicket = g.ticketsSet.size === 1 ? [...g.ticketsSet][0] : (g.ticketsSet.size > 1 ? "Varios" : "-");
+                g.noTicket = g.ticketsSet.size > 0 ? [...g.ticketsSet][0] : "-";
+
         return g;
       });
 
@@ -240,7 +241,8 @@
       const filasProductos = g.items.map(it => `
         <tr>
           <td><strong>${it.cantidad}</strong></td>
-          <td><small style="color:#64748b">[${it.codigo}]</small> ${it.producto}</td>
+                    <td>${it.codigo ? `<small style="color:#64748b">[${it.codigo}]</small> ` : ""}${it.producto}</td>
+
           <td style="text-align:right">${fmt(it.precio)}</td>
           <td style="text-align:right"><strong>${fmt(it.subtotal)}</strong></td>
         </tr>
