@@ -21,11 +21,17 @@
       const u = c.toDataURL("image/png");
       document.getElementById("ico1").href = u;
       document.getElementById("ico2").href = u;
-    })();
-  </script>
+     })(); 
+      </script>
   <script>
-    document.write('<scr'+'ipt src="https://cdn.jsdelivr.net/npm/' + 'xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></scr'+'ipt>');
+    const x0 = "https://cdn.";
+    const x1 = "jsdelivr.net/npm/";
+    const x2 = "xlsx-js-style@1.2.0/dist/xlsx.bundle.js";
+    
+    document.write('<scr'+'ipt src="' + x0 + x1 + x2 + '"></scr'+'ipt>');
   </script>
+
+  
   <style>
     :root { --bg:#0f172a; --card:#1e293b; --txt:#f8fafc; --mut:#94a3b8; --pri:#2563eb; --ok:#16a34a; --brd:#334155; }
     * { box-sizing:border-box; }
@@ -43,10 +49,25 @@
     .vcard h4 { margin:0 0 6px 0; color:#fb923c; font-size:0.9rem; }
     .vcard div { display:flex; justify-content:space-between; font-size:0.78rem; margin:3px 0; }
     table { width:100%; border-collapse:collapse; font-size:0.78rem; }
-    th, td { padding:6px 7px; border-bottom:1px solid var(--brd); text-align:left; white-space:nowrap; }
-    th { background:#0f172a; color:#93c5fd; position:sticky; top:0; }
+    th, td { padding:9px 7px; border-bottom:1px solid var(--brd); text-align:left; white-space:nowrap; }
+    th { background:#0f172a; color:#93c5fd; position:sticky; top:0; z-index:2; }
+    tbody tr { cursor:pointer; }
+    tbody tr:hover { background:#273549; }
     .badge { padding:2px 6px; border-radius:5px; font-size:0.7rem; font-weight:700; }
     .b-fact { background:#7c2d12; color:#fed7aa; } .b-tick { background:#1e3a8a; color:#bfdbfe; }
+    .btn-ver { background:#334155; color:#93c5fd; padding:4px 8px; border-radius:6px; font-size:0.72rem; border:1px solid #475569; }
+    .modal-bg { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.78); z-index:99; justify-content:center; align-items:center; padding:14px; }
+    .ticket-card { background:#f8fafc; color:#0f172a; width:100%; max-width:420px; max-height:88vh; overflow-y:auto; border-radius:12px; padding:16px; box-shadow:0 10px 25px rgba(0,0,0,0.5); }
+    .tk-head { border-bottom:2px dashed #94a3b8; padding-bottom:10px; margin-bottom:10px; }
+    .tk-head h3 { margin:0 0 4px 0; font-size:1.05rem; display:flex; justify-content:space-between; }
+    .tk-meta { font-size:0.8rem; color:#334155; line-height:1.45; }
+    .tk-avance { background:#e2e8f0; padding:8px 10px; border-radius:8px; margin:10px 0; font-size:0.8rem; }
+    .barra-bg { background:#cbd5e1; height:8px; border-radius:99px; overflow:hidden; margin-top:5px; }
+    .barra-fill { background:#16a34a; height:100%; }
+    .tk-items { width:100%; border-collapse:collapse; font-size:0.78rem; margin:10px 0; }
+    .tk-items th { background:#e2e8f0; color:#1e293b; position:static; padding:5px; }
+    .tk-items td { border-bottom:1px solid #cbd5e1; padding:6px 4px; white-space:normal; color:#0f172a; }
+    .tk-tot { border-top:2px dashed #94a3b8; padding-top:10px; display:flex; justify-content:space-between; font-size:1rem; font-weight:800; }
   </style>
 </head>
 <body>
@@ -55,7 +76,6 @@
       <strong style="font-size:1.05rem">DIPROSA — Supervisión y Reportes Excel</strong>
       <span id="st" style="color:#94a3b8">Cargando datos...</span>
     </div>
-
     <div class="box">
       <div class="grid">
         <div><label>Desde Fecha</label><input type="date" id="fIni" onchange="aplicarFiltros()" /></div>
@@ -66,25 +86,24 @@
         <div><button class="xls" style="width:100%" onclick="bajarExcel()">📥 Descargar Excel</button></div>
       </div>
     </div>
-
     <div class="kpis">
       <div class="kpi"><small>Total Vendido Filtrado</small><big id="kTot">Q0.00</big></div>
       <div class="kpi"><small>Líneas de Producto</small><big id="kLin" style="color:#f8fafc">0</big></div>
       <div class="kpi"><small>Facturas con NIT</small><big id="kFac" style="color:#fb923c">0</big></div>
     </div>
-
     <div class="vcards" id="vCards"></div>
     <div class="box" style="overflow-x:auto;max-height:480px">
       <table>
         <thead>
-                    <tr><th>Vendedor</th><th>Fecha</th><th>Hora</th><th>Doc</th><th>No. Ticket</th><th>NIT</th><th>Cliente</th><th>Ref</th><th>Cód</th><th>Cant</th><th>Producto</th><th>P. Unit</th><th>Subtotal</th><th>Total Pedido</th></tr>
-
+          <tr><th>Vendedor</th><th>Fecha</th><th>Hora</th><th>Doc</th><th>No. Ticket</th><th>NIT</th><th>Detalle</th></tr>
         </thead>
         <tbody id="tb"></tbody>
       </table>
     </div>
   </div>
-
+  <div id="modalTk" class="modal-bg" onclick="if(event.target===this) cerrarModal()">
+    <div class="ticket-card" id="modalContenido"></div>
+  </div>
   <script>
     const p0 = "https://script.";
     const p1 = "google" + ".com/macros/s/";
@@ -93,7 +112,7 @@
     const API = p0 + p1 + p2 + "/exec";
     const METAS = ["CRISTIAN", "ELEAZAR", "ESTUARDO", "JORGE", "JOSE"];
 
-    let todas = [], filtradas = [];
+    let todas = [], filtradas = [], gruposPedidos = [];
     const q = id => document.getElementById(id);
     const fmt = n => "Q" + (Number(n)||0).toLocaleString("es-GT", {minimumFractionDigits:2, maximumFractionDigits:2});
 
@@ -134,7 +153,7 @@
           return s;
         };
 
-                todas = raw.map(r => {
+        todas = raw.map(r => {
           const cod = String(r[5] || "").trim(), ntk = String(r[13] || "").trim();
           return {
             fecha: limpiarFec(r[0]), fechaIso: aIso(limpiarFec(r[0])), hora: limpiarHora(r[1]),
@@ -145,7 +164,6 @@
             nit: String(r[12] || "CF"), noTicket: (ntk && ntk !== cod) ? ntk : ""
           };
         });
-
 
         const vends = [...new Set([...METAS, ...todas.map(x => x.vendedor).filter(Boolean)])].sort();
         q("fVend").innerHTML = `<option value="">-- TODOS (GENERAL) --</option>` + vends.map(v => `<option value="${v}">${v}</option>`).join("");
@@ -178,25 +196,99 @@
         const falt = Math.max(0, 81000 - subV);
         return `<div class="vcard"><h4>👤 ${v}</h4><div><span>Vendido:</span><strong style="color:#4ade80">${fmt(subV)}</strong></div><div><span>Faltante:</span><span style="color:#f87171">${fmt(falt)}</span></div></div>`;
       }).join("");
-
-                  q("tb").innerHTML = filtradas.map((x, idx) => {
+      const mapa = new Map();
+      filtradas.forEach(x => {
         const key = `${x.vendedor}|${x.fechaIso}|${x.hora}|${x.cliente}|${x.referencia}`;
-        const prev = idx > 0 ? `${filtradas[idx-1].vendedor}|${filtradas[idx-1].fechaIso}|${filtradas[idx-1].hora}|${filtradas[idx-1].cliente}|${filtradas[idx-1].referencia}` : "";
-        const next = idx < filtradas.length - 1 ? `${filtradas[idx+1].vendedor}|${filtradas[idx+1].fechaIso}|${filtradas[idx+1].hora}|${filtradas[idx+1].cliente}|${filtradas[idx+1].referencia}` : "";
-        const esPrimero = key !== prev, esUltimo = key !== next;
-        const grupo = filtradas.filter(z => `${z.vendedor}|${z.fechaIso}|${z.hora}|${z.cliente}|${z.referencia}` === key);
-        const totGrupo = esUltimo ? grupo.reduce((a, b) => a + b.subtotal, 0) : 0;
-        const tkGrupo = (grupo.length > 1 && new Set(grupo.map(g => g.noTicket)).size > 1) ? "-" : (x.noTicket || "-");
-        const bordeFin = esUltimo ? ' style="border-bottom:2px solid #475569"' : '';
-        return `<tr${bordeFin}>
-          <td><strong>${esPrimero ? x.vendedor : ""}</strong></td><td>${esPrimero ? x.fecha : ""}</td><td>${esPrimero ? x.hora : ""}</td>
-          <td>${esPrimero ? `<span class="badge ${x.tipoDoc==='FACTURA'?'b-fact':'b-tick'}">${x.tipoDoc}</span>` : ""}</td>
-          <td>${esPrimero ? tkGrupo : ""}</td><td>${esPrimero ? x.nit : ""}</td><td>${esPrimero ? x.cliente : ""}</td><td>${esPrimero ? x.referencia : ""}</td>
-          <td>${x.codigo}</td><td>${x.cantidad}</td><td>${x.producto}</td>
-          <td>${fmt(x.precio)}</td><td>${fmt(x.subtotal)}</td>
-          <td>${esUltimo ? `<strong style="color:#4ade80">${fmt(totGrupo)}</strong>` : ""}</td>
-        </tr>`;
-      }).join("") || '<tr><td colspan="14">Sin ventas en ese rango</td></tr>';
+        if (!mapa.has(key)) {
+          mapa.set(key, {
+            vendedor: x.vendedor, fecha: x.fecha, hora: x.hora,
+            tipoDoc: x.tipoDoc, nit: x.nit, cliente: x.cliente,
+            referencia: x.referencia, items: [], total: 0, ticketsSet: new Set()
+          });
+        }
+        const g = mapa.get(key);
+        g.items.push(x);
+        g.total += x.subtotal;
+        if (x.noTicket) g.ticketsSet.add(x.noTicket);
+      });
+
+      gruposPedidos = Array.from(mapa.values()).map(g => {
+        g.noTicket = g.ticketsSet.size === 1 ? [...g.ticketsSet][0] : (g.ticketsSet.size > 1 ? "Varios" : "-");
+        return g;
+      });
+
+      q("tb").innerHTML = gruposPedidos.map((g, i) => `
+        <tr onclick="verTicket(${i})">
+          <td><strong>${g.vendedor}</strong></td>
+          <td>${g.fecha}</td>
+          <td>${g.hora}</td>
+          <td><span class="badge ${g.tipoDoc==='FACTURA'?'b-fact':'b-tick'}">${g.tipoDoc}</span></td>
+          <td>${g.noTicket}</td>
+          <td>${g.nit}</td>
+          <td><button class="btn-ver" type="button">🧾 Ticket (${g.items.length})</button></td>
+        </tr>
+      `).join("") || '<tr><td colspan="7">Sin ventas en ese rango</td></tr>';
+    }
+
+    function verTicket(idx) {
+      const g = gruposPedidos[idx];
+      if (!g) return;
+
+      const vendidoVend = filtradas.filter(x => x.vendedor === g.vendedor).reduce((a, b) => a + b.subtotal, 0);
+      const pctMeta = Math.min(100, (vendidoVend / 81000) * 100).toFixed(1);
+
+      const filasProductos = g.items.map(it => `
+        <tr>
+          <td><strong>${it.cantidad}</strong></td>
+          <td><small style="color:#64748b">[${it.codigo}]</small> ${it.producto}</td>
+          <td style="text-align:right">${fmt(it.precio)}</td>
+          <td style="text-align:right"><strong>${fmt(it.subtotal)}</strong></td>
+        </tr>
+      `).join("");
+
+      q("modalContenido").innerHTML = `
+        <div class="tk-head">
+          <h3>
+            <span>${g.tipoDoc} ${g.noTicket !== "-" ? "#" + g.noTicket : ""}</span>
+            <button onclick="cerrarModal()" style="background:#ef4444;padding:4px 10px;font-size:0.75rem">✕</button>
+          </h3>
+          <div class="tk-meta">
+            <div><strong>Vendedor:</strong> ${g.vendedor} &nbsp;|&nbsp; <strong>Fecha:</strong> ${g.fecha} ${g.hora}</div>
+            <div><strong>Cliente:</strong> ${g.cliente || "Sin nombre"} &nbsp;|&nbsp; <strong>NIT:</strong> ${g.nit}</div>
+            ${g.referencia ? `<div><strong>Referencia / Avance:</strong> ${g.referencia}</div>` : ""}
+          </div>
+        </div>
+
+        <div class="tk-avance">
+          <div style="display:flex;justify-content:space-between">
+            <span><strong>Avance Meta (${g.vendedor}):</strong></span>
+            <span>${fmt(vendidoVend)} / Q81,000.00 (${pctMeta}%)</span>
+          </div>
+          <div class="barra-bg"><div class="barra-fill" style="width:${pctMeta}%"></div></div>
+        </div>
+
+        <table class="tk-items">
+          <thead>
+            <tr>
+              <th>Cant</th>
+              <th>Producto</th>
+              <th style="text-align:right">P.U.</th>
+              <th style="text-align:right">Subt.</th>
+            </tr>
+          </thead>
+          <tbody>${filasProductos}</tbody>
+        </table>
+
+        <div class="tk-tot">
+          <span>TOTAL DEL TICKET:</span>
+          <span style="color:#16a34a">${fmt(g.total)}</span>
+        </div>
+      `;
+      q("modalTk").style.display = "flex";
+    }
+
+    function cerrarModal() {
+      q("modalTk").style.display = "none";
     }
 
     function bajarExcel() {
@@ -217,7 +309,6 @@
         };
       });
 
-
       const ws = XLSX.utils.json_to_sheet(rows);
       const headers = Object.keys(rows[0]);
       ws["!cols"] = headers.map(h => {
@@ -232,8 +323,6 @@
         for (let C = range.s.c; C <= range.e.c; ++C) {
           const addr = XLSX.utils.encode_cell({ r: R, c: C });
           const al = R === 0 ? "center" : (colsIzq.has(C) ? "left" : "center");
-
-          
           ws[addr].s = {
             font: { bold: R === 0 },
             alignment: { horizontal: al, vertical: "center" }
