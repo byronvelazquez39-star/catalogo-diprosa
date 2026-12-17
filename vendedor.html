@@ -326,7 +326,8 @@ q("boxAsig").classList.remove("hide"); }
       </div>
       <table style="width:100%;border-collapse:collapse;font-size:.8rem;color:#0f172a;margin-bottom:10px">
         <thead><tr style="border-bottom:2px solid #cbd5e1"><th>Cant</th><th>Producto</th><th>P.U.</th><th>Subt.</th></tr></thead>
-        <tbody>${g.items.map(it => `<tr style="border-bottom:1px solid #e2e8f0"><td>${it.cant}</td><td>${it.prod}</td><td>${fmt(it.precio)}</td><td><strong>${fmt(it.sub)}</strong></td></tr>`).join("")}</tbody>
+                <tbody>${g.items.map(it => '<tr style="border-bottom:1px solid #e2e8f0"><td>' + it.cant + '</td><td>' + it.prod + '</td><td>' + fmt(it.precio) + '</td><td><strong>' + fmt(it.sub) + '</strong></td></tr>').join("")}</tbody>
+
       </table>
       <div style="display:flex;justify-content:space-between;align-items:center;border-top:2px solid #cbd5e1;padding-top:8px;font-weight:800;font-size:.95rem">
         <span>TOTAL DEL ${g.doc}:</span>
