@@ -119,7 +119,8 @@
         <div class="grid" style="margin-top:10px">
           <div><label>Producto Seleccionado</label><input id="selNom" readonly placeholder="Toca un producto arriba" /></div>
           <div><label>Precio 🔒</label><input id="pUnit" readonly value="0.00" /></div>
-          <div><label>Cantidad</label><input id="cProd" type="number" min="1" placeholder="Ej. 1" /></div>
+                    <div><label>Cantidad</label><div style="display:flex;gap:6px"><button class="sec" type="button" style="padding:9px 12px" onclick="q('cProd').value=Math.max(1,(Number(q('cProd').value)||1)-1)">-</button><input id="cProd" type="number" min="1" value="1" style="text-align:center;font-weight:700" /><button class="sec" type="button" style="padding:9px 12px" onclick="q('cProd').value=(Number(q('cProd').value)||0)+1">+1</button></div></div>
+
           <div><button class="pri" style="width:100%" type="button" onclick="addItem()">+ Agregar</button></div>
         </div>
       </div>
@@ -147,6 +148,7 @@
       </div>
     </section>
   </div>
+
   <script>
     const p0 = "https://script.";
     const p1 = "google" + ".com/macros/s/";
@@ -380,6 +382,8 @@ q("boxAsig").classList.remove("hide"); }
       if (q("it_" + i)) q("it_" + i).classList.add("sel");
       q("selNom").value = (prodActual.codigo ? prodActual.codigo + " · " : "") + prodActual.nombre;
       q("pUnit").value = (Number(prodActual.precio) || 0).toFixed(2);
+      q("cProd").value = 1;
+
       if (ES_CENTRAL) { q("cCod").value = prodActual.codigo || ""; q("cNom").value = prodActual.nombre || ""; q("cPre").value = (Number(prodActual.precio)||0).toFixed(2); }
     }
 
