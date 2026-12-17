@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="manifest" href="manifest.json">
+    <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0b1120">
+
   <title>DIPROSA — Ruta</title>
   <link id="i1" rel="icon" type="image/png"><link id="i2" rel="apple-touch-icon">
   <script>(function(){const c=document.createElement("canvas");c.width=192;c.height=192;const x=c.getContext("2d");x.fillStyle="#000";x.fillRect(0,0,192,192);x.strokeStyle="#ff9800";x.lineWidth=10;x.strokeRect(5,5,182,182);x.fillStyle="#4ade80";x.font="900 62px Arial";x.textAlign="center";x.fillText("DIP",96,92);x.fillStyle="#fff";x.font="700 32px Arial";x.fillText("RUTA",96,145);const u=c.toDataURL();document.getElementById("i1").href=u;document.getElementById("i2").href=u;})();</script>
@@ -56,9 +57,22 @@
       <button class="sec tab" id="bPed" type="button" onclick="verTab('ped')">Pedidos y Facturas</button>
       <button class="sec tab hide" id="bCen" type="button" onclick="verTab('cen')">⚙️ Central Estuardo</button>
       <button class="sec tab hide" id="bRep" type="button" onclick="location.href='reportes.html'">📊 Reportes Excel</button>
-    </div>
 
+    </div>
     <section id="sTick">
+            <div class="kpis">
+        <div class="kpi"><small>Venta Mes</small><div id="kVenta">Q0.00</div></div>
+        <div class="kpi"><small>Cuota Mes</small><div id="kMeta">Q81,000.00</div></div>
+        <div class="kpi"><small>Déficit Mes</small><div id="kDef" class="bad">Q81,000.00</div></div>
+        <div class="kpi"><small>Tickets / Ped. Mes</small><div id="kCant">0 / 81</div></div>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><small>Venta Hoy (Meta Q3,000)</small><div id="kHoyVta">Q0.00</div><small id="kHoyDef" class="bad">Déficit: Q3,000.00</small></div>
+        <div class="kpi"><small>Drop Size Hoy</small><div id="kDrop">Q0.00</div><small style="color:#94a3b8" id="kHoyCli">0 clientes</small></div>
+        <div class="kpi"><small>Efectividad (25 cli.)</small><div id="kEfec">0%</div><small style="color:#94a3b8" id="kEfecSub">0 / 25 activos</small></div>
+        <div class="kpi"><small>SKUs Hoy</small><div id="kSku">0 únicos</div><small style="color:#94a3b8" id="kSkuRep">0 líneas · 0 rep.</small></div>
+      </div>
+
       <div class="box">
         <input type="file" id="fOcr" accept="image/*" class="hide" onchange="leerFoto(event)" />
         <button class="ocr" type="button" onclick="q('fOcr').click()">📷 Leer Foto / Captura de Ticket (Factoa)</button>
@@ -74,26 +88,15 @@
         </form>
         <div id="stTick" style="margin-top:8px;font-size:.82rem"></div>
       </div>
-      <input id="qHist" placeholder="Ej: watzaap 13/12/2026, factoa 10/12/2026 o cliente..." style="margin-bottom:8px">
-      <div class="box" style="overflow-x:auto">
-        <table><thead><tr><th>Fecha</th><th>Hora</th><th>No. Ticket</th><th>Cliente / Dirección</th><th>Total</th><th>Acción</th></tr></thead><tbody id="tbTick"></tbody></table>
+          <input id="qHist" placeholder="Buscar ticket, cliente, fecha o monto..." style="margin-bottom:8px">
+    <div class="box" style="overflow-x:auto">
+
+                        <table><thead><tr><th>Fecha</th><th>Hora</th><th>No. Ticket</th><th>Cliente / Dirección</th><th>Total</th><th>Acción</th></tr></thead><tbody id="tbTick"></tbody></table>
+
+
       </div>
     </section>
-
     <section id="sPed" class="hide">
-      <div class="kpis">
-        <div class="kpi"><small>Venta Mes</small><div id="kVenta">Q0.00</div></div>
-        <div class="kpi"><small>Cuota Mes</small><div id="kMeta">Q81,000.00</div></div>
-        <div class="kpi"><small>Déficit Mes</small><div id="kDef" class="bad">Q81,000.00</div></div>
-        <div class="kpi"><small>Tickets / Ped. Mes</small><div id="kCant">0 / 81</div></div>
-      </div>
-      <div class="kpis">
-        <div class="kpi"><small>Venta Hoy (Meta Q3,000)</small><div id="kHoyVta">Q0.00</div><small id="kHoyDef" class="bad">Déficit: Q3,000.00</small></div>
-        <div class="kpi"><small>Drop Size Hoy</small><div id="kDrop">Q0.00</div><small style="color:#94a3b8" id="kHoyCli">0 clientes</small></div>
-        <div class="kpi"><small>Efectividad (25 cli.)</small><div id="kEfec">0%</div><small style="color:#94a3b8" id="kEfecSub">0 / 25 activos</small></div>
-        <div class="kpi"><small>SKUs Hoy</small><div id="kSku">0 únicos</div><small style="color:#94a3b8" id="kSkuRep">0 líneas · 0 rep.</small></div>
-      </div>
-
       <div class="box">
         <div class="grid">
           <div id="boxAsig" class="hide"><label>Asignar a Vendedor (Central)</label><select id="vAsig"><option value="ESTUARDO">ESTUARDO</option><option value="JORGE">JORGE</option><option value="ELEAZAR">ELEAZAR</option><option value="CRISTIAN">CRISTIAN</option><option value="JOSE">JOSE</option></select></div>
@@ -123,8 +126,545 @@
         </div>
         <div id="stPed" style="margin-top:8px;font-size:.82rem"></div>
       </div>
+    </section>
+
+    <section id="sCen" class="hide">
       <div class="box">
-        <div class="top" style="margin-bottom:8px">
-          <strong style="color:#38bdf8">📋 Historial de Pedidos y Facturas</strong>
-          <input id="qPedHist" placeholder="Buscar ticket, cliente o fecha..." style="max-width:240px;padding:6px 10px" oninput="filtrarPedHist()" />
+        <strong style="color:#fb923c">⚙️ Control Exclusivo Central Estuardo — Agregar / Editar / Eliminar Producto</strong>
+        <div class="grid" style="margin-top:10px">
+          <div><label>Código</label><input id="cCod" placeholder="Ej. 2050" /></div>
+          <div><label>Nombre del Producto *</label><input id="cNom" placeholder="Descripción completa" /></div>
+          <div><label>Precio (Q) *</label><input id="cPre" type="number" step="0.01" placeholder="Ej. 45.00" /></div>
+          <div><button class="pri" style="width:100%" type="button" onclick="guardarProdCen()">Guardar / Actualizar</button></div>
+          <div><button class="del" style="width:100%;padding:9px" type="button" onclick="eliminarProdCen()">🗑️ Eliminar Producto</button></div>
         </div>
+        <div id="stCen" style="margin-top:8px;font-size:.82rem"></div>
+      </div>
+    </section>
+  </div>
+  <script>
+    const p0 = "https://script.";
+    const p1 = "google" + ".com/macros/s/";
+            const p2 = "AKfycbzyFtmQNokagUxvcc-ouIwNHhp1NyBBh1rQ5dt7VdZuqsd2ZKEpQcIGF1R3vsOVSNWR";
+
+
+
+
+
+
+
+
+
+
+
+    const API = p0 + p1 + p2 + "/exec";
+
+    const VEND = (new URLSearchParams(location.search).get("v") || "VENDEDOR").toUpperCase().trim();
+    const ES_CENTRAL = (VEND === "ESTUARDO" || VEND === "STUARDO");
+
+        const K_VEND = "diprosa_vend_" + VEND;
+    let prods = [], filt = [], carrito = JSON.parse(localStorage.getItem(K_VEND) || "[]"), prodActual = null;
+    const q = id => document.getElementById(id);
+    const fmt = n => "Q" + (Number(n)||0).toLocaleString("es-GT",{minimumFractionDigits:2,maximumFractionDigits:2});
+    const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.documentElement.style.overscrollBehaviorY = "contain";
+      document.body.style.overscrollBehaviorY = "contain";
+      q("vBadge").textContent = (ES_CENTRAL ? "CENTRAL: " : "VENDEDOR: ") + VEND;
+      q("fFecha").value = new Date().toISOString().slice(0,10);
+            if (ES_CENTRAL) { q("bCen").classList.remove("hide"); q("bRep").classList.remove("hide"); 
+q("boxAsig").classList.remove("hide"); }
+            ["tDocPed", "nCli", "nitPed", "rCli", "numPed", "nTick", "tTick", "fHora", "tComp", "nit"].forEach(id => {
+        if (!q(id)) return;
+        const g = localStorage.getItem(K_VEND + "_" + id);
+        if (g !== null) q(id).value = g;
+        q(id).addEventListener("input", () => localStorage.setItem(K_VEND + "_" + id, q(id).value));
+        q(id).addEventListener("change", () => localStorage.setItem(K_VEND + "_" + id, q(id).value));
+      });
+      if (typeof toggleNit === "function") toggleNit();
+      if (typeof pintarCar === "function") pintarCar();
+      const tabGuardada = localStorage.getItem(K_VEND + "_tab");
+      if (tabGuardada && ["tick", "ped", "cen"].includes(tabGuardada)) verTab(tabGuardada);
+      cargarTodo();
+    });
+
+    window.addEventListener("beforeunload", e => {
+      if (carrito.length || (q("nTick") && q("nTick").value.trim()) || (q("tTick") && q("tTick").value.trim())) {
+        e.preventDefault(); e.returnValue = "";
+      }
+    });
+
+    function verTab(t) {
+      localStorage.setItem(K_VEND + "_tab", t);
+      q("sTick").classList.toggle("hide", t !== "tick");
+      q("sPed").classList.toggle("hide", t !== "ped");
+      q("sCen").classList.toggle("hide", t !== "cen");
+      q("bTick").classList.toggle("on", t === "tick");
+      q("bPed").classList.toggle("on", t === "ped");
+      q("bCen").classList.toggle("on", t === "cen");
+    }
+
+
+    function toggleNit() {
+      const esFact = q("tDocPed").value === "FACTURA";
+      q("boxNit").classList.toggle("hide", !esFact);
+      if (!esFact) q("nitPed").value = "";
+    }
+
+    async function compartir15() {
+      try {
+        const r = await fetch(API + "?modo=firmar&v=" + encodeURIComponent(VEND));
+        const d = await r.json();
+        const base = location.href.split("vendedor.html")[0];
+        const link = `${base}?t=${d.t}&v=${encodeURIComponent(d.v)}&s=${d.s}`;
+              const msg = `Hola 👋 Te comparto nuestro *Catálogo DIPROSA* (este enlace dura 15 minutos):\n\n🔗 ${link}\n\n*¿Cómo hacer tu pedido en 3 pasos?*\n1️⃣ Busca tus productos y toca *Agregar*.\n2️⃣ Toca abajo el botón verde *Ver Pedido*, escribe tu nombre y dale *Enviar Pedido*.\n3️⃣ Cuando veas tu comprobante, toca el botón verde *Enviar imagen WA* para mandármelo por aquí y confirmar tu entrega. 🚚`;
+
+        window.open("https://wa.me" + "/?text=" + encodeURIComponent(msg), "_blank");
+      } catch (e) { alert("Error generando enlace temporal."); }
+    }
+
+    async function cargarTodo() {
+      q("stTick").textContent = "Sincronizando con nube...";
+      try {
+        const rp = await fetch(API + "?modo=catalogo&rol=vendedor&ts=" + Date.now());
+        const dp = await rp.json();
+        if (Array.isArray(dp.productos)) { prods = dp.productos; filtrar(); }
+        const res = await fetch(API + "?vendedor=" + encodeURIComponent(VEND) + "&ts=" + Date.now());
+        const d = await res.json();
+        pintarTickets(d);
+              q("stTick").innerHTML = `<span class="ok">Sincronizado (${prods.length} productos privados).</span>`;
+    } catch (e) { q("stTick").innerHTML = `<span class="bad">Sin conexión.</span>`; }
+  }
+
+  function pintarTickets(d) {
+    const list = Array.isArray(d.tickets) ? d.tickets : [];
+    const hoyGt = new Date().toLocaleDateString("es-GT", { timeZone: "America/Guatemala", day: "2-digit", month: "2-digit", year: "numeric" });
+    const mesActual = hoyGt.slice(3);
+    const act = list.filter(t => String(t.estado||"").toLowerCase() !== "anulado" && !t.anulado && String(t.fecha||"").endsWith(mesActual));
+    const vta = act.reduce((a,b) => a + (Number(b.total)||0), 0);
+    const defMes = Math.max(0, 81000 - vta);
+    q("kVenta").textContent = fmt(vta);
+    q("kDef").textContent = fmt(defMes);
+    q("kDef").className = defMes > 0 ? "bad" : "ok";
+    q("kCant").textContent = `${act.length} / 81`;
+
+    const deHoy = act.filter(t => String(t.fecha || "").trim() === hoyGt);
+    const vtaHoy = deHoy.reduce((a, b) => a + (Number(b.total) || 0), 0);
+    const cliHoy = deHoy.length;
+    const defHoy = Math.max(0, 3000 - vtaHoy);
+    const dropHoy = cliHoy > 0 ? (vtaHoy / cliHoy) : 0;
+    const efecHoy = Math.round((cliHoy / 25) * 100);
+
+    q("kHoyVta").textContent = fmt(vtaHoy);
+    q("kHoyDef").textContent = defHoy > 0 ? ("Déficit: " + fmt(defHoy)) : "¡Meta diaria cumplida!";
+    q("kHoyDef").className = defHoy > 0 ? "bad" : "ok";
+    q("kDrop").textContent = fmt(dropHoy);
+    q("kHoyCli").textContent = `${cliHoy} cliente(s)`;
+    q("kEfec").textContent = `${efecHoy}%`;
+    q("kEfecSub").textContent = `${cliHoy} / 25 activos`;
+
+    const unicos = Number(d.skus_unicos || 0);
+    const lineasTot = Number(d.skus_lineas || 0);
+    const rep = Math.max(0, lineasTot - unicos);
+    q("kSku").textContent = `${unicos} únicos`;
+    q("kSkuRep").textContent = `${lineasTot} líneas · ${rep} rep.`;
+
+                  const fmtHora = h => {
+        const s = String(h || "").trim();
+        const m = s.match(/(\d{1,2}:\d{2})(?::\d{2})?\s*(AM|PM)?/i);
+        return m ? (m[1] + (m[2] ? " " + m[2].toUpperCase() : "")) : s;
+      };
+            const ord = list.slice().reverse().sort((a, b) => {
+        const fa = String(a.fecha || "").split("/").reverse().join("");
+        const fb = String(b.fecha || "").split("/").reverse().join("");
+        return fb.localeCompare(fa);
+      });
+      q("tbTick").innerHTML = ord.map(t => {
+
+        const off = String(t.estado||"").toLowerCase() === "anulado" || t.anulado;
+        const ref = t.referencia && t.referencia !== "N/A" ? `<br><small style="color:#94a3b8">${t.referencia}</small>` : "";
+                const nTk = t.clave ? (t.numero || "-") : (t.no_ticket || "-");
+        const cliNom = t.clave ? "Ticket Factoa" : (t.numero || "");
+        return `<tr class="${off?'off':''}"><td>${t.fecha||""}</td><td>${fmtHora(t.hora)}</td><td>${nTk}</td><td>${cliNom}${ref}</td><td>${fmt(t.total)}</td><td>${off?'Anulado':(t.clave?`<button class="del" onclick="anular('${t.numero}')">Anular</button>`:'Pedido')}</td></tr>`;
+      }).join("") || `<tr><td colspan="6">Sin registros</td></tr>`;
+
+
+
+    }
+
+        async function leerFoto(ev) {
+      const file = ev.target.files[0]; if (!file) return;
+      q("stOcr").textContent = "Procesando imagen Factoa en alta nitidez...";
+      try {
+        const img = await createImageBitmap(file);
+        const cv = document.createElement("canvas");
+        const esc = Math.min(2.2, 1600 / Math.max(img.width, 1));
+        cv.width = Math.round(img.width * esc);
+        cv.height = Math.round(img.height * esc);
+        const cx = cv.getContext("2d");
+        cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height);
+        cx.filter = "grayscale(1) contrast(185%) brightness(82%)";
+        cx.drawImage(img, 0, 0, cv.width, cv.height);
+
+        const { data: { text } } = await Tesseract.recognize(cv, "spa");
+                const mNum = text.match(/(?:Tiquete|Factura)\s*(?:Venta)?[^\d\n]{0,8}0*(\d{4,9})/i) || text.match(/\b0{2,4}(\d{4,6})\b/);
+
+        const mTot = text.match(/Total\s*(?:a\s*)?Pagar\s*:?\s*Q\.?\s*([\d,]+[.,]\d{2})/i) || text.match(/Sub\s*Total\s*:?\s*Q\.?\s*([\d,]+[.,]\d{2})/i);
+        const mHora = text.match(/Hora\s*:?\s*(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i);
+        const mFec = text.match(/Fecha\s*:?\s*(\d{2})\/(\d{2})\/(\d{4})/i);
+        const mRec = text.match(/Receptor\s*:?\s*(?:([A-Z0-9-]+)\s*-\s*)?([^\n]+)/i);
+        const mDet = text.match(/Detalle\s*:?\s*([^\n]+(?:\n(?![A-ZÁÉÍÓÚ]{4,})[^\n]+)?)/i);
+
+        const numVal = mNum ? mNum[1] : "";
+        const totVal = mTot ? mTot[1].replace(/,/g, "").replace(/(\.\d{2})$/, "$1") : "";
+        const horaVal = mHora ? mHora[1].trim() : "";
+        const fecIso = mFec ? `${mFec[3]}-${mFec[2]}-${mFec[1]}` : "";
+        const nitVal = (mRec && mRec[1]) ? mRec[1].trim().toUpperCase() : "CF";
+        const cliVal = (mRec && mRec[2]) ? mRec[2].trim() : "";
+        const detVal = mDet ? mDet[1].replace(/\s+/g, " ").trim() : "";
+
+        if (numVal) q("nTick").value = numVal;
+        if (totVal) q("tTick").value = totVal;
+        if (horaVal) q("fHora").value = horaVal;
+        if (fecIso) q("fFecha").value = fecIso;
+        if (nitVal && nitVal !== "CF") { q("tDocOcr").value = "FACTURA"; q("nitOcr").value = nitVal; }
+        else { q("tDocOcr").value = "TICKET"; q("nitOcr").value = "CF"; }
+
+        if (numVal) q("numPed").value = numVal;
+        if (cliVal) q("nCli").value = cliVal;
+        if (detVal) q("rCli").value = detVal;
+        if (nitVal && nitVal !== "CF") { q("tDocPed").value = "FACTURA"; toggleNit(); q("nitPed").value = nitVal; }
+
+        const lineasRx = [...text.matchAll(/(\d+(?:\.\d+)?)\s+([A-Za-zÁÉÍÓÚÑáéíóúñ][^\n]{4,}?)\s+Q\.?\s*([\d,]+[.,]\d{2})\s+Q\.?\s*([\d,]+[.,]\d{2})/g)];
+        if (lineasRx.length) {
+          carrito = lineasRx.map(m => {
+            const cant = Number(m[1]) || 1;
+            const nomOcr = m[2].replace(/\s+/g, " ").trim();
+            const pr = Number(m[3].replace(/,/g, "")) || 0;
+            const sub = Number(m[4].replace(/,/g, "")) || (cant * pr);
+            const hit = prods.find(p => norm(p.nombre).includes(norm(nomOcr).slice(0, 14)));
+            return { codigo: hit ? (hit.codigo || "") : "", producto: hit ? hit.nombre : nomOcr, cantidad: cant, precio: pr, subtotal: sub };
+          });
+          pintarCar();
+          verTab("ped");
+          q("stPed").innerHTML = `<span class="ok">✅ Factoa #${numVal} cargado completo (${carrito.length} producto/s). Verifica y toca Registrar Venta.</span>`;
+        } else {
+          q("stOcr").textContent = numVal ? `✅ Leído Ticket #${numVal} (${cliVal || "CF"}). Verifica y guarda.` : "No se detectó número de ticket; ingrésalo manual.";
+        }
+      } catch (e) { q("stOcr").textContent = "No se pudo leer la imagen."; }
+      ev.target.value = "";
+    }
+
+
+    function filtrar() {
+      const palabras = norm(q("qProd").value.trim()).split(/\s+/).filter(Boolean);
+      filt = !palabras.length ? prods.slice(0, 60) : prods.filter(p => palabras.every(pal => norm((p.codigo||"")+" "+(p.nombre||"")).includes(pal)));
+      q("cntProd").textContent = !palabras.length ? prods.length : filt.length;
+      q("listaProd").innerHTML = filt.slice(0, 80).map((p, i) => `
+        <div class="item-prod" id="it_${i}" onclick="elegirProd(${i})">
+          <div class="item-nom"><span class="item-cod">${p.codigo || ''}</span> ${p.nombre || ''}</div>
+          <div class="item-pre">${fmt(p.precio)}</div>
+        </div>
+      `).join("") || `<div style="padding:10px;color:#94a3b8">Sin resultados</div>`;
+    }
+
+    function elegirProd(i) {
+      prodActual = filt[i]; if (!prodActual) return;
+      document.querySelectorAll(".item-prod").forEach(el => el.classList.remove("sel"));
+      if (q("it_" + i)) q("it_" + i).classList.add("sel");
+      q("selNom").value = (prodActual.codigo ? prodActual.codigo + " · " : "") + prodActual.nombre;
+      q("pUnit").value = (Number(prodActual.precio) || 0).toFixed(2);
+      if (ES_CENTRAL) { q("cCod").value = prodActual.codigo || ""; q("cNom").value = prodActual.nombre || ""; q("cPre").value = (Number(prodActual.precio)||0).toFixed(2); }
+    }
+
+    function addItem() {
+      const cant = Number(q("cProd").value) || 0;
+      if (!prodActual || cant < 1) return;
+      const pr = Number(prodActual.precio) || 0;
+      carrito.push({ codigo: prodActual.codigo||"", producto: prodActual.nombre||"", cantidad: cant, precio: pr, subtotal: pr * cant });
+      pintarCar();
+      prodActual = null; q("qProd").value = ""; q("selNom").value = ""; q("pUnit").value = "0.00"; q("cProd").value = "";
+      filtrar(); q("qProd").focus();
+    }
+
+    function pintarCar() {
+            localStorage.setItem(K_VEND, JSON.stringify(carrito));
+
+      q("totPed").textContent = fmt(carrito.reduce((a,b) => a + b.subtotal, 0));
+
+        q("tbCar").innerHTML = carrito.map((x,i) => `<tr><td>${x.codigo}</td><td>${x.producto}</td><td>${x.cantidad}</td><td>${fmt(x.precio)}</td><td>${fmt(x.subtotal)}</td><td><button class="del" onclick="carrito.splice(${i},1);pintarCar()">X</button></td></tr>`).join("");
+    }
+
+    async function postApi(body) {
+      await fetch(API, { method:"POST", mode:"no-cors", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body) });
+    }
+
+    async function enviarTicket(e) {
+      e.preventDefault();
+            await postApi({ accion:"guardar_ticket", vendedor:VEND, numero:q("nTick").value.trim(), fecha:q("fFecha").value, hora:q("fHora").value.trim(), total:Number(q("tTick").value), referencia:q("rCli").value.trim() });
+
+      q("fTick").reset(); q("fFecha").value = new Date().toISOString().slice(0,10);
+            ["_nTick", "_tTick", "_fHora", "_tComp", "_nit"].forEach(s => localStorage.removeItem(K_VEND + s));
+
+      setTimeout(cargarTodo, 1200);
+    }
+
+    async function anular(numero) { await postApi({ accion:"anular_ticket", vendedor:VEND, numero }); setTimeout(cargarTodo, 1200); }
+
+    async function enviarPed() {
+      const tipo = q("tDocPed").value, nit = q("nitPed").value.trim();
+      if (tipo === "FACTURA" && !nit) return alert("Ingresa el NIT para Factura.");
+      if (!q("nCli").value.trim() || !carrito.length) return alert("Ingresa el cliente y productos.");
+      const vendDestino = ES_CENTRAL ? q("vAsig").value : VEND;
+      await postApi({
+        accion:"guardar_pedido", vendedor:vendDestino, cliente:q("nCli").value.trim(),
+        referencia:q("rCli").value.trim(), tipo_doc:tipo, nit: tipo === "FACTURA" ? nit : "CF",
+        no_ticket:q("numPed").value.trim(), total:carrito.reduce((a,b)=>a+b.subtotal,0), lineas:carrito
+      });
+      carrito = []; pintarCar(); q("stPed").innerHTML = `<span class="ok">Venta registrada a ${vendDestino}.</span>`;
+            ["", "_tDocPed", "_nCli", "_nitPed", "_rCli", "_numPed"].forEach(s => localStorage.removeItem(K_VEND + s));
+
+      setTimeout(cargarTodo, 1200);
+    }
+
+    async function guardarProdCen() {
+      if (!ES_CENTRAL) return;
+      const nom = q("cNom").value.trim(), pre = Number(q("cPre").value);
+      if (!nom || pre <= 0) return alert("Ingresa nombre y precio.");
+      await postApi({ accion:"guardar_producto", autorizado:VEND, codigo:q("cCod").value.trim(), nombre:nom, precio:pre });
+      q("stCen").innerHTML = `<span class="ok">Producto guardado/actualizado.</span>`;
+      setTimeout(cargarTodo, 1200);
+    }
+
+    async function eliminarProdCen() {
+      if (!ES_CENTRAL) return;
+      const cod = q("cCod").value.trim(), nom = q("cNom").value.trim();
+      if (!cod && !nom) return alert("Escribe o selecciona el producto a eliminar.");
+      if (!confirm("¿Seguro que deseas eliminar este producto del catálogo?")) return;
+      await postApi({ accion:"eliminar_producto", autorizado:VEND, codigo:cod, nombre:nom });
+      q("stCen").innerHTML = `<span class="bad">Producto eliminado.</span>`;
+      setTimeout(cargarTodo, 1200);
+    }
+        (() => {
+      const inp = document.getElementById("qHist");
+      const sec = inp ? inp.closest("section") : null;
+      const tb = sec ? sec.querySelector("tbody") : null;
+      if (!inp || !tb) return;
+
+      inp.placeholder = "Ej: watzaap 13/12/2026, factoa 10/12/2026 o cliente...";
+
+      const info = document.createElement("div");
+      info.style.cssText = "font-size:.82rem;color:#38bdf8;margin-bottom:6px;font-weight:bold";
+      inp.insertAdjacentElement("afterend", info);
+
+      const filtrar = () => {
+        const palabras = inp.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        const esWa = palabras.some(w => ["whatsapp", "watzaap", "watzap", "wasap", "wa"].includes(w));
+        const esFac = palabras.some(w => ["factoa", "vendedor", "ticket"].includes(w));
+        const resto = palabras.filter(w => !["whatsapp", "watzaap", "watzap", "wasap", "wa", "factoa", "vendedor", "ticket"].includes(w));
+
+        let suma = 0, vis = 0;
+        tb.querySelectorAll("tr").forEach(tr => {
+          const celdas = [...tr.querySelectorAll("td")];
+          const acc = (celdas[4]?.innerText || "").trim().toLowerCase();
+          const esPedido = acc === "pedido";
+          const texto = tr.innerText.toLowerCase();
+
+          let mostrar = true;
+          if (esWa && !esFac) mostrar = esPedido;
+          else if (esFac && !esWa) mostrar = !esPedido;
+          if (mostrar && resto.length) {
+            mostrar = resto.every(w => texto.includes(w));
+          }
+
+          tr.style.display = mostrar ? "" : "none";
+          if (mostrar) {
+            vis++;
+            const m = parseFloat((celdas[3]?.innerText || "0").replace(/[^0-9.-]/g, ""));
+            if (!isNaN(m)) suma += m;
+          }
+        });
+
+        info.textContent = palabras.length
+          ? `Filtrado: ${vis} registro(s) — Total: Q${suma.toLocaleString("es-GT", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+          : "";
+      };
+
+      inp.addEventListener("input", filtrar);
+      new MutationObserver(filtrar).observe(tb, { childList: true });
+
+      const modal = document.createElement("div");
+      modal.className = "hide";
+      modal.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.85);z-index:9999;padding:16px;overflow:auto";
+      document.body.appendChild(modal);
+
+      tb.addEventListener("click", async e => {
+        if (e.target.closest("button,a")) return;
+        const tr = e.target.closest("tr");
+        if (!tr) return;
+        const celdas = [...tr.querySelectorAll("td")].map(td => td.innerText.trim());
+        const fecha = celdas[0] || "";
+        const cli = (celdas[2] || "").split("\n")[0].trim();
+
+        const total = celdas[3] || "";
+
+        modal.innerHTML = `<div class="box" style="max-width:520px;margin:20px auto"><div class="top"><strong>${cli} (${fecha})</strong><button type="button" class="sec" id="cerrDet">Cerrar</button></div><div style="margin:6px 0">Total: <strong>${total}</strong></div><div id="detBody" style="font-size:.82rem;color:#94a3b8">Buscando detalle...</div></div>`;
+        modal.classList.remove("hide");
+        document.getElementById("cerrDet").onclick = () => modal.classList.add("hide");
+
+                const body = document.getElementById("detBody");
+        const dibujarDetalle = async () => {
+          body.textContent = "Cargando productos...";
+          try {
+            const base = typeof API !== "undefined" ? API : "";
+            if (!base) throw new Error("sin url");
+            const r = await fetch(`${base}?modo=detalle&cliente=${encodeURIComponent(cli)}&fecha=${encodeURIComponent(fecha)}&ts=${Date.now()}`);
+
+            const j = await r.json();
+            const lista = j.lineas || j.productos || j.items || [];
+            const sumaDet = lista.reduce((a, b) => a + Number(b.subtotal || b.sub || 0), 0);
+            modal.querySelector("div > div:nth-child(2)").innerHTML = `Total actualizado: <strong>Q${sumaDet.toFixed(2)}</strong>`;
+
+            const tablaHtml = lista.length
+              ? `<table><thead><tr><th>Cant</th><th>Producto</th><th>Sub</th><th></th></tr></thead><tbody>${lista.map(x => {
+                  const nom = String(x.producto || x.nom || "");
+                  const sub = Number(x.subtotal || x.sub || 0);
+                  return `<tr><td>${x.cantidad || x.cant || 1}</td><td>${nom}</td><td>Q${sub.toFixed(2)}</td><td><button type="button" class="bad btn-quit" data-prod="${nom.replace(/"/g, "&quot;")}" style="padding:4px 8px;font-size:.75rem">Quitar</button></td></tr>`;
+                }).join("")}</tbody></table>`
+              : `<div style="margin:6px 0">Sin productos activos en este pedido.</div>`;
+
+            body.innerHTML = `${tablaHtml}
+              <div style="margin-top:12px;padding-top:10px;border-top:1px solid #334155">
+                <strong style="color:#f8fafc;display:block;margin-bottom:6px">+ Agregar producto al pedido</strong>
+                <input id="addBusq" placeholder="Buscar en los 1,340 productos..." style="margin-bottom:6px">
+                <div id="addRes" style="max-height:150px;overflow:auto"></div>
+              </div>`;
+
+            body.querySelectorAll(".btn-quit").forEach(btn => {
+              btn.onclick = async () => {
+                const prod = btn.dataset.prod;
+                if (!confirm(`¿Quitar "${prod}" de este pedido?`)) return;
+                btn.disabled = true; btn.textContent = "...";
+                await postApi({ accion: "editar_linea_pedido", op: "quitar", cliente: cli, fecha, producto: prod });
+               await new Promise(r => setTimeout(r, 1300));
+
+                await dibujarDetalle();
+                if (typeof cargarTodo === "function") cargarTodo();
+              };
+            });
+
+            const addBusq = document.getElementById("addBusq");
+            const addRes = document.getElementById("addRes");
+            addBusq.oninput = () => {
+              const q = addBusq.value.trim().toLowerCase();
+              const cat = typeof PRODS !== "undefined" ? PRODS : (typeof prods !== "undefined" ? prods : []);
+              if (q.length < 2) { addRes.innerHTML = ""; return; }
+              const hits = cat.filter(p => `${p.cod || ""} ${p.nom || p.nombre || ""}`.toLowerCase().includes(q)).slice(0, 8);
+              addRes.innerHTML = hits.map((p, idx) => {
+                const nom = String(p.nom || p.nombre || "");
+                const pr = Number(p.pr || p.precio || 0);
+                return `<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #1e293b">
+                  <span style="font-size:.78rem;color:#e2e8f0;padding-right:6px">${nom} (<strong>Q${pr.toFixed(2)}</strong>)</span>
+                  <button type="button" class="ok btn-addp" data-i="${idx}" style="padding:4px 8px;font-size:.75rem;white-space:nowrap">+ Agregar</button>
+                </div>`;
+              }).join("");
+
+              addRes.querySelectorAll(".btn-addp").forEach(b => {
+                b.onclick = async () => {
+                  const p = hits[Number(b.dataset.i)];
+                  const cant = Number(prompt(`¿Cuántas unidades de "${p.nom || p.nombre}"?`, "1"));
+                  if (!cant || cant <= 0) return;
+                  const pr = Number(p.pr || p.precio || 0);
+                                    b.disabled = true; b.textContent = "...";
+                  await postApi({
+                    accion: "editar_linea_pedido", op: "agregar", cliente: cli, fecha,
+                    item: { codigo: p.cod || "", producto: p.nom || p.nombre || "", cantidad: cant, precio: pr, subtotal: cant * pr }
+                  });
+                  await new Promise(r => setTimeout(r, 1300));
+
+                  await dibujarDetalle();
+                  if (typeof cargarTodo === "function") cargarTodo();
+                };
+              });
+            };
+
+                              const btnWa = document.createElement("button");
+            btnWa.type = "button";
+            btnWa.className = "ok";
+            btnWa.style.cssText = "width:100%;margin-top:10px";
+            btnWa.textContent = "📲 Generar y enviar comprobante WA";
+            body.appendChild(btnWa);
+
+            btnWa.onclick = async () => {
+              if (!lista.length) return alert("El pedido no tiene productos.");
+              btnWa.disabled = true;
+              btnWa.textContent = "Generando imagen...";
+              const cv = document.createElement("canvas");
+              const alto = 320 + lista.length * 36;
+              cv.width = 760; cv.height = alto;
+              const ctx = cv.getContext("2d");
+              ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, 760, alto);
+              ctx.fillStyle = "#16243e"; ctx.fillRect(24, 24, 150, 56);
+              ctx.fillStyle = "#ffffff"; ctx.font = "bold 24px Arial"; ctx.fillText("DIPROSA", 42, 60);
+              ctx.fillStyle = "#111827"; ctx.font = "bold 20px Arial"; ctx.fillText("Comprobante de Pedido Actualizado", 195, 50);
+              ctx.font = "14px Arial"; ctx.fillStyle = "#4b5563"; ctx.fillText(`Fecha: ${fecha}   |   Asesor: ${typeof V !== "undefined" ? V : "ESTUARDO"}`, 195, 74);
+              ctx.fillStyle = "#111827"; ctx.font = "bold 16px Arial"; ctx.fillText(`Receptor: ${cli}`, 24, 112);
+
+              let y = 148;
+              ctx.fillStyle = "#e5e7eb"; ctx.fillRect(24, y - 22, 712, 30);
+              ctx.fillStyle = "#111827"; ctx.font = "bold 14px Arial";
+              ctx.fillText("Cant x Precio", 34, y - 2);
+              ctx.fillText("Descripción", 165, y - 2);
+              ctx.fillText("Total", 665, y - 2);
+              y += 26;
+
+              ctx.font = "14px Arial";
+              lista.forEach(x => {
+                const c = Number(x.cantidad || x.cant || 1);
+                const sub = Number(x.subtotal || x.sub || 0);
+                const pr = c > 0 ? sub / c : sub;
+                const nom = String(x.producto || x.nom || "").slice(0, 48);
+                ctx.fillStyle = "#111827";
+                ctx.fillText(`${c} x Q${pr.toFixed(2)}`, 34, y);
+                ctx.fillText(nom, 165, y);
+                ctx.fillText(`Q${sub.toFixed(2)}`, 655, y);
+                ctx.strokeStyle = "#f1f5f9"; ctx.beginPath(); ctx.moveTo(24, y + 10); ctx.lineTo(736, y + 10); ctx.stroke();
+                y += 34;
+              });
+
+              y += 14;
+              ctx.fillStyle = "#16243e"; ctx.fillRect(460, y - 22, 276, 38);
+              ctx.fillStyle = "#ffffff"; ctx.font = "bold 18px Arial";
+              ctx.fillText(`TOTAL: Q${sumaDet.toFixed(2)}`, 480, y + 3);
+
+              const blob = await new Promise(res => cv.toBlob(b => res(b), "image/png"));
+              const archivo = new File([blob], `pedido-${cli.replace(/[^a-z0-9]/gi, "_")}.png`, { type: "image/png" });
+              btnWa.disabled = false;
+              btnWa.textContent = "📲 Generar y enviar comprobante WA";
+
+              if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
+                try {
+                  await navigator.share({ files: [archivo], title: "Pedido DIPROSA", text: `Pedido actualizado DIPROSA - ${cli} - Total Q${sumaDet.toFixed(2)}` });
+                  return;
+                } catch (e) {}
+              }
+              const a = document.createElement("a");
+              a.href = URL.createObjectURL(blob);
+              a.download = archivo.name;
+              a.click();
+            };
+          } catch {
+            body.textContent = "Error al cargar productos.";
+          }
+        };
+        dibujarDetalle();
+      });
+    })();
+
+  </script>
+</body>
+</html>
+
+
+    
