@@ -199,7 +199,8 @@
       q("fFecha").value = new Date().toISOString().slice(0,10);
             if (ES_CENTRAL) { q("bCen").classList.remove("hide"); q("bRep").classList.remove("hide"); 
 q("boxAsig").classList.remove("hide"); }
-            ["tDocPed", "nCli", "nitPed", "rCli", "numPed", "nTick", "tTick", "fHora", "tComp", "nit"].forEach(id => {
+                  ["tDocPed", "numPed"].forEach(id => {
+
         if (!q(id)) return;
         const g = localStorage.getItem(K_VEND + "_" + id);
         if (g !== null) q(id).value = g;
