@@ -53,13 +53,16 @@
       </div>
     </div>
     <div class="tabs">
-      <button class="sec tab on" id="bTick" type="button" onclick="verTab('tick')">Tickets y Avance</button>
-      <button class="sec tab" id="bPed" type="button" onclick="verTab('ped')">Pedidos y Facturas</button>
+            <button class="sec tab hide" id="bTick" type="button" onclick="verTab('tick')">Tickets y Avance</button>
+
+            <button class="sec tab on" id="bPed" type="button" onclick="verTab('ped')">Pedidos y Facturas</button>
+
       <button class="sec tab hide" id="bCen" type="button" onclick="verTab('cen')">⚙️ Central Estuardo</button>
       <button class="sec tab hide" id="bRep" type="button" onclick="location.href='reportes.html'">📊 Reportes Excel</button>
 
     </div>
-    <section id="sTick">
+        <section id="sTick" class="hide">
+
 
         
          
@@ -88,7 +91,8 @@
 
       </div>
     </section>
-    <section id="sPed" class="hide">
+        <section id="sPed">
+
             <div class="box" style="margin-bottom:10px;border:1px solid #334155">
         <div class="top" style="margin-bottom:8px">
           <strong style="color:#93c5fd">📊 Resumen por Canal (Mes Actual)</strong>
@@ -235,8 +239,9 @@ q("boxAsig").classList.remove("hide"); }
       });
       if (typeof toggleNit === "function") toggleNit();
       if (typeof pintarCar === "function") pintarCar();
-      const tabGuardada = localStorage.getItem(K_VEND + "_tab");
-      if (tabGuardada && ["tick", "ped", "cen"].includes(tabGuardada)) verTab(tabGuardada);
+            const tabGuardada = localStorage.getItem(K_VEND + "_tab");
+      verTab((tabGuardada === "cen" && ES_CENTRAL) ? "cen" : "ped");
+
       cargarTodo();
     });
 
