@@ -289,8 +289,8 @@ q("boxAsig").classList.remove("hide"); }
     `).join("") || `<tr><td colspan="12">Sin registros</td></tr>`;
   }
   setInterval(cargarRepPed, 30000);
-  document.addEventListener("DOMContentLoaded", cargarRepPed);
-}
+  
+  cargarRepPed();
 
   function pintarTickets(d) {
     const list = Array.isArray(d.tickets) ? d.tickets : [];
