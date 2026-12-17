@@ -436,8 +436,18 @@ q("boxAsig").classList.remove("hide"); }
         no_ticket:q("numPed").value.trim(), total:carrito.reduce((a,b)=>a+b.subtotal,0), lineas:carrito
       });
       carrito = []; pintarCar(); q("stPed").innerHTML = `<span class="ok">Venta registrada a ${vendDestino}.</span>`;
-            ["", "_tDocPed", "_nCli", "_nitPed", "_rCli", "_numPed"].forEach(s => localStorage.removeItem(K_VEND + s));
-      q("numPed").value = "";
+                  ["", "_tDocPed", "_nCli", "_nitPed", "_rCli", "_numPed"].forEach(s => localStorage.removeItem(K_VEND + s));
+      const sig = (parseInt(q("numPed").value.replace(/\D/g, ""), 10) || 0) + 1;
+      q("numPed").value = sig > 1 ? sig : "";
+      q("nCli").value = "";
+      q("rCli").value = "";
+      q("nitPed").value = "";
+      q("tDocPed").value = "TICKET";
+      toggleNit();
+      q("qProd").value = "";
+      filtrar();
+
+      
       setTimeout(cargarTodo, 1200);
 
     
