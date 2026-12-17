@@ -132,6 +132,19 @@
         </div>
         <div id="stPed" style="margin-top:8px;font-size:.82rem"></div>
       </div>
+            <div class="box" style="overflow-x:auto;max-height:420px">
+        <div class="top" style="margin-bottom:8px">
+          <strong style="color:#93c5fd">📋 Historial de Tickets y Facturas</strong>
+          <input id="qRepPed" placeholder="Buscar cliente, ticket, NIT o producto..." oninput="filtrarRepPed()" style="max-width:260px;padding:6px 9px;font-size:.8rem" />
+        </div>
+        <table>
+          <thead>
+            <tr><th>Vendedor</th><th>Fecha</th><th>Hora</th><th>Doc</th><th>No. Ticket</th><th>NIT</th><th>Cliente</th><th>Cód</th><th>Cant</th><th>Producto</th><th>P. Unit</th><th>Subtotal</th></tr>
+          </thead>
+          <tbody id="tbRepPed"></tbody>
+        </table>
+      </div>
+
     </section>
 
     <section id="sCen" class="hide">
@@ -242,7 +255,42 @@ q("boxAsig").classList.remove("hide"); }
         pintarTickets(d);
               q("stTick").innerHTML = `<span class="ok">Sincronizado (${prods.length} productos privados).</span>`;
     } catch (e) { q("stTick").innerHTML = `<span class="bad">Sin conexión.</span>`; }
+    let repPedData = [];
+  async function cargarRepPed() {
+    try {
+      const urlRep = p0 + p1 + "AKfycbxIQZqrFemXGIMzk0MZQrDPAioCyY_yFKML1MicmjJAI4lafRO6h368x_uI3VMvZyXY/exec?modo=reporte&ts=" + Date.now();
+      const res = await fetch(urlRep);
+      const d = await res.json();
+      const raw = Array.isArray(d) ? d : (Object.values(d).find(v => Array.isArray(v)) || []);
+      const limF = v => /^\d{4}-\d{2}-\d{2}T/.test(String(v||"")) ? new Date(v).toLocaleDateString("es-GT",{timeZone:"America/Guatemala",day:"2-digit",month:"2-digit",year:"numeric"}) : String(v||"");
+      const limH = v => /^\d{4}-\d{2}-\d{2}T/.test(String(v||"")) ? new Date(v).toLocaleTimeString("es-GT",{timeZone:"America/Guatemala",hour:"2-digit",minute:"2-digit",hour12:false}) : String(v||"");
+      repPedData = raw.map(r => ({
+        fecha: limF(r[0]), hora: limH(r[1]), vend: String(r[2]||"").toUpperCase().trim(),
+        cliente: String(r[3]||""), ref: String(r[4]||""), cod: String(r[5]||""),
+        cant: Number(r[6])||0, prod: String(r[7]||""), precio: Number(r[8])||0,
+        sub: Number(r[9])||0, doc: String(r[11]||"TICKET").toUpperCase(),
+        nit: String(r[12]||"CF"), num: String(r[13]||"-")
+      })).filter(x => ES_CENTRAL || x.vend === VEND).reverse();
+      filtrarRepPed();
+    } catch (e) {}
   }
+
+  function filtrarRepPed() {
+    const f = norm((q("qRepPed") && q("qRepPed").value) || "");
+    const list = !f ? repPedData : repPedData.filter(x => norm(`${x.vend} ${x.fecha} ${x.doc} ${x.num} ${x.nit} ${x.cliente} ${x.cod} ${x.prod}`).includes(f));
+    q("tbRepPed").innerHTML = list.slice(0, 150).map(x => `
+      <tr>
+        <td><strong>${x.vend}</strong></td><td>${x.fecha}</td><td>${x.hora}</td>
+        <td><span style="padding:2px 6px;border-radius:5px;font-size:.7rem;font-weight:700;background:${x.doc==='FACTURA'?'#7c2d12':'#1e3a8a'};color:#fff">${x.doc}</span></td>
+        <td><strong>${x.num}</strong></td><td>${x.nit}</td><td>${x.cliente}</td>
+        <td>${x.cod}</td><td>${x.cant}</td><td>${x.prod}</td>
+        <td>${fmt(x.precio)}</td><td><strong>${fmt(x.sub)}</strong></td>
+      </tr>
+    `).join("") || `<tr><td colspan="12">Sin registros</td></tr>`;
+  }
+  setInterval(cargarRepPed, 30000);
+  document.addEventListener("DOMContentLoaded", cargarRepPed);
+}
 
   function pintarTickets(d) {
     const list = Array.isArray(d.tickets) ? d.tickets : [];
