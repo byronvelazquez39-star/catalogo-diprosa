@@ -144,6 +144,9 @@
           <tbody id="tbRepPed"></tbody>
         </table>
       </div>
+      <div id="modalTickPed" class="hide" onclick="if(event.target===this)this.classList.add('hide')" style="position:fixed;inset:0;background:rgba(15,23,42,.85);z-index:9999;padding:16px;overflow:auto;display:flex;align-items:center;justify-content:center">
+        <div id="modalTickBody" style="background:#fff;color:#0f172a;border-radius:14px;padding:16px;width:100%;max-width:460px;box-shadow:0 20px 40px rgba(0,0,0,.5)"></div>
+      </div>
 
     </section>
 
@@ -255,7 +258,7 @@ q("boxAsig").classList.remove("hide"); }
         pintarTickets(d);
               q("stTick").innerHTML = `<span class="ok">Sincronizado (${prods.length} productos privados).</span>`;
     } catch (e) { q("stTick").innerHTML = `<span class="bad">Sin conexión.</span>`; }
-    let repPedData = [];
+      let repPedGroups = [];
   async function cargarRepPed() {
     try {
       const urlRep = p0 + p1 + "AKfycbxIQZqrFemXGIMzk0MZQrDPAioCyY_yFKML1MicmjJAI4lafRO6h368x_uI3VMvZyXY/exec?modo=reporte&ts=" + Date.now();
@@ -264,33 +267,77 @@ q("boxAsig").classList.remove("hide"); }
       const raw = Array.isArray(d) ? d : (Object.values(d).find(v => Array.isArray(v)) || []);
       const limF = v => /^\d{4}-\d{2}-\d{2}T/.test(String(v||"")) ? new Date(v).toLocaleDateString("es-GT",{timeZone:"America/Guatemala",day:"2-digit",month:"2-digit",year:"numeric"}) : String(v||"");
       const limH = v => /^\d{4}-\d{2}-\d{2}T/.test(String(v||"")) ? new Date(v).toLocaleTimeString("es-GT",{timeZone:"America/Guatemala",hour:"2-digit",minute:"2-digit",hour12:false}) : String(v||"");
-      repPedData = raw.map(r => ({
-        fecha: limF(r[0]), hora: limH(r[1]), vend: String(r[2]||"").toUpperCase().trim(),
-        cliente: String(r[3]||""), ref: String(r[4]||""), cod: String(r[5]||""),
-        cant: Number(r[6])||0, prod: String(r[7]||""), precio: Number(r[8])||0,
-        sub: Number(r[9])||0, doc: String(r[11]||"TICKET").toUpperCase(),
-        nit: String(r[12]||"CF"), num: String(r[13]||"-")
-      })).filter(x => ES_CENTRAL || x.vend === VEND).reverse();
+      const mapa = new Map();
+      raw.forEach(r => {
+        const vend = String(r[2]||"").toUpperCase().trim();
+        if (!ES_CENTRAL && vend !== VEND) return;
+        const fecha = limF(r[0]), hora = limH(r[1]), cliente = String(r[3]||""), ref = String(r[4]||"");
+        const doc = String(r[11]||"TICKET").toUpperCase(), nit = String(r[12]||"CF"), num = String(r[13]||"-");
+        const key = `${vend}|${fecha}|${hora}|${num}|${cliente}`;
+        if (!mapa.has(key)) mapa.set(key, { vend, fecha, hora, doc, num, nit, cliente, ref, total: 0, items: [] });
+        const g = mapa.get(key);
+        const cant = Number(r[6])||0, prod = String(r[7]||""), precio = Number(r[8])||0, sub = Number(r[9])||0;
+        g.total += sub;
+        g.items.push({ cant, prod, precio, sub });
+      });
+      repPedGroups = [...mapa.values()].reverse();
       filtrarRepPed();
     } catch (e) {}
   }
 
   function filtrarRepPed() {
     const f = norm((q("qRepPed") && q("qRepPed").value) || "");
-    const list = !f ? repPedData : repPedData.filter(x => norm(`${x.vend} ${x.fecha} ${x.doc} ${x.num} ${x.nit} ${x.cliente} ${x.cod} ${x.prod}`).includes(f));
-    q("tbRepPed").innerHTML = list.slice(0, 150).map(x => `
+    const list = !f ? repPedGroups : repPedGroups.filter(g => norm(`${g.vend} ${g.fecha} ${g.doc} ${g.num} ${g.nit} ${g.cliente} ${g.items.map(i=>i.prod).join(" ")}`).includes(f));
+    window._repVis = list;
+    q("tbRepPed").innerHTML = list.map((g, i) => `
       <tr>
-        <td><strong>${x.vend}</strong></td><td>${x.fecha}</td><td>${x.hora}</td>
-        <td><span style="padding:2px 6px;border-radius:5px;font-size:.7rem;font-weight:700;background:${x.doc==='FACTURA'?'#7c2d12':'#1e3a8a'};color:#fff">${x.doc}</span></td>
-        <td><strong>${x.num}</strong></td><td>${x.nit}</td><td>${x.cliente}</td>
-        <td>${x.cod}</td><td>${x.cant}</td><td>${x.prod}</td>
-        <td>${fmt(x.precio)}</td><td><strong>${fmt(x.sub)}</strong></td>
+        <td><strong>${g.vend}</strong></td><td>${g.fecha}</td><td>${g.hora}</td>
+        <td><span style="padding:2px 6px;border-radius:5px;font-size:.7rem;font-weight:700;background:${g.doc==='FACTURA'?'#7c2d12':'#1e3a8a'};color:#fff">${g.doc}</span></td>
+        <td><strong>${g.num}</strong></td><td>${g.nit}</td>
+        <td><button type="button" onclick="verComprobantePed(${i})" style="background:#334155;color:#fff;padding:4px 8px;font-size:.75rem;border-radius:6px">🏷️ Ticket</button></td>
+        <td>${g.cliente}</td><td><strong>${fmt(g.total)}</strong></td>
       </tr>
-    `).join("") || `<tr><td colspan="12">Sin registros</td></tr>`;
+    `).join("") || `<tr><td colspan="9">Sin registros</td></tr>`;
+  }
+
+  function verComprobantePed(i) {
+    const g = (window._repVis || [])[i]; if (!g) return;
+    const mes = g.fecha.slice(3);
+    const vtaVend = repPedGroups.filter(x => x.vend === g.vend && x.fecha.endsWith(mes)).reduce((a, b) => a + b.total, 0);
+    const pct = Math.min(100, (vtaVend / 81000) * 100).toFixed(1);
+    q("modalTickBody").innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #cbd5e1;padding-bottom:8px;margin-bottom:10px">
+        <strong style="font-size:1.1rem">${g.doc} #${g.num}</strong>
+        <button type="button" onclick="q('modalTickPed').classList.add('hide')" style="background:#ef4444;color:#fff;padding:4px 10px;border-radius:6px">✕</button>
+      </div>
+      <div style="font-size:.82rem;color:#334155;line-height:1.45;margin-bottom:10px">
+        <div><strong>Vendedor:</strong> ${g.vend} | <strong>Fecha:</strong> ${g.fecha} ${g.hora}</div>
+        <div><strong>Cliente:</strong> ${g.cliente} | <strong>NIT:</strong> ${g.nit}</div>
+        <div><strong>Referencia / Avance:</strong> ${g.ref || "N/A"}</div>
+      </div>
+      <div style="background:#f1f5f9;padding:8px 10px;border-radius:8px;margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;font-size:.78rem;font-weight:700;margin-bottom:4px">
+          <span>Avance Meta (${g.vend}):</span>
+          <span>${fmt(vtaVend)} / Q81,000.00 (${pct}%)</span>
+        </div>
+        <div style="background:#cbd5e1;height:8px;border-radius:99px;overflow:hidden">
+          <div style="background:#16a34a;height:100%;width:${pct}%"></div>
+        </div>
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:.8rem;color:#0f172a;margin-bottom:10px">
+        <thead><tr style="border-bottom:2px solid #cbd5e1"><th>Cant</th><th>Producto</th><th>P.U.</th><th>Subt.</th></tr></thead>
+        <tbody>${g.items.map(it => `<tr style="border-bottom:1px solid #e2e8f0"><td>${it.cant}</td><td>${it.prod}</td><td>${fmt(it.precio)}</td><td><strong>${fmt(it.sub)}</strong></td></tr>`).join("")}</tbody>
+      </table>
+      <div style="display:flex;justify-content:space-between;align-items:center;border-top:2px solid #cbd5e1;padding-top:8px;font-weight:800;font-size:.95rem">
+        <span>TOTAL DEL ${g.doc}:</span>
+        <span style="color:#16a34a">${fmt(g.total)}</span>
+      </div>
+    `;
+    q("modalTickPed").classList.remove("hide");
   }
   setInterval(cargarRepPed, 30000);
-  
   cargarRepPed();
+
 
   function pintarTickets(d) {
     const list = Array.isArray(d.tickets) ? d.tickets : [];
