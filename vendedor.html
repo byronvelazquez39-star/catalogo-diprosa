@@ -297,6 +297,9 @@ q("boxAsig").classList.remove("hide"); }
       }).join("") || `<tr><td colspan="6">Sin registros</td></tr>`;
 
 
+    const nums = list.filter(t => !t.clave).map(t => parseInt(String(t.no_ticket || "").replace(/\D/g, ""), 10)).filter(n => !isNaN(n) && n > 0 && n < 99999999);
+    const sigCorr = nums.length ? (Math.max(...nums) + 1) : 1;
+    if (q("numPed") && !q("numPed").value.trim()) q("numPed").value = sigCorr;
 
     }
 
@@ -433,8 +436,10 @@ q("boxAsig").classList.remove("hide"); }
       });
       carrito = []; pintarCar(); q("stPed").innerHTML = `<span class="ok">Venta registrada a ${vendDestino}.</span>`;
             ["", "_tDocPed", "_nCli", "_nitPed", "_rCli", "_numPed"].forEach(s => localStorage.removeItem(K_VEND + s));
-
+      q("numPed").value = "";
       setTimeout(cargarTodo, 1200);
+
+    
     }
 
     async function guardarProdCen() {
