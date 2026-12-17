@@ -126,6 +126,29 @@
         </div>
         <div id="stPed" style="margin-top:8px;font-size:.82rem"></div>
       </div>
+          <div class="box">
+      <div class="top" style="margin-bottom:8px">
+        <strong style="color:#38bdf8">📋 Historial de Pedidos y Facturas</strong>
+        <input id="qPedHist" placeholder="Buscar ticket, cliente o fecha..." style="max-width:240px;padding:6px 10px" oninput="filtrarPedHist()" />
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Vendedor</th>
+              <th>Fecha</th>
+              <th>Hora</th>
+              <th>Doc</th>
+              <th>No. Ticket</th>
+              <th>NIT</th>
+              <th>Detalle</th>
+            </tr>
+          </thead>
+          <tbody id="tbPedHist"></tbody>
+        </table>
+      </div>
+    </div>
+
     </section>
 
     <section id="sCen" class="hide">
@@ -289,6 +312,21 @@ q("boxAsig").classList.remove("hide"); }
         return `<tr class="${off?'off':''}"><td>${t.fecha||""}</td><td>${fmtHora(t.hora)}</td><td>${nTk}</td><td>${cliNom}${ref}</td><td>${fmt(t.total)}</td><td>${off?'Anulado':(t.clave?`<button class="del" onclick="anular('${t.numero}')">Anular</button>`:'Pedido')}</td></tr>`;
       }).join("") || `<tr><td colspan="6">Sin registros</td></tr>`;
 
+function filtrarPedHist() {
+  const txt = norm(q("qPedHist")?.value || "");
+  q("tbPedHist")?.querySelectorAll("tr").forEach(tr => {
+    tr.style.display = !txt || norm(tr.innerText).includes(txt) ? "" : "none";
+  });
+}
+
+function abrirModalPed(btn) {
+  const tr = btn.closest("tr");
+  const fakeRow = document.createElement("tr");
+  fakeRow.innerHTML = `<td>${tr.dataset.fecha}</td><td></td><td>${tr.dataset.cli}</td><td>${tr.dataset.tot}</td><td>Pedido</td>`;
+  q("tbTick").appendChild(fakeRow);
+  fakeRow.click();
+  fakeRow.remove();
+}
 
 
     }
