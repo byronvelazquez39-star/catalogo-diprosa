@@ -139,7 +139,8 @@
         </div>
         <table>
           <thead>
-            <tr><th>Vendedor</th><th>Fecha</th><th>Hora</th><th>Doc</th><th>No. Ticket</th><th>NIT</th><th>Cliente</th><th>Cód</th><th>Cant</th><th>Producto</th><th>P. Unit</th><th>Subtotal</th></tr>
+                        <tr><th>Vendedor</th><th>Fecha</th><th>Hora</th><th>Doc</th><th>No. Ticket</th><th>NIT</th><th>Detalle</th><th>Cliente</th><th>Total</th></tr>
+
           </thead>
           <tbody id="tbRepPed"></tbody>
         </table>
@@ -258,6 +259,8 @@ q("boxAsig").classList.remove("hide"); }
         pintarTickets(d);
               q("stTick").innerHTML = `<span class="ok">Sincronizado (${prods.length} productos privados).</span>`;
     } catch (e) { q("stTick").innerHTML = `<span class="bad">Sin conexión.</span>`; }
+      }
+
       let repPedGroups = [];
   async function cargarRepPed() {
     try {
