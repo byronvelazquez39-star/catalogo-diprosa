@@ -284,6 +284,11 @@ q("boxAsig").classList.remove("hide"); }
         g.items.push({ cant, prod, precio, sub });
       });
       repPedGroups = [...mapa.values()].reverse();
+            const numsRep = repPedGroups.map(g => parseInt(String(g.num || "").replace(/\D/g, ""), 10)).filter(n => !isNaN(n) && n > 0 && n < 99999999);
+      const guardCorr = parseInt(localStorage.getItem(K_VEND + "_lastCorr") || "0", 10);
+      const sigReal = Math.max(numsRep.length ? (Math.max(...numsRep) + 1) : 1, guardCorr);
+      if (q("numPed") && (!q("numPed").value.trim() || Number(q("numPed").value) < sigReal)) q("numPed").value = sigReal;
+
       filtrarRepPed();
     } catch (e) {}
   }
