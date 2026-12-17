@@ -89,6 +89,32 @@
       </div>
     </section>
     <section id="sPed" class="hide">
+            <div class="box" style="margin-bottom:10px;border:1px solid #334155">
+        <div class="top" style="margin-bottom:8px">
+          <strong style="color:#93c5fd">📊 Resumen por Canal (Mes Actual)</strong>
+          <select id="fCanalMes" onchange="actualizarResumenCanales()" style="max-width:210px;padding:6px 8px;font-size:.8rem">
+            <option value="ALL">📊 Consolidado (Todos)</option>
+            <option value="WA">💬 Solo WhatsApp (15 min)</option>
+            <option value="DIR">🤝 Solo Venta Directa</option>
+          </select>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center">
+          <div style="background:#0f172a;padding:8px;border-radius:8px;border:1px solid #1e3a8a">
+            <div style="font-size:.7rem;color:#93c5fd">💬 WhatsApp 15m</div>
+            <div id="kpiWaMes" style="font-weight:800;font-size:.92rem;color:#38bdf8">Q0.00</div>
+          </div>
+          <div style="background:#0f172a;padding:8px;border-radius:8px;border:1px solid #14532d">
+            <div style="font-size:.7rem;color:#86efac">🤝 Venta Directa</div>
+            <div id="kpiDirMes" style="font-weight:800;font-size:.92rem;color:#4ade80">Q0.00</div>
+          </div>
+          <div style="background:#0f172a;padding:8px;border-radius:8px;border:1px solid #713f12">
+            <div style="font-size:.7rem;color:#fde047">🏆 Consolidado</div>
+            <div id="kpiTotMes" style="font-weight:800;font-size:.92rem;color:#facc15">Q0.00</div>
+          </div>
+        </div>
+        <div id="kpiCanalDetalle" style="margin-top:8px;font-size:.78rem;color:#cbd5e1;text-align:center"></div>
+      </div>
+
             <div class="kpis">
         <div class="kpi"><small>Venta Mes</small><div id="kVenta">Q0.00</div></div>
         <div class="kpi"><small>Cuota Mes</small><div id="kMeta">Q81,000.00</div></div>
@@ -291,6 +317,8 @@ q("boxAsig").classList.remove("hide"); }
       if (q("numPed") && (!q("numPed").value.trim() || Number(q("numPed").value) < sigReal)) q("numPed").value = sigReal;
 
       filtrarRepPed();
+            if (typeof actualizarResumenCanales === "function") actualizarResumenCanales();
+
     } catch (e) {}
   }
 
@@ -348,6 +376,22 @@ q("boxAsig").classList.remove("hide"); }
   }
   setInterval(cargarRepPed, 30000);
   cargarRepPed();
+  let _waTotMes = 0, _dirTotMes = 0;
+  function actualizarResumenCanales() {
+    const mes = new Date().toLocaleDateString("es-GT", { timeZone: "America/Guatemala", month: "2-digit", year: "numeric" });
+    _dirTotMes = (repPedGroups || []).filter(g => g.fecha.endsWith(mes)).reduce((a, b) => a + b.total, 0);
+    const tot = _waTotMes + _dirTotMes;
+    if (q("kpiWaMes")) q("kpiWaMes").textContent = fmt(_waTotMes);
+    if (q("kpiDirMes")) q("kpiDirMes").textContent = fmt(_dirTotMes);
+    if (q("kpiTotMes")) q("kpiTotMes").textContent = fmt(tot);
+    const modo = (q("fCanalMes") && q("fCanalMes").value) || "ALL";
+    const val = modo === "WA" ? _waTotMes : (modo === "DIR" ? _dirTotMes : tot);
+    const eti = modo === "WA" ? "Solo WhatsApp (15 min)" : (modo === "DIR" ? "Solo Venta Directa (Ruta)" : "Consolidado Total (WhatsApp + Ruta)");
+    const pct = Math.min(100, (val / 81000) * 100).toFixed(1);
+    if (q("kpiCanalDetalle")) q("kpiCanalDetalle").innerHTML = `Mostrando <strong>${eti}</strong>: <strong style="color:#4ade80">${fmt(val)}</strong> (${pct}% de meta Q81,000.00)`;
+    if (q("kVenta")) q("kVenta").textContent = fmt(val);
+    if (q("kDef")) { const def = Math.max(0, 81000 - val); q("kDef").textContent = fmt(def); q("kDef").className = def > 0 ? "bad" : "ok"; }
+  }
 
 
   function pintarTickets(d) {
@@ -356,9 +400,11 @@ q("boxAsig").classList.remove("hide"); }
     const mesActual = hoyGt.slice(3);
     const act = list.filter(t => String(t.estado||"").toLowerCase() !== "anulado" && !t.anulado && String(t.fecha||"").endsWith(mesActual));
     const vta = act.reduce((a,b) => a + (Number(b.total)||0), 0);
+        _waTotMes = vta;
+    if (typeof actualizarResumenCanales === "function") actualizarResumenCanales();
+
     const defMes = Math.max(0, 81000 - vta);
-    q("kVenta").textContent = fmt(vta);
-    q("kDef").textContent = fmt(defMes);
+    
     q("kDef").className = defMes > 0 ? "bad" : "ok";
     q("kCant").textContent = `${act.length} / 81`;
 
