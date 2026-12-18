@@ -144,3 +144,207 @@
 
   <div class="modal" id="mod">
     <div class="mbox">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h3 style="margin:0;color:#F97316">Comprobante de Pedido</h3>
+        <button onclick="q('mod').style.display='none'" style="background:none;border:none;color:#94A3B8;font-size:20px;cursor:pointer">✕</button>
+      </div>
+      <button class="btn" style="background:#0284C7;margin-bottom:10px" onclick="abrirHistorialPedidos()">📂 Reabrir Pedido Anterior</button>
+
+      <input id="cli" placeholder="Nombre del Cliente o Tienda *" style="margin-bottom:8px" />
+      <input id="dir" placeholder="Dirección o Referencia de entrega" style="margin-bottom:10px" />
+      <div id="listaCar"></div>
+      <div style="margin:12px 0;font-weight:800;font-size:1.1rem;text-align:right;color:#4ADE80">Total: <span id="tot">Q0.00</span></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn" style="background:#334155" onclick="q('mod').style.display='none'">Seguir viendo</button>
+        <button class="btn" style="background:#16A34A" onclick="enviarWa()">Generar Ticket</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const p0 = "https://script.";
+    const p1 = "google" + ".com/macros/s/";
+    const p2 = "AKfycbzyFtmQNokagUxvcc-ouIwNHhp1NyBBh1rQ5dt7VdZuqsd2ZKEpQcIGF1R3vsOVSNWR";
+    const API = p0 + p1 + p2 + "/exec";
+    const TEL = "50248502382";
+
+    const params = new URLSearchParams(location.search);
+    const T = params.get("t") || "";
+    const V = (params.get("v") || "ESTUARDO").toUpperCase().trim();
+    const S = params.get("s") || "";
+    const K_CAR = "diprosa_car_" + V;
+    let prods = [], car = JSON.parse(localStorage.getItem(K_CAR) || "{}"), timer = null;
+    const q = id => document.getElementById(id);
+    const fmt = n => "Q" + (Number(n)||0).toLocaleString("es-GT",{minimumFractionDigits:2,maximumFractionDigits:2});
+
+    function toggleMenu() {
+      const d = q("drawer"), o = q("overlay");
+      const open = d.classList.toggle("open");
+      o.style.display = open ? "block" : "none";
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.documentElement.style.overscrollBehaviorY = "contain";
+      document.body.style.overscrollBehaviorY = "contain";
+      if (q("lblVendedor")) q("lblVendedor").textContent = V;
+      if (q("drawerAsesor")) q("drawerAsesor").textContent = "Asesor: " + V;
+      if (q("badgeRuta")) q("badgeRuta").textContent = V;
+
+      if (q("cli")) {
+        q("cli").value = localStorage.getItem(K_CAR + "_cli") || "";
+        q("cli").addEventListener("input", () => localStorage.setItem(K_CAR + "_cli", q("cli").value));
+      }
+      if (q("dir")) {
+        q("dir").value = localStorage.getItem(K_CAR + "_dir") || "";
+        q("dir").addEventListener("input", () => localStorage.setItem(K_CAR + "_dir", q("dir").value));
+      }
+      updBtn();
+      buscar();
+    });
+
+    window.addEventListener("beforeunload", e => {
+      if (Object.keys(car).length) { e.preventDefault(); e.returnValue = ""; }
+    });
+
+    function bloquear(msg) {
+      q("app").innerHTML = `<div class="lock"><h2 style="color:#f87171;margin-top:0">⏳ Enlace Expirado o No Autorizado</h2><p>${msg}</p></div>`;
+    }
+
+    function buscar() {
+      clearTimeout(timer);
+      timer = setTimeout(async () => {
+        q("cnt").textContent = "Sincronizando catálogo...";
+        try {
+          const auth = (T && S) ? `t=${encodeURIComponent(T)}&v=${encodeURIComponent(V)}&s=${encodeURIComponent(S)}` : `rol=vendedor`;
+          const url = `${API}?modo=catalogo&${auth}&q=${encodeURIComponent(q("q").value.trim())}`;
+          const r = await fetch(url);
+          const d = await r.json();
+          if (!d.ok && !Array.isArray(d.productos)) return bloquear(d.error || "Este enlace ha caducado.");
+          prods = d.productos || [];
+          q("cnt").textContent = `${prods.length} de ${d.total || prods.length} productos`;
+          q("grid").innerHTML = prods.map((p, i) => `
+            <div class="card">
+              <div><div class="cod">${p.codigo || ""}</div><div class="nom">${p.nombre || ""}</div></div>
+              <div><div class="pre">${fmt(p.precio)}</div><button class="btn" onclick="add(${i})">+ Agregar</button></div>
+            </div>
+          `).join("");
+        } catch (e) { q("cnt").textContent = "Error de conexión."; }
+      }, 300);
+    }
+
+    function add(idx) {
+      const p = prods[idx]; if (!p) return;
+      const k = p.codigo || p.nombre;
+      if (!car[k]) car[k] = { cod: p.codigo||"", nom: p.nombre||"", pr: Number(p.precio)||0, cant: 0 };
+      car[k].cant++; updBtn();
+    }
+
+    function updBtn() {
+      const items = Object.values(car);
+      localStorage.setItem(K_CAR, JSON.stringify(car));
+      const cantTotal = items.reduce((a,b)=>a+b.cant,0);
+      const montoTotal = fmt(items.reduce((a,b)=>a+b.cant*b.pr,0));
+      q("btnWa").textContent = `🧾 Ver Comprobante (${cantTotal}) — ${montoTotal}`;
+      if (q("heroTotal")) q("heroTotal").textContent = montoTotal;
+      if (q("heroItems")) q("heroItems").textContent = `${cantTotal} arts. ›`;
+    }
+
+    function verCar() {
+      const items = Object.values(car);
+      q("listaCar").innerHTML = items.map((x, i) => {
+        const k = Object.keys(car)[i];
+        return `<div class="row"><span>${x.cant}x ${fmt(x.pr)} — ${x.nom}</span><strong>${fmt(x.cant*x.pr)} <button onclick="delete car['${k}'];updBtn();verCar()" style="background:#ef4444;color:#fff;border:none;border-radius:4px;padding:3px 7px;margin-left:4px">X</button></strong></div>`;
+      }).join("") || "<p style='color:#94a3b8;text-align:center'>Aún no has agregado productos</p>";
+      q("tot").textContent = fmt(items.reduce((a, b) => a + b.cant * b.pr, 0));
+      q("mod").style.display = "flex";
+    }
+
+    function montoEnLetras(num) {
+      const u = ["", "UN", "DOS", "TRES", "CUATRO", "CINCO", "SEIS", "SIETE", "OCHO", "NUEVE", "DIEZ", "ONCE", "DOCE", "TRECE", "CATORCE", "QUINCE", "DIECISEIS", "DIECISIETE", "DIECIOCHO", "DIECINUEVE", "VEINTE"];
+      const d = ["", "", "VEINTI", "TREINTA", "CUARENTA", "CINCUENTA", "SESENTA", "SETENTA", "OCHENTA", "NOVENTA"];
+      const c = ["", "CIENTO", "DOSCIENTOS", "TRESCIENTOS", "CUATROCIENTOS", "QUINIENTOS", "SEISCIENTOS", "SETECIENTOS", "OCHOCIENTOS", "NOVECIENTOS"];
+      const conv = n => {
+        if (n === 0) return "";
+        if (n <= 20) return u[n];
+        if (n < 30) return d[2] + u[n - 20];
+        if (n < 100) return d[Math.floor(n / 10)] + (n % 10 ? " Y " + u[n % 10] : "");
+        if (n === 100) return "CIEN";
+        if (n < 1000) return c[Math.floor(n / 100)] + (n % 100 ? " " + conv(n % 100) : "");
+        const mil = Math.floor(n / 1000), resto = n % 1000;
+        const pMil = mil === 1 ? "MIL" : conv(mil) + " MIL";
+        return pMil + (resto ? " " + conv(resto) : "");
+      };
+      const ent = Math.floor(num);
+      const cts = Math.round((num - ent) * 100);
+      const txt = ent === 0 ? "CERO" : conv(ent);
+      return `${txt} QUETZALES${cts > 0 ? " CON " + String(cts).padStart(2, "0") + "/100" : ""}`;
+    }
+
+    function generarImagenTicket({ fecha, hora, vendedor, cliente, ref, items, total }) {
+      const W = 1200, M = 36, CW = W - M * 2;
+      const tmp = document.createElement("canvas").getContext("2d");
+      tmp.font = "19px Arial, sans-serif";
+      const wrap = (txt, maxW) => {
+        const words = String(txt || "").replace(/\s+/g, " ").trim().split(" ");
+        const lines = [];
+        let cur = "";
+        for (const w of words) {
+          const test = cur ? cur + " " + w : w;
+          if (tmp.measureText(test).width <= maxW) cur = test;
+          else { if (cur) lines.push(cur); cur = w; }
+        }
+        if (cur) lines.push(cur);
+        return lines.length ? lines : [""];
+      };
+
+      const filas = items.map((x, idx) => {
+        const pr = Number(x.pr);
+        const lineaInicio = `${x.cant} x Q${pr.toFixed(2)}  ${x.nom}`;
+        const descLines = wrap(lineaInicio, 780);
+        return { n: idx + 1, cant: x.cant, descLines, pr, sub: x.cant * pr, h: Math.max(38, descLines.length * 25 + 14) };
+      });
+
+      const tablaH = 38 + filas.reduce((a, f) => a + f.h, 0);
+      const H = Math.max(820, 390 + tablaH + 250);
+
+      const cv = document.createElement("canvas");
+      cv.width = W; cv.height = H;
+      const ctx = cv.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = "#16243e";
+      ctx.fillRect(M, 30, 190, 56);
+      ctx.fillStyle = "#e11d48";
+      ctx.fillRect(M, 30, 14, 56);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 28px Arial, sans-serif";
+            ctx.fillText("FACTIX", M + 26, 68);
+
+
+      ctx.fillStyle = "#111827";
+      ctx.textAlign = "right";
+      ctx.font = "bold 24px Arial, sans-serif";
+      ctx.fillText("Comprobante de Pedido", W - M, 56);
+      ctx.font = "17px Arial, sans-serif";
+      ctx.fillText(`Fecha: ${fecha} ${hora}`, W - M, 82);
+      ctx.textAlign = "left";
+
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(M, 106); ctx.lineTo(W - M, 106); ctx.stroke();
+
+      ctx.fillStyle = "#111827";
+      ctx.font = "bold 17px Arial, sans-serif";
+            ctx.fillText("Emisor: FACTIX — Catálogo y Ventas", M, 134);
+      ctx.font = "16px Arial, sans-serif";
+      ctx.fillText("Comprobante Digital de Pedido y Ruta", M, 158);
+      ctx.fillText("Moneda: Quetzal (GTQ)   |   Control en Tiempo Real", M, 182);
+
+
+      const rx = 640;
+      ctx.font = "bold 17px Arial, sans-serif";
+      ctx.fillText(`Receptor: ${cliente}`, rx, 134);
+      ctx.font = "16px Arial, sans-serif";
+      ctx.fillText(`Asesor: ${vendedor}`, rx, 158);
+      ctx.fillText("NIT: CF   |   Forma de Pago: Contado", rx, 182);
