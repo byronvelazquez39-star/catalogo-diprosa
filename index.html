@@ -210,27 +210,36 @@
       q("app").innerHTML = `<div class="lock"><h2 style="color:#f87171;margin-top:0">⏳ Enlace Expirado o No Autorizado</h2><p>${msg}</p></div>`;
     }
 
-    function buscar() {
+        function buscar() {
       clearTimeout(timer);
       timer = setTimeout(async () => {
-        q("cnt").textContent = "Sincronizando catálogo...";
+        q("cnt").textContent = "Cargando productos...";
         try {
-          const auth = (T && S) ? `t=${encodeURIComponent(T)}&v=${encodeURIComponent(V)}&s=${encodeURIComponent(S)}` : `rol=vendedor`;
-          const url = `${API}?modo=catalogo&${auth}&q=${encodeURIComponent(q("q").value.trim())}`;
-          const r = await fetch(url);
-          const d = await r.json();
-          if (!d.ok && !Array.isArray(d.productos)) return bloquear(d.error || "Este enlace ha caducado.");
-          prods = d.productos || [];
-          q("cnt").textContent = `${prods.length} de ${d.total || prods.length} productos`;
-          q("grid").innerHTML = prods.map((p, i) => `
-            <div class="card">
-              <div><div class="cod">${p.codigo || ""}</div><div class="nom">${p.nombre || ""}</div></div>
-              <div><div class="pre">${fmt(p.precio)}</div><button class="btn" onclick="add(${i})">+ Agregar</button></div>
-            </div>
-          `).join("");
-        } catch (e) { q("cnt").textContent = "Error de conexión."; }
-      }, 300);
+          const term = q("q").value.trim().toLowerCase();
+          if (!prods.length) {
+            const url = `${API}?modo=catalogo&rol=vendedor&ts=${Date.now()}`;
+            const r = await fetch(url);
+            const d = await r.json();
+            prods = Array.isArray(d.productos) ? d.productos : [];
+          }
+          const filtrados = !term ? prods : prods.filter(p =>
+            String(p.codigo || "").toLowerCase().includes(term) ||
+            String(p.nombre || "").toLowerCase().includes(term)
+          );
+          q("cnt").textContent = `Mostrando ${Math.min(60, filtrados.length)} de ${filtrados.length} productos`;
+          q("grid").innerHTML = filtrados.slice(0, 60).map(p => {
+            const idxReal = prods.indexOf(p);
+            return `
+              <div class="card">
+                <div><div class="cod">${p.codigo || ""}</div><div class="nom">${p.nombre || ""}</div></div>
+                <div><div class="pre">${fmt(p.precio)}</div><button class="btn" onclick="add(${idxReal})">+ Agregar</button></div>
+              </div>
+            `;
+          }).join("");
+        } catch (e) { q("cnt").textContent = "Error: " + e.message; }
+      }, 200);
     }
+
 
     function add(idx) {
       const p = prods[idx]; if (!p) return;
