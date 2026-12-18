@@ -161,12 +161,13 @@
         <div id="kpiCanalDetalle" style="font-size:.8rem;font-weight:600;opacity:.95">↗ Cargando avance hacia meta Q81,000.00...</div>
         <div style="display:flex;gap:12px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.2);font-size:.74rem">
           <span>💬 WA 15m: <strong id="kpiWaMes">Q0.00</strong></span>
-          <span>🤝 Ruta: <strong id="kpiDirMes">Q0.00</strong></span>
-          <span>Déficit: <strong id="kDef">Q81,000.00</strong></span>
+                    <span>🤝 Ruta: <strong id="kpiDirMes">Q0.00</strong></span>
+          <span>Déficit: <strong id="kDef" style="color:#fff">Q81,000.00</strong></span>
         </div>
       </div>
 
-      <div onclick="document.getElementById('qProd').focus()" style="background:linear-gradient(135deg,#F97316,#D97706);border-radius:16px;padding:16px 18px;color:#fff;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;box-shadow:0 6px 16px rgba(249,115,22,.2)">
+      <!-- Botón Gigante Punto de Venta Estilo Factoa -->
+      <div onclick="document.getElementById('qProd').focus()" style="background:linear-gradient(135deg,#F97316,#D97706);border-radius:16px;padding:15px 18px;color:#fff;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;box-shadow:0 6px 16px rgba(249,115,22,.2)">
         <div style="display:flex;align-items:center;gap:14px">
           <div style="width:42px;height:42px;border-radius:10px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:20px">🧾</div>
           <div>
@@ -177,47 +178,53 @@
         <span style="font-size:1.3rem;font-weight:800">→</span>
       </div>
 
-      <div style="font-size:.95rem;font-weight:800;margin-bottom:10px;color:#F8FAFC">Este mes y Ruta Hoy</div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px">
-        <div class="kpi" style="text-align:center;padding:14px 8px;margin:0;position:relative">
-          <span style="position:absolute;top:8px;right:8px;background:#1E293B;color:#38BDF8;width:22px;height:22px;border-radius:6px;font-size:14px;line-height:22px">+</span>
-          <div style="width:36px;height:36px;margin:4px auto 8px;border-radius:8px;background:#1E293B;display:flex;align-items:center;justify-content:center;font-size:16px">📄</div>
-          <div id="kHoyVta" style="font-size:1.05rem;font-weight:900">Q0.00</div>
-          <small id="kHoyDef" style="font-size:.7rem;margin-top:2px">Hoy (Meta Q3k)</small>
+      <!-- Indicadores de Ruta Hoy (4 Tarjetas Claras Estilo Factoa) -->
+      <div style="font-size:.92rem;font-weight:800;margin-bottom:8px;color:#F8FAFC">Indicadores de Ruta Hoy</div>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px">
+        <div class="kpi" style="margin:0;padding:12px">
+          <small style="color:#94A3B8;font-size:.74rem">💵 Venta Hoy (Meta Q3,000)</small>
+          <div id="kHoyVta" style="font-size:1.15rem;font-weight:900;margin:3px 0">Q0.00</div>
+          <small id="kHoyDef" style="font-size:.72rem">Déficit: Q3,000.00</small>
         </div>
 
-        <div class="kpi" style="text-align:center;padding:14px 8px;margin:0;position:relative">
-          <span style="position:absolute;top:8px;right:8px;background:#1E293B;color:#38BDF8;width:22px;height:22px;border-radius:6px;font-size:14px;line-height:22px">+</span>
-          <div style="width:36px;height:36px;margin:4px auto 8px;border-radius:8px;background:#1E293B;display:flex;align-items:center;justify-content:center;font-size:16px">🎟️</div>
-          <div id="kCant" style="font-size:1.05rem;font-weight:900">0 / 81</div>
-          <small style="font-size:.7rem;margin-top:2px">Tiquetes Mes</small>
+        <div class="kpi" style="margin:0;padding:12px">
+          <small style="color:#94A3B8;font-size:.74rem">🎯 Efectividad (25 cli.)</small>
+          <div id="kEfec" style="font-size:1.15rem;font-weight:900;color:#4ADE80;margin:3px 0">0%</div>
+          <small id="kEfecSub" style="font-size:.72rem;color:#94A3B8">0 / 25 activos</small>
         </div>
 
-        <div class="kpi" style="text-align:center;padding:14px 8px;margin:0;position:relative">
-          <span style="position:absolute;top:8px;right:8px;background:#F97316;color:#fff;width:22px;height:22px;border-radius:6px;font-size:14px;line-height:22px">+</span>
-          <div style="width:36px;height:36px;margin:4px auto 8px;border-radius:8px;background:rgba(249,115,22,.15);color:#F97316;display:flex;align-items:center;justify-content:center;font-size:16px">👥</div>
-          <div id="kEfec" style="font-size:1.05rem;font-weight:900">0%</div>
-          <small id="kEfecSub" style="font-size:.7rem;margin-top:2px">0 / 25 cli.</small>
+        <div class="kpi" style="margin:0;padding:12px">
+          <small style="color:#94A3B8;font-size:.74rem">📦 Drop Size Hoy</small>
+          <div id="kDrop" style="font-size:1.15rem;font-weight:900;color:#38BDF8;margin:3px 0">Q0.00</div>
+          <small id="kHoyCli" style="font-size:.72rem;color:#94A3B8">0 cliente(s)</small>
+        </div>
+
+        <div class="kpi" style="margin:0;padding:12px">
+          <small style="color:#94A3B8;font-size:.74rem">🏷️ SKUs Hoy</small>
+          <div id="kSku" style="font-size:1.15rem;font-weight:900;color:#FACC15;margin:3px 0">0 únicos</div>
+          <small id="kSkuRep" style="font-size:.72rem;color:#94A3B8">0 líneas · 0 rep.</small>
         </div>
       </div>
 
+      <!-- Gráfica Circular "Movimientos del mes" Estilo Factoa -->
       <div class="box" style="margin-bottom:14px">
-        <div style="font-size:.92rem;font-weight:800;margin-bottom:12px">Movimientos del mes y Drop Size</div>
+        <div style="font-size:.92rem;font-weight:800;margin-bottom:12px">Movimientos del mes</div>
         <div style="display:flex;align-items:center;justify-content:space-around;gap:14px;flex-wrap:wrap">
-          <div style="width:130px;height:130px;border-radius:50%;background:conic-gradient(#F97316 0% 85%, #475569 85% 100%);display:flex;align-items:center;justify-content:center">
-            <div style="width:86px;height:86px;border-radius:50%;background:#131E30;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
-              <span style="font-size:.68rem;color:#94A3B8">Drop Hoy</span>
-              <strong id="kDrop" style="font-size:.82rem;color:#fff">Q0.00</strong>
+          <div style="width:120px;height:120px;border-radius:50%;background:conic-gradient(#F97316 0% 85%, #475569 85% 100%);display:flex;align-items:center;justify-content:center">
+            <div style="width:78px;height:78px;border-radius:50%;background:#131E30;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+              <span style="font-size:.65rem;color:#94A3B8">Tiquetes</span>
+              <strong id="kCant" style="font-size:.82rem;color:#fff">0 / 81</strong>
             </div>
           </div>
-          <div style="display:flex;flex-direction:column;gap:8px;font-size:.8rem">
-            <div style="display:flex;align-items:center;gap:8px"><span style="width:12px;height:12px;border-radius:50%;background:#F97316"></span><span>Tiquetes y Ruta</span></div>
-            <div style="display:flex;align-items:center;gap:8px"><span style="width:12px;height:12px;border-radius:50%;background:#475569"></span><span>Cuota: <strong id="kMeta">Q81,000</strong></span></div>
-            <div style="display:flex;align-items:center;gap:8px"><span style="width:12px;height:12px;border-radius:50%;background:#22C55E"></span><span>Hoy: <strong id="kHoyCli">0 cli.</strong> · <strong id="kSku">0 SKUs</strong></span></div>
-            <span id="kSkuRep" class="hide"></span>
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:.82rem">
+            <div style="display:flex;align-items:center;gap:8px"><span style="width:12px;height:12px;border-radius:50%;background:#F97316"></span><span>Tiquetes y Ruta Activos</span></div>
+            <div style="display:flex;flex-direction:column;gap:4px">
+              <div style="display:flex;align-items:center;gap:8px"><span style="width:12px;height:12px;border-radius:50%;background:#475569"></span><span>Cuota Mes: <strong id="kMeta">Q81,000</strong></span></div>
+            </div>
           </div>
         </div>
       </div>
+
 
 
       <div class="box">
