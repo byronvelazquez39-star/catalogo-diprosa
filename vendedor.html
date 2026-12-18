@@ -118,9 +118,13 @@
       </div>
     </header>
 
-    <div class="tabs">
-      <button class="sec tab hide" id="bTick" type="button" onclick="verTab('tick')">Tickets y Avance</button>
-      <button class="sec tab on" id="bPed" type="button" onclick="verTab('ped')">Pedidos y Facturas</button>
+        <div class="tabs hide">
+      <button class="sec tab hide" id="bTick" type="button" onclick="verTab('tick')">Tickets</button>
+      <button class="sec tab on" id="bPed" type="button" onclick="verTab('ped')">Pedidos</button>
+      <button class="sec tab hide" id="bCen" type="button" onclick="verTab('cen')">Central</button>
+      <button class="sec tab hide" id="bRep" type="button" onclick="location.href='reportes.html'">Reportes</button>
+    </div>
+
           <section id="sTick" class="hide">
       <div class="box">
         <input type="file" id="fOcr" accept="image/*" class="hide" onchange="leerFoto(event)" />
@@ -469,7 +473,8 @@ q("boxAsig").classList.remove("hide"); }
   function actualizarResumenCanales() {
     const mes = new Date().toLocaleDateString("es-GT", { timeZone: "America/Guatemala", month: "2-digit", year: "numeric" });
     _dirTotMes = (repPedGroups || []).filter(g => g.fecha.endsWith(mes)).reduce((a, b) => a + b.total, 0);
-        const tot = _waTotMes;
+            const tot = Math.max(_waTotMes, _dirTotMes);
+
     const soloWa = Math.max(0, _waTotMes - _dirTotMes);
     if (q("kpiWaMes")) q("kpiWaMes").textContent = fmt(soloWa);
     if (q("kpiDirMes")) q("kpiDirMes").textContent = fmt(_dirTotMes);
