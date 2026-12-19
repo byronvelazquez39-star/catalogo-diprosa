@@ -367,7 +367,8 @@ q("boxAsig").classList.remove("hide"); }
         if (Array.isArray(dp.productos)) { prods = dp.productos; filtrar(); }
         const res = await fetch(API + "?vendedor=" + encodeURIComponent(VEND) + "&ts=" + Date.now());
         const d = await res.json();
-        if (typeof pintarTickets === "function") pintarTickets(d);
+                if (typeof pintarTickets === "function") pintarTickets(d);
+
         if (typeof cargarRepPed === "function") cargarRepPed();
         if (q("stPed")) q("stPed").innerHTML = `<span class="ok">Sincronizado (${prods.length} productos).</span>`;
       } catch (e) { if (q("stPed")) q("stPed").innerHTML = `<span class="bad">Sin conexión.</span>`; }
