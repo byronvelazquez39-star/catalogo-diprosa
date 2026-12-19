@@ -254,49 +254,86 @@
 
     </section>
 
-    <section id="sPed" class="hide">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-        <button class="sec" type="button" onclick="verTab('ini')" style="padding:7px 12px">← Inicio</button>
-        <strong style="color:#F97316;font-size:.95rem">🧾 Tiquete de Venta</strong>
-      </div>
-
-
-      <div class="box">
-        <div class="grid">
-          <div id="boxAsig" class="hide"><label>Asignar a Vendedor (Central)</label><select id="vAsig"><option value="ESTUARDO">ESTUARDO</option><option value="JORGE">JORGE</option><option value="ELEAZAR">ELEAZAR</option><option value="CRISTIAN">CRISTIAN</option><option value="JOSE">JOSE</option></select></div>
-          <div><label>Tipo Comprobante</label><select id="tDocPed" onchange="toggleNit()"><option value="TICKET">Ticket (CF)</option><option value="FACTURA">Factura con NIT</option></select></div>
-          <div id="boxNit" class="hide"><label>NIT del Cliente *</label><input id="nitPed" placeholder="Ej. 1234567-8" /></div>
-          <div><label>No. Tiquete / Factura</label><input id="numPed" placeholder="Opcional (ej. 18090)" /></div>
-          <div><label>Tienda / Cliente *</label><input id="nCli" placeholder="Nombre tienda o cliente" /></div>
-          <div><label>Referencia Reparto</label><input id="rCli" placeholder="Dirección o seña" /></div>
+        <section id="sPed" class="hide">
+      <!-- Barra Superior POS -->
+      <div style="display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg,#131E30,#0F172A);border:1px solid #334155;border-radius:14px;padding:10px 14px;margin-bottom:12px">
+        <button class="sec" type="button" onclick="verTab('ini')" style="padding:7px 12px;border-radius:8px;font-size:.82rem">← Inicio</button>
+        <div style="text-align:right">
+          <div style="font-size:.7rem;color:#94A3B8;text-transform:uppercase;letter-spacing:.6px">Terminal POS · FACTIX</div>
+          <strong style="color:#F97316;font-size:.98rem">🧾 Nuevo Comprobante</strong>
         </div>
       </div>
-      <div class="box">
-        <label>Buscar Código o Nombre (<span id="cntProd">0</span> disponibles)</label>
-        <input id="qProd" placeholder="Escribe código o nombre (ej. azucar)..." oninput="filtrar()" />
+
+      <!-- Tarjeta Datos del Cliente y Documento -->
+      <div class="box" style="border-left:4px solid #F97316;padding:14px">
+        <div style="font-size:.78rem;font-weight:800;color:#F8FAFC;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;display:flex;justify-content:space-between">
+          <span>1. Datos del Cliente y Comprobante</span>
+          <span style="color:#38BDF8;font-size:.72rem">Obligatorio *</span>
+        </div>
+        <div class="grid" style="margin-bottom:0">
+          <div id="boxAsig" class="hide"><label>Asignar Vendedor</label><select id="vAsig"><option value="ESTUARDO">ESTUARDO</option><option value="JORGE">JORGE</option><option value="ELEAZAR">ELEAZAR</option><option value="CRISTIAN">CRISTIAN</option><option value="JOSE">JOSE</option></select></div>
+          <div><label>Comprobante</label><select id="tDocPed" onchange="toggleNit()"><option value="TICKET">Ticket (CF)</option><option value="FACTURA">Factura con NIT</option></select></div>
+          <div id="boxNit" class="hide"><label>NIT Cliente *</label><input id="nitPed" placeholder="Ej. 1234567-8" /></div>
+          <div><label>No. Correlativo</label><input id="numPed" placeholder="Ej. 18090" style="font-weight:800;color:#38BDF8" /></div>
+          <div><label>Tienda / Cliente *</label><input id="nCli" placeholder="Nombre del negocio o cliente" /></div>
+          <div><label>Dirección / Referencia</label><input id="rCli" placeholder="Zona, aldea o seña de entrega" /></div>
+        </div>
+      </div>
+
+      <!-- Tarjeta Catálogo y Selección Rápida -->
+      <div class="box" style="border-left:4px solid #38BDF8;padding:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <span style="font-size:.78rem;font-weight:800;color:#F8FAFC;text-transform:uppercase;letter-spacing:.5px">2. Selección de Productos</span>
+          <span style="background:rgba(56,189,248,.15);color:#38BDF8;padding:2px 8px;border-radius:12px;font-size:.72rem;font-weight:700"><span id="cntProd">0</span> SKUs</span>
+        </div>
+        <input id="qProd" placeholder="🔍 Buscar por código o nombre (ej. azucar, soda)..." oninput="filtrar()" style="border-color:#475569;background:#090E17" />
         <div class="lista-prod" id="listaProd"></div>
-        <div class="grid" style="margin-top:10px">
-          <div><label>Producto Seleccionado</label><input id="selNom" readonly placeholder="Toca un producto arriba" /></div>
-          <div><label>Precio 🔒</label><input id="pUnit" readonly value="0.00" /></div>
-                    <div><label>Cantidad</label><div style="display:flex;gap:6px"><button class="sec" type="button" style="padding:9px 12px" onclick="q('cProd').value=Math.max(1,(Number(q('cProd').value)||1)-1)">-</button><input id="cProd" type="number" min="1" value="1" style="text-align:center;font-weight:700" /><button class="sec" type="button" style="padding:9px 12px" onclick="q('cProd').value=(Number(q('cProd').value)||0)+1">+1</button></div></div>
 
-          <div><button class="pri" style="width:100%" type="button" onclick="addItem()">+ Agregar</button></div>
+        <div style="background:#0B1320;border:1px solid #1E293B;border-radius:11px;padding:10px;margin-top:10px">
+          <div class="grid" style="margin-bottom:8px">
+            <div style="grid-column:span 2"><label>Artículo Seleccionado</label><input id="selNom" readonly placeholder="Toca un artículo de la lista" style="background:#131E30" /></div>
+            <div><label>Precio Unitario 🔒</label><input id="pUnit" readonly value="0.00" style="background:#131E30;color:#4ADE80;font-size:.95rem" /></div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:end">
+            <div style="flex:1">
+              <label>Cantidad</label>
+              <div style="display:flex;gap:5px">
+                <button class="sec" type="button" style="padding:10px 14px;font-size:1rem" onclick="q('cProd').value=Math.max(1,(Number(q('cProd').value)||1)-1)">−</button>
+                <input id="cProd" type="number" min="1" value="1" style="text-align:center;font-weight:800;font-size:.95rem" />
+                <button class="sec" type="button" style="padding:10px 14px;font-size:1rem" onclick="q('cProd').value=(Number(q('cProd').value)||0)+1">+</button>
+              </div>
+            </div>
+            <button class="pri" style="flex:1.4;padding:11px;font-size:.9rem;box-shadow:0 4px 12px rgba(249,115,22,.3)" type="button" onclick="addItem()">+ Agregar al Ticket</button>
+          </div>
         </div>
       </div>
-      <div class="box" style="overflow-x:auto">
-        <table><thead><tr><th>Cód</th><th>Producto</th><th>Cant</th><th>Precio</th><th>Sub</th><th></th></tr></thead><tbody id="tbCar"></tbody></table>
-        <div class="top" style="margin-top:10px">
-          <strong>Total: <span id="totPed">Q0.00</span></strong>
-          <div><button class="sec" type="button" onclick="carrito=[];pintarCar()">Vaciar</button> <button class="pri" type="button" onclick="enviarPed()">Registrar Venta</button></div>
+
+      <!-- Tarjeta Detalle y Cierre de Venta -->
+      <div class="box" style="border-left:4px solid #22C55E;padding:14px;overflow-x:auto">
+        <div style="font-size:.78rem;font-weight:800;color:#F8FAFC;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">3. Detalle del Pedido</div>
+        <table>
+          <thead><tr style="background:#0B1320;color:#94A3B8"><th>Cód</th><th>Producto</th><th>Cant</th><th>P.U.</th><th>Subtotal</th><th></th></tr></thead>
+          <tbody id="tbCar"></tbody>
+        </table>
+
+        <div style="background:linear-gradient(135deg,#0F172A,#1E293B);border:1px solid #334155;border-radius:12px;padding:12px 14px;margin-top:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+          <div>
+            <div style="font-size:.72rem;color:#94A3B8;text-transform:uppercase">Total a Cobrar</div>
+            <div id="totPed" style="font-size:1.5rem;font-weight:900;color:#4ADE80;letter-spacing:-0.5px">Q0.00</div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="sec" type="button" onclick="carrito=[];pintarCar()" style="padding:11px 14px">Limpiar</button>
+            <button class="wa" type="button" onclick="enviarPed()" style="padding:11px 18px;font-size:.92rem;box-shadow:0 4px 14px rgba(22,163,74,.35)">✓ Registrar Venta</button>
+          </div>
         </div>
         <div id="stPed" style="margin-top:8px;font-size:.82rem"></div>
       </div>
-            
+
       <div id="modalTickPed" class="hide" onclick="if(event.target===this)this.classList.add('hide')" style="position:fixed;inset:0;background:rgba(15,23,42,.85);z-index:9999;padding:16px;overflow:auto;display:flex;align-items:center;justify-content:center">
         <div id="modalTickBody" style="background:#fff;color:#0f172a;border-radius:14px;padding:16px;width:100%;max-width:460px;box-shadow:0 20px 40px rgba(0,0,0,.5)"></div>
       </div>
-
     </section>
+
 
     <section id="sCen" class="hide">
       <div class="box">
