@@ -123,15 +123,25 @@
       <button class="sec tab hide" id="bTick" type="button" onclick="verTab('tick')">Tickets</button>
       <button class="sec tab on" id="bPed" type="button" onclick="verTab('ped')">Pedidos</button>
       <button class="sec tab hide" id="bCen" type="button" onclick="verTab('cen')">Central</button>
-      <button class="sec tab hide" id="bRep" type="button" onclick="location.href='reportes.html'">Reportes</button>
+            <button class="sec tab hide" id="bRep" type="button" onclick="location.href='reportes.html'">Reportes</button>
     </div>
 
-          <section id="sTick" class="hide">
-      
+    <section id="sTick" class="hide">
       <div class="box" style="overflow-x:auto">
-        <table><thead><tr><th>Fecha</th><th>Hora</th><th>No. Ticket</th><th>Cliente / Dirección</th><th>Total</th><th>Acción</th></tr></thead><tbody id="tbTick"></tbody></table>
+        <div class="top" style="margin-bottom:8px">
+          <strong style="color:#93c5fd">📋 Historial de Tickets y Facturas</strong>
+          <input id="qRepPed" placeholder="Buscar cliente, ticket, NIT o producto..." oninput="filtrarRepPed()" style="max-width:260px;padding:6px 9px;font-size:.8rem" />
+        </div>
+        <table>
+          <thead>
+            <tr><th>Vendedor</th><th>Fecha</th><th>Hora</th><th>Doc</th><th>No. Ticket</th><th>NIT</th><th>Detalle</th><th>Cliente</th><th>Total</th></tr>
+          </thead>
+          <tbody id="tbRepPed"></tbody>
+        </table>
       </div>
     </section>
+
+
 
     <section id="sPed">
       <div style="background:linear-gradient(135deg,#F97316,#EA580C);border-radius:16px;padding:18px;color:#fff;margin-bottom:12px;box-shadow:0 8px 20px rgba(249,115,22,.25)">
@@ -243,19 +253,7 @@
         </div>
         <div id="stPed" style="margin-top:8px;font-size:.82rem"></div>
       </div>
-            <div class="box" style="overflow-x:auto;max-height:420px">
-        <div class="top" style="margin-bottom:8px">
-          <strong style="color:#93c5fd">📋 Historial de Tickets y Facturas</strong>
-          <input id="qRepPed" placeholder="Buscar cliente, ticket, NIT o producto..." oninput="filtrarRepPed()" style="max-width:260px;padding:6px 9px;font-size:.8rem" />
-        </div>
-        <table>
-          <thead>
-                        <tr><th>Vendedor</th><th>Fecha</th><th>Hora</th><th>Doc</th><th>No. Ticket</th><th>NIT</th><th>Detalle</th><th>Cliente</th><th>Total</th></tr>
-
-          </thead>
-          <tbody id="tbRepPed"></tbody>
-        </table>
-      </div>
+            
       <div id="modalTickPed" class="hide" onclick="if(event.target===this)this.classList.add('hide')" style="position:fixed;inset:0;background:rgba(15,23,42,.85);z-index:9999;padding:16px;overflow:auto;display:flex;align-items:center;justify-content:center">
         <div id="modalTickBody" style="background:#fff;color:#0f172a;border-radius:14px;padding:16px;width:100%;max-width:460px;box-shadow:0 20px 40px rgba(0,0,0,.5)"></div>
       </div>
