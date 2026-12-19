@@ -369,8 +369,9 @@ q("boxAsig").classList.remove("hide"); }
       }
     });
 
-        function verTab(t) {
+            function verTab(t, sinHist) {
       localStorage.setItem(K_VEND + "_tab", t);
+      if (!sinHist && t !== "ini") history.pushState({ tab: t }, "");
       if (q("sIni")) q("sIni").classList.toggle("hide", t !== "ini");
       q("sTick").classList.toggle("hide", t !== "tick");
       q("sPed").classList.toggle("hide", t !== "ped");
@@ -379,6 +380,8 @@ q("boxAsig").classList.remove("hide"); }
       q("bPed").classList.toggle("on", t === "ped");
       q("bCen").classList.toggle("on", t === "cen");
     }
+    window.addEventListener("popstate", () => verTab("ini", true));
+
 
     
 
