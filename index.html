@@ -150,7 +150,8 @@
         <button onclick="q('mod').style.display='none'" style="background:none;border:none;color:#94A3B8;font-size:20px;cursor:pointer">✕</button>
       </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
-        <button class="btn" style="background:#0284C7" onclick="abrirHistorialPedidos()">📂 Reabrir Pedido</button>
+                <button id="btnHistModal" class="btn" style="background:#0284C7" onclick="abrirHistorialPedidos()">📂 Reabrir Pedido</button>
+
         <button class="btn" style="background:#EF4444" onclick="vaciarCar()">🗑️ Vaciar Todo</button>
       </div>
 
@@ -160,7 +161,8 @@
       <div id="listaCar"></div>
       <div style="margin:12px 0;font-weight:800;font-size:1.1rem;text-align:right;color:#4ADE80">Total: <span id="tot">Q0.00</span></div>
       <div style="display:flex;gap:8px">
-        <button class="btn" style="background:#334155" onclick="q('mod').style.display='none'">Seguir viendo</button>
+                <button id="btnEnviarFinal" class="btn" style="background:#16A34A" onclick="enviarWa()">Generar Ticket</button>
+
         <button class="btn" style="background:#16A34A" onclick="enviarWa()">Generar Ticket</button>
       </div>
     </div>
@@ -191,9 +193,15 @@
     document.addEventListener("DOMContentLoaded", () => {
       document.documentElement.style.overscrollBehaviorY = "contain";
       document.body.style.overscrollBehaviorY = "contain";
-      if (q("lblVendedor")) q("lblVendedor").textContent = V;
+            if (q("lblVendedor")) q("lblVendedor").textContent = T ? "Cliente FACTIX" : V;
       if (q("drawerAsesor")) q("drawerAsesor").textContent = "Asesor: " + V;
-      if (q("badgeRuta")) q("badgeRuta").textContent = T ? "⏱️ Catálogo 15m" : V;
+      if (q("badgeRuta")) q("badgeRuta").textContent = T ? "Asesor: " + V : V;
+      if (T) {
+        if (q("btnHistModal")) q("btnHistModal").style.display = "none";
+        if (q("btnEnviarFinal")) q("btnEnviarFinal").textContent = "📲 Enviar Pedido por WhatsApp";
+      }
+
+
 
       if (q("cli")) {
         q("cli").value = localStorage.getItem(K_CAR + "_cli") || "";
@@ -478,6 +486,18 @@
       if (!ultimoPedidoId) ultimoPedidoId = `${V}_${Date.now()}`;
       guardarEnHistorial(ultimoPedidoId, cli, ref, total);
       await fetch(API, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ accion: "guardar_pedido", id_pedido: ultimoPedidoId, vendedor: V, cliente: cli, referencia: ref, tipo_doc: "TICKET", nit: "CF", total, lineas }) });
+            if (T) {
+        const detalleTxt = items.map(x => `• ${x.cant}x ${x.nom} (${fmt(x.cant * x.pr)})`).join("\n");
+        const msgWa = `Hola *${V}*, te envío mi pedido desde el catálogo *FACTIX*:\n\n*Cliente:* ${cli}\n*Ref:* ${ref}\n\n${detalleTxt}\n\n*TOTAL: ${fmt(total)}*`;
+        Object.keys(car).forEach(k => delete car[k]);
+        ultimoPedidoId = "";
+        localStorage.removeItem(K_CAR);
+        updBtn();
+        q("mod").style.display = "none";
+        window.open("https://wa.me" + encodeURIComponent(msgWa), "_blank");
+        return;
+      }
+
       const ahora = new Date();
       const fecha = ahora.toLocaleDateString("es-GT", { timeZone: "America/Guatemala" });
       const hora = ahora.toLocaleTimeString("es-GT", { timeZone: "America/Guatemala", hour: "2-digit", minute: "2-digit", hour12: true });
