@@ -497,24 +497,46 @@ q("boxAsig").classList.remove("hide"); }
   setInterval(cargarRepPed, 30000);
   cargarRepPed();
   let _waTotMes = 0, _dirTotMes = 0;
-  function actualizarResumenCanales() {
-    const mes = new Date().toLocaleDateString("es-GT", { timeZone: "America/Guatemala", month: "2-digit", year: "numeric" });
-    _dirTotMes = (repPedGroups || []).filter(g => g.fecha.endsWith(mes)).reduce((a, b) => a + b.total, 0);
-            const tot = Math.max(_waTotMes, _dirTotMes);
+      function actualizarResumenCanales() {
+      const hoyGt = new Date().toLocaleDateString("es-GT", { timeZone: "America/Guatemala", day: "2-digit", month: "2-digit", year: "numeric" });
+      const mes = hoyGt.slice(3);
+      const delMes = (repPedGroups || []).filter(g => g.fecha.endsWith(mes));
+      _dirTotMes = delMes.reduce((a, b) => a + b.total, 0);
+      const tot = Math.max(_waTotMes, _dirTotMes);
 
-    const soloWa = Math.max(0, _waTotMes - _dirTotMes);
-    if (q("kpiWaMes")) q("kpiWaMes").textContent = fmt(soloWa);
-    if (q("kpiDirMes")) q("kpiDirMes").textContent = fmt(_dirTotMes);
-    if (q("kpiTotMes")) q("kpiTotMes").textContent = fmt(tot);
-    const modo = (q("fCanalMes") && q("fCanalMes").value) || "ALL";
-    const val = modo === "WA" ? soloWa : (modo === "DIR" ? _dirTotMes : tot);
+      const soloWa = Math.max(0, _waTotMes - _dirTotMes);
+      if (q("kpiWaMes")) q("kpiWaMes").textContent = fmt(soloWa);
+      if (q("kpiDirMes")) q("kpiDirMes").textContent = fmt(_dirTotMes);
+      if (q("kpiTotMes")) q("kpiTotMes").textContent = fmt(tot);
+      const modo = (q("fCanalMes") && q("fCanalMes").value) || "ALL";
+      const val = modo === "WA" ? soloWa : (modo === "DIR" ? _dirTotMes : tot);
 
-    const eti = modo === "WA" ? "Solo WhatsApp (15 min)" : (modo === "DIR" ? "Solo Venta Directa (Ruta)" : "Consolidado Total (WhatsApp + Ruta)");
-    const pct = Math.min(100, (val / 81000) * 100).toFixed(1);
-    if (q("kpiCanalDetalle")) q("kpiCanalDetalle").innerHTML = `Mostrando <strong>${eti}</strong>: <strong style="color:#4ade80">${fmt(val)}</strong> (${pct}% de meta Q81,000.00)`;
-    if (q("kVenta")) q("kVenta").textContent = fmt(val);
-    if (q("kDef")) { const def = Math.max(0, 81000 - val); q("kDef").textContent = fmt(def); q("kDef").className = def > 0 ? "bad" : "ok"; }
-  }
+      const eti = modo === "WA" ? "Solo WhatsApp (15 min)" : (modo === "DIR" ? "Solo Venta Directa" : "Consolidado Total (WhatsApp + Ruta)");
+      const pct = Math.min(100, (val / 81000) * 100).toFixed(1);
+      if (q("kpiCanalDetalle")) q("kpiCanalDetalle").innerHTML = `Mostrando <strong>${eti}</strong>: <span style="color:#fde68a">${fmt(val)}</span> (${pct}% de meta Q81,000.00)`;
+      if (q("kVenta")) q("kVenta").textContent = fmt(val);
+      if (q("kDef")) { const def = Math.max(0, 81000 - val); q("kDef").textContent = fmt(def); }
+      if (q("kCant")) q("kCant").textContent = `${delMes.length} / 81`;
+
+      const deHoy = delMes.filter(g => g.fecha === hoyGt);
+      const vtaHoy = deHoy.reduce((a, b) => a + b.total, 0);
+      const cliHoy = new Set(deHoy.map(g => norm(g.cliente))).size;
+      const defHoy = Math.max(0, 3000 - vtaHoy);
+      const dropHoy = cliHoy > 0 ? (vtaHoy / cliHoy) : 0;
+      const efecHoy = Math.round((cliHoy / 25) * 100);
+      const lineasHoy = deHoy.flatMap(g => g.items || []);
+      const skusUnicos = new Set(lineasHoy.map(it => norm(it.prod))).size;
+
+      if (q("kHoyVta")) q("kHoyVta").textContent = fmt(vtaHoy);
+      if (q("kHoyDef")) q("kHoyDef").textContent = defHoy > 0 ? `Déficit: ${fmt(defHoy)}` : "Meta diaria cumplida ✅";
+      if (q("kEfec")) q("kEfec").textContent = `${efecHoy}%`;
+      if (q("kEfecSub")) q("kEfecSub").textContent = `${cliHoy} / 25 activos`;
+      if (q("kDrop")) q("kDrop").textContent = fmt(dropHoy);
+      if (q("kHoyCli")) q("kHoyCli").textContent = `${cliHoy} cliente(s)`;
+      if (q("kSku")) q("kSku").textContent = `${skusUnicos} únicos`;
+      if (q("kSkuRep")) q("kSkuRep").textContent = `${lineasHoy.length} líneas · ${Math.max(0, lineasHoy.length - skusUnicos)} rep.`;
+    }
+
 
 
   function pintarTickets(d) {
