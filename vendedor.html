@@ -72,7 +72,8 @@
     .ok { color: var(--ok); } .bad { color: var(--bad); } .off { text-decoration: line-through; opacity: .5; }
     table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
     th, td { padding: 8px 6px; border-bottom: 1px solid var(--brd); text-align: left; }
-    .lista-prod { max-height: 220px; overflow-y: auto; border: 1px solid #334155; border-radius: 9px; background: var(--bg); margin-top: 6px; }
+        .lista-prod { max-height: 135px; overflow-y: auto; border: 1px solid #334155; border-radius: 9px; background: var(--bg); margin-top: 6px; }
+
     .item-prod { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 10px; border-bottom: 1px solid #1E293B; cursor: pointer; }
     .item-prod:hover, .item-prod.sel { background: #EA580C; }
     .item-nom { font-size: 0.82rem; line-height: 1.25; }
@@ -143,7 +144,8 @@
 
 
 
-    <section id="sPed">
+        <section id="sIni">
+
       <div style="background:linear-gradient(135deg,#F97316,#EA580C);border-radius:16px;padding:18px;color:#fff;margin-bottom:12px;box-shadow:0 8px 20px rgba(249,115,22,.25)">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
           <span style="font-size:.82rem;font-weight:600;opacity:.92">Vendido este mes (Consolidado)</span>
@@ -163,7 +165,8 @@
       </div>
 
       <!-- Botón Gigante Punto de Venta Estilo Factoa -->
-      <div onclick="document.getElementById('qProd').focus()" style="background:linear-gradient(135deg,#F97316,#D97706);border-radius:16px;padding:15px 18px;color:#fff;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;box-shadow:0 6px 16px rgba(249,115,22,.2)">
+            <div onclick="verTab('ped');setTimeout(()=>q('qProd').focus(),100)" style="background:linear-gradient(135deg,#F97316,#D97706);border-radius:16px;padding:15px 18px;color:#fff;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;box-shadow:0 6px 16px rgba(249,115,22,.2)">
+
         <div style="display:flex;align-items:center;gap:14px">
           <div style="width:42px;height:42px;border-radius:10px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:20px">🧾</div>
           <div>
@@ -221,6 +224,13 @@
         </div>
       </div>
 
+    </section>
+
+    <section id="sPed" class="hide">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <button class="sec" type="button" onclick="verTab('ini')" style="padding:7px 12px">← Inicio</button>
+        <strong style="color:#F97316;font-size:.95rem">🧾 Tiquete de Venta</strong>
+      </div>
 
 
       <div class="box">
@@ -319,7 +329,8 @@ q("boxAsig").classList.remove("hide"); }
       if (typeof toggleNit === "function") toggleNit();
       if (typeof pintarCar === "function") pintarCar();
             const tabGuardada = localStorage.getItem(K_VEND + "_tab");
-      verTab((tabGuardada === "cen" && ES_CENTRAL) ? "cen" : "ped");
+            verTab((tabGuardada === "cen" && ES_CENTRAL) ? "cen" : "ini");
+
 
       cargarTodo();
     });
@@ -330,14 +341,17 @@ q("boxAsig").classList.remove("hide"); }
       }
     });
 
-    function verTab(t) {
+        function verTab(t) {
       localStorage.setItem(K_VEND + "_tab", t);
+      if (q("sIni")) q("sIni").classList.toggle("hide", t !== "ini");
       q("sTick").classList.toggle("hide", t !== "tick");
       q("sPed").classList.toggle("hide", t !== "ped");
       q("sCen").classList.toggle("hide", t !== "cen");
       q("bTick").classList.toggle("on", t === "tick");
       q("bPed").classList.toggle("on", t === "ped");
       q("bCen").classList.toggle("on", t === "cen");
+    }
+
     }
 
 
