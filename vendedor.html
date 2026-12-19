@@ -307,7 +307,7 @@
       document.documentElement.style.overscrollBehaviorY = "contain";
       document.body.style.overscrollBehaviorY = "contain";
       q("vBadge").textContent = (ES_CENTRAL ? "CENTRAL: " : "VENDEDOR: ") + VEND;
-      q("fFecha").value = new Date().toISOString().slice(0,10);
+      
             if (ES_CENTRAL) { q("bCen").classList.remove("hide"); q("bRep").classList.remove("hide"); 
 q("boxAsig").classList.remove("hide"); }
                   ["tDocPed", "numPed"].forEach(id => {
@@ -361,18 +361,20 @@ q("boxAsig").classList.remove("hide"); }
       } catch (e) { alert("Error generando enlace temporal."); }
     }
 
-    async function cargarTodo() {
-      q("stTick").textContent = "Sincronizando con nube...";
+        async function cargarTodo() {
+      if (q("stPed")) q("stPed").textContent = "Sincronizando con nube...";
       try {
         const rp = await fetch(API + "?modo=catalogo&rol=vendedor&ts=" + Date.now());
         const dp = await rp.json();
         if (Array.isArray(dp.productos)) { prods = dp.productos; filtrar(); }
         const res = await fetch(API + "?vendedor=" + encodeURIComponent(VEND) + "&ts=" + Date.now());
         const d = await res.json();
-        pintarTickets(d);
-              q("stTick").innerHTML = `<span class="ok">Sincronizado (${prods.length} productos privados).</span>`;
-    } catch (e) { q("stTick").innerHTML = `<span class="bad">Sin conexión.</span>`; }
-      }
+        if (typeof pintarTickets === "function") pintarTickets(d);
+        if (typeof cargarRepPed === "function") cargarRepPed();
+        if (q("stPed")) q("stPed").innerHTML = `<span class="ok">Sincronizado (${prods.length} productos).</span>`;
+      } catch (e) { if (q("stPed")) q("stPed").innerHTML = `<span class="bad">Sin conexión.</span>`; }
+    }
+
 
       let repPedGroups = [];
   async function cargarRepPed() {
