@@ -667,7 +667,7 @@
 
       
       if (q("kSkuRep")) q("kSkuRep").textContent = `${lineasHoy.length} líneas · ${Math.max(0, lineasHoy.length - skusUnicos)} rep.`;
-    }      const diaMesHoy = Number(hoyGt.split("/")[0]) || 1;
+      const diaMesHoy = Number(hoyGt.split("/")[0]) || 1;
       const diasHabCorte = Math.max(1, Math.round(diaMesHoy * (6 / 7)));
       const metaCorte = diasHabCorte * 3000;
       const sueldoBase = 3600, moto = 500, bonoMeta = 500, comPct = 0.025;
