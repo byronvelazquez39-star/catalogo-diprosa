@@ -242,6 +242,15 @@
           <span>Reportes</span>
         </button>
       </div>
+      <div class="box" style="margin-top:10px;padding:10px 12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span style="font-size:.8rem;font-weight:700;color:#94A3B8">🕒 Últimos pedidos de hoy</span>
+          <button type="button" onclick="cargarTodo()" style="background:none;color:#38BDF8;padding:0;font-size:.75rem">↻ Actualizar</button>
+        </div>
+        <div id="ultimosHoy" style="font-size:.8rem;color:#CBD5E1;display:flex;flex-direction:column;gap:5px">
+          <span style="color:#64748B">Sin pedidos registrados hoy</span>
+        </div>
+      </div>
 
     </section>
 
@@ -534,7 +543,16 @@ q("boxAsig").classList.remove("hide"); }
       if (q("kDrop")) q("kDrop").textContent = fmt(dropHoy);
       if (q("kHoyCli")) q("kHoyCli").textContent = `${cliHoy} cliente(s)`;
       if (q("kSku")) q("kSku").textContent = `${skusUnicos} únicos`;
-      if (q("kSkuRep")) q("kSkuRep").textContent = `${lineasHoy.length} líneas · ${Math.max(0, lineasHoy.length - skusUnicos)} rep.`;
+           if (q("ultimosHoy")) {
+        q("ultimosHoy").innerHTML = deHoy.slice(0, 3).map(g =>
+          `<div style="display:flex;justify-content:space-between;border-bottom:1px solid #1E293B;padding-bottom:4px">
+            <span><strong>#${g.num}</strong> · ${g.cliente}</span>
+            <strong style="color:#4ADE80">${fmt(g.total)}</strong>
+          </div>`
+        ).join("") || `<span style="color:#64748B">Sin pedidos registrados hoy</span>`;
+      }
+
+        if (q("kSkuRep")) q("kSkuRep").textContent = `${lineasHoy.length} líneas · ${Math.max(0, lineasHoy.length - skusUnicos)} rep.`;
     }
 
 
