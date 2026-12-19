@@ -159,11 +159,10 @@
       <input id="cli" placeholder="Nombre del Cliente o Tienda *" style="margin-bottom:8px" />
       <input id="dir" placeholder="Dirección o Referencia de entrega" style="margin-bottom:10px" />
       <div id="listaCar"></div>
-      <div style="margin:12px 0;font-weight:800;font-size:1.1rem;text-align:right;color:#4ADE80">Total: <span id="tot">Q0.00</span></div>
+            <div style="margin:12px 0;font-weight:800;font-size:1.1rem;text-align:right;color:#4ADE80">Total: <span id="tot">Q0.00</span></div>
       <div style="display:flex;gap:8px">
-                <button id="btnEnviarFinal" class="btn" style="background:#16A34A" onclick="enviarWa()">Generar Ticket</button>
-
-        <button class="btn" style="background:#16A34A" onclick="enviarWa()">Generar Ticket</button>
+        <button class="btn" style="background:#334155" onclick="q('mod').style.display='none'">Seguir viendo</button>
+        <button class="btn" id="btnEnviarFinal" style="background:#16A34A" onclick="enviarWa()">Generar Ticket</button>
       </div>
     </div>
   </div>
@@ -183,6 +182,7 @@
     let prods = [], car = JSON.parse(localStorage.getItem(K_CAR) || "{}"), timer = null;
     const q = id => document.getElementById(id);
     const fmt = n => "Q" + (Number(n)||0).toLocaleString("es-GT",{minimumFractionDigits:2,maximumFractionDigits:2});
+
 
     function toggleMenu() {
       const d = q("drawer"), o = q("overlay");
