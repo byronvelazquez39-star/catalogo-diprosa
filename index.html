@@ -139,4 +139,510 @@
       <div class="busc"><span>🔍</span><input id="q" placeholder="Buscar producto o código..." oninput="buscar()" /></div>
       <div class="cnt"><span id="cnt">Verificando acceso...</span><span id="badgeRuta" style="color:#38BDF8;font-weight:700"></span></div>
     </div>
+    <div class="grid" id="grid"></div>
+    <button class="wa" id="btnWa" onclick="verCar()">🧾 Ver Comprobante (0) — Q0.00</button>
+  </div>
+
+  <div class="modal" id="mod">
+    <div class="mbox">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h3 style="margin:0;color:#38BDF8">Comprobante de Pedido</h3>
+        <button onclick="q('mod').style.display='none'" style="background:none;border:none;color:#94A3B8;font-size:20px;cursor:pointer">✕</button>
+      </div>
+      <button class="btn" style="background:#0284C7;margin-bottom:10px" onclick="abrirHistorialPedidos()">📂 Reabrir Pedido Anterior</button>
+
+      <input id="cli" placeholder="Nombre del Cliente o Tienda *" style="margin-bottom:8px" />
+      <input id="dir" placeholder="Dirección o Referencia de entrega" style="margin-bottom:10px" />
+      <div id="listaCar"></div>
+      <div style="margin:12px 0;font-weight:800;font-size:1.1rem;text-align:right;color:#4ADE80">Total: <span id="tot">Q0.00</span></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn" style="background:#334155" onclick="q('mod').style.display='none'">Seguir viendo</button>
+        <button class="btn" style="background:#16A34A" onclick="enviarWa()">Generar Ticket</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const p0 = "https://script.";
+    const p1 = "google" + ".com/macros/s/";
+    const p2 = "AKfycbzyFtmQNokagUxvcc-ouIwNHhp1NyBBh1rQ5dt7VdZuqsd2ZKEpQcIGF1R3vsOVSNWR";
+    const API = p0 + p1 + p2 + "/exec";
+    const TEL = "50248502382";
+
+    const params = new URLSearchParams(location.search);
+    const T = params.get("t") || "";
+    const V = (params.get("v") || "ESTUARDO").toUpperCase().trim();
+    const S = params.get("s") || "";
+    const K_CAR = "diprosa_car_" + V;
+    let prods = [], car = JSON.parse(localStorage.getItem(K_CAR) || "{}"), timer = null;
+    const q = id => document.getElementById(id);
+    const fmt = n => "Q" + (Number(n)||0).toLocaleString("es-GT",{minimumFractionDigits:2,maximumFractionDigits:2});
+
+    function toggleMenu() {
+      const d = q("drawer"), o = q("overlay");
+      const open = d.classList.toggle("open");
+      o.style.display = open ? "block" : "none";
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.documentElement.style.overscrollBehaviorY = "contain";
+      document.body.style.overscrollBehaviorY = "contain";
+      if (q("lblVendedor")) q("lblVendedor").textContent = V;
+      if (q("drawerAsesor")) q("drawerAsesor").textContent = "Asesor: " + V;
+      if (q("badgeRuta")) q("badgeRuta").textContent = T ? "⏱️ Catálogo 15m" : V;
+
+      if (q("cli")) {
+        q("cli").value = localStorage.getItem(K_CAR + "_cli") || "";
+        q("cli").addEventListener("input", () => localStorage.setItem(K_CAR + "_cli", q("cli").value));
+      }
+      if (q("dir")) {
+        q("dir").value = localStorage.getItem(K_CAR + "_dir") || "";
+        q("dir").addEventListener("input", () => localStorage.setItem(K_CAR + "_dir", q("dir").value));
+      }
+      updBtn();
+      buscar();
+    });
+
+    window.addEventListener("beforeunload", e => {
+      if (Object.keys(car).length) { e.preventDefault(); e.returnValue = ""; }
+    });
+
+    function bloquear(msg) {
+      q("app").innerHTML = `<div class="lock"><h2 style="color:#f87171;margin-top:0">⏳ Enlace Expirado o No Autorizado</h2><p style="color:#cbd5e1">${msg}</p></div>`;
+    }
+    function buscar() {
+      clearTimeout(timer);
+      timer = setTimeout(async () => {
+        q("cnt").textContent = "Cargando productos...";
+        try {
+          const term = q("q").value.trim().toLowerCase();
+          if (!prods.length) {
+            const url = T
+              ? `${API}?modo=catalogo&t=${encodeURIComponent(T)}&v=${encodeURIComponent(V)}&s=${encodeURIComponent(S)}&ts=${Date.now()}`
+              : `${API}?modo=catalogo&rol=vendedor&ts=${Date.now()}`;
+            const r = await fetch(url);
+            const d = await r.json();
+            if (d.error || d.expirado) {
+              return bloquear(d.mensaje || "Este enlace temporal de 15 minutos ha caducado. Solicita un nuevo enlace a tu asesor.");
+            }
+            prods = Array.isArray(d.productos) ? d.productos : [];
+          }
+          const filtrados = !term ? prods : prods.filter(p =>
+            String(p.codigo || "").toLowerCase().includes(term) ||
+            String(p.nombre || "").toLowerCase().includes(term)
+          );
+          q("cnt").textContent = `Mostrando ${Math.min(60, filtrados.length)} de ${filtrados.length} productos`;
+          q("grid").innerHTML = filtrados.slice(0, 60).map(p => {
+            const idxReal = prods.indexOf(p);
+            return `
+              <div class="card">
+                <div><div class="cod">${p.codigo || ""}</div><div class="nom">${p.nombre || ""}</div></div>
+                <div><div class="pre">${fmt(p.precio)}</div><button class="btn" onclick="add(${idxReal})">+ Agregar</button></div>
+              </div>
+            `;
+          }).join("");
+        } catch (e) { q("cnt").textContent = "Error: " + e.message; }
+      }, 200);
+    }
+
+    function add(idx) {
+      const p = prods[idx]; if (!p) return;
+      const k = p.codigo || p.nombre;
+      if (!car[k]) car[k] = { cod: p.codigo||"", nom: p.nombre||"", pr: Number(p.precio)||0, cant: 0 };
+      car[k].cant++; updBtn();
+    }
+
+    function modCant(k, delta) {
+      if (!car[k]) return;
+      car[k].cant += delta;
+      if (car[k].cant <= 0) delete car[k];
+      updBtn();
+      verCar();
+    }
+
+    function updBtn() {
+      const items = Object.values(car);
+      localStorage.setItem(K_CAR, JSON.stringify(car));
+      const cantTotal = items.reduce((a,b)=>a+b.cant,0);
+      const montoTotal = fmt(items.reduce((a,b)=>a+b.cant*b.pr,0));
+      q("btnWa").textContent = `🧾 Ver Comprobante (${cantTotal}) — ${montoTotal}`;
+      if (q("heroTotal")) q("heroTotal").textContent = montoTotal;
+      if (q("heroItems")) q("heroItems").textContent = `${cantTotal} arts. ›`;
+    }
+
+    function verCar() {
+      const entries = Object.entries(car);
+      q("listaCar").innerHTML = entries.map(([k, x]) => {
+        const kEsc = k.replace(/'/g, "\\'");
+        return `<div class="row">
+          <div style="flex:1"><div><strong>${x.nom}</strong></div><div style="font-size:0.75rem;color:#94A3B8">${fmt(x.pr)} c/u</div></div>
+          <div style="display:flex;align-items:center;gap:5px">
+            <button class="qty-btn" onclick="modCant('${kEsc}', -1)">-</button>
+            <span style="min-width:18px;text-align:center;font-weight:700">${x.cant}</span>
+            <button class="qty-btn" onclick="modCant('${kEsc}', 1)">+</button>
+            <strong style="min-width:65px;text-align:right;color:#4ADE80">${fmt(x.cant*x.pr)}</strong>
+          </div>
+        </div>`;
+      }).join("") || "<p style='color:#94a3b8;text-align:center'>Aún no has agregado productos</p>";
+      q("tot").textContent = fmt(entries.reduce((a, [, b]) => a + b.cant * b.pr, 0));
+      q("mod").style.display = "flex";
+    }
+
+    function montoEnLetras(num) {
+      const u = ["", "UN", "DOS", "TRES", "CUARENTA", "CINCO", "SEIS", "SIETE", "OCHO", "NUEVE", "DIEZ", "ONCE", "DOCE", "TRECE", "CATORCE", "QUINCE", "DIECISEIS", "DIECISIETE", "DIECIOCHO", "DIECINUEVE", "VEINTE"];
+      const d = ["", "", "VEINTI", "TREINTA", "CUARENTA", "CINCUENTA", "SESENTA", "SETENTA", "OCHENTA", "NOVENTA"];
+      const c = ["", "CIENTO", "DOSCIENTOS", "TRESCIENTOS", "CUATROCIENTOS", "QUINIENTOS", "SEISCIENTOS", "SETECIENTOS", "OCHOCIENTOS", "NOVECIENTOS"];
+      const conv = n => {
+        if (n === 0) return "";
+        if (n <= 20) return u[n];
+        if (n < 30) return d[2] + u[n - 20];
+        if (n < 100) return d[Math.floor(n / 10)] + (n % 10 ? " Y " + u[n % 10] : "");
+        if (n === 100) return "CIEN";
+        if (n < 1000) return c[Math.floor(n / 100)] + (n % 100 ? " " + conv(n % 100) : "");
+        const mil = Math.floor(n / 1000), resto = n % 1000;
+        const pMil = mil === 1 ? "MIL" : conv(mil) + " MIL";
+        return pMil + (resto ? " " + conv(resto) : "");
+      };
+      const ent = Math.floor(num);
+      const cts = Math.round((num - ent) * 100);
+      const txt = ent === 0 ? "CERO" : conv(ent);
+      return `${txt} QUETZALES${cts > 0 ? " CON " + String(cts).padStart(2, "0") + "/100" : ""}`;
+    }
+    function generarImagenTicket({ fecha, hora, vendedor, cliente, ref, items, total }) {
+      const W = 1200, M = 36, CW = W - M * 2;
+      const tmp = document.createElement("canvas").getContext("2d");
+      tmp.font = "19px Arial, sans-serif";
+      const wrap = (txt, maxW) => {
+        const words = String(txt || "").replace(/\s+/g, " ").trim().split(" ");
+        const lines = [];
+        let cur = "";
+        for (const w of words) {
+          const test = cur ? cur + " " + w : w;
+          if (tmp.measureText(test).width <= maxW) cur = test;
+          else { if (cur) lines.push(cur); cur = w; }
+        }
+        if (cur) lines.push(cur);
+        return lines.length ? lines : [""];
+      };
+
+      const filas = items.map((x, idx) => {
+        const pr = Number(x.pr);
+        const lineaInicio = `${x.cant} x Q${pr.toFixed(2)}  ${x.nom}`;
+        const descLines = wrap(lineaInicio, 780);
+        return { n: idx + 1, cant: x.cant, descLines, pr, sub: x.cant * pr, h: Math.max(38, descLines.length * 25 + 14) };
+      });
+
+      const tablaH = 38 + filas.reduce((a, f) => a + f.h, 0);
+      const H = Math.max(820, 390 + tablaH + 250);
+
+      const cv = document.createElement("canvas");
+      cv.width = W; cv.height = H;
+      const ctx = cv.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = "#0F172A";
+      ctx.fillRect(M, 30, 190, 56);
+      ctx.fillStyle = "#0284C7";
+      ctx.fillRect(M, 30, 14, 56);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 28px Arial, sans-serif";
+      ctx.fillText("FACTIX", M + 26, 68);
+
+      ctx.fillStyle = "#111827";
+      ctx.textAlign = "right";
+      ctx.font = "bold 24px Arial, sans-serif";
+      ctx.fillText("Comprobante de Pedido", W - M, 56);
+      ctx.font = "17px Arial, sans-serif";
+      ctx.fillText(`Fecha: ${fecha} ${hora}`, W - M, 82);
+      ctx.textAlign = "left";
+
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(M, 106); ctx.lineTo(W - M, 106); ctx.stroke();
+
+      ctx.fillStyle = "#111827";
+      ctx.font = "bold 17px Arial, sans-serif";
+      ctx.fillText("Emisor: FACTIX — Catálogo y Ventas", M, 134);
+      ctx.font = "16px Arial, sans-serif";
+      ctx.fillText("Comprobante Digital de Pedido y Ruta", M, 158);
+      ctx.fillText("Moneda: Quetzal (GTQ)   |   Control en Tiempo Real", M, 182);
+
+      const rx = 640;
+      ctx.font = "bold 17px Arial, sans-serif";
+      ctx.fillText(`Receptor: ${cliente}`, rx, 134);
+      ctx.font = "16px Arial, sans-serif";
+      ctx.fillText(`Asesor: ${vendedor}`, rx, 158);
+      ctx.fillText("NIT: CF   |   Forma de Pago: Contado", rx, 182);
+      wrap(`Dirección / Ref: ${ref}`, W - M - rx).slice(0, 2).forEach((ln, i) => ctx.fillText(ln, rx, 206 + i * 24));
+
+      let y = 260;
+      ctx.fillStyle = "#0F172A"; ctx.fillRect(M, y, CW, 38);
+      ctx.fillStyle = "#ffffff"; ctx.font = "bold 18px Arial, sans-serif";
+      ctx.fillText("#", M + 14, y + 25);
+      ctx.fillText("Cant x Precio / Detalle", M + 68, y + 25);
+      ctx.fillText("B/S", M + 930, y + 25);
+      ctx.textAlign = "right"; ctx.fillText("Total", W - M - 16, y + 25);
+      ctx.textAlign = "left"; y += 38;
+
+      filas.forEach((f, i) => {
+        if (i % 2 === 1) { ctx.fillStyle = "#f8fafc"; ctx.fillRect(M, y, CW, f.h); }
+        ctx.strokeStyle = "#e2e8f0"; ctx.beginPath(); ctx.moveTo(M, y + f.h); ctx.lineTo(W - M, y + f.h); ctx.stroke();
+        ctx.fillStyle = "#111827"; ctx.font = "18px Arial, sans-serif";
+        ctx.fillText(String(f.n), M + 14, y + 26);
+        f.descLines.forEach((ln, li) => ctx.fillText(ln, M + 68, y + 26 + li * 25));
+        ctx.fillText("B", M + 936, y + 26);
+        ctx.textAlign = "right"; ctx.font = "bold 18px Arial, sans-serif";
+        ctx.fillText(`Q${f.sub.toFixed(2)}`, W - M - 16, y + 26);
+        ctx.textAlign = "left"; y += f.h;
+      });
+
+      const bx = 760, bw = W - M - bx; y += 14;
+      ctx.fillStyle = "#0F172A"; ctx.fillRect(bx, y, bw, 32);
+      ctx.fillStyle = "#ffffff"; ctx.font = "bold 17px Arial, sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("Detalle de Venta", bx + bw / 2, y + 22); ctx.textAlign = "left"; y += 32;
+
+      [["Total Venta:", `Q ${total.toFixed(2)}`], ["Total a Pagar:", `Q ${total.toFixed(2)}`]].forEach(([k, v]) => {
+        ctx.strokeStyle = "#cbd5e1"; ctx.strokeRect(bx, y, bw, 32);
+        ctx.fillStyle = "#111827"; ctx.font = "bold 17px Arial, sans-serif";
+        ctx.fillText(k, bx + 12, y + 22); ctx.textAlign = "right"; ctx.fillText(v, bx + bw - 12, y + 22);
+        ctx.textAlign = "left"; y += 32;
+      });
+
+      const py = y + 22;
+      ctx.fillStyle = "#111827"; ctx.font = "bold 16px Arial, sans-serif"; ctx.fillText("Detalles:", M, py);
+      ctx.font = "16px Arial, sans-serif"; ctx.fillText(`SON: ${montoEnLetras(total)}`, M, py + 24);
+      ctx.fillText(`Referencia: ${ref}`, M, py + 48);
+
+      return new Promise(res => cv.toBlob(b => res(b), "image/png"));
+    }
+
+    let ultimoPedidoId = "";
+    const K_HIST = "diprosa_hist_" + V;
+
+    function guardarEnHistorial(id, cli, ref, total) {
+      let hist = JSON.parse(localStorage.getItem(K_HIST) || "[]");
+      const fecha = new Date().toLocaleDateString("es-GT", { timeZone: "America/Guatemala" });
+      hist = hist.filter(h => h.id !== id);
+      hist.unshift({ id, cli, ref, fecha, total, car: JSON.parse(JSON.stringify(car)) });
+      localStorage.setItem(K_HIST, JSON.stringify(hist.slice(0, 25)));
+    }
+
+    function abrirHistorialPedidos() {
+      const hist = JSON.parse(localStorage.getItem(K_HIST) || "[]");
+      if (!hist.length) return alert("Aún no hay pedidos guardados en este dispositivo.");
+      let box = q("ctrl-pedido");
+      if (!box) {
+        box = document.createElement("div"); box.id = "ctrl-pedido";
+        box.style.cssText = "position:fixed;inset:0;background:rgba(11,19,32,.92);z-index:9999;overflow:auto;padding:16px;";
+        document.body.appendChild(box);
+      }
+      box.innerHTML = `<div style="max-width:480px;margin:0 auto;background:#131E30;color:#f8fafc;border:1px solid #334155;border-radius:14px;padding:14px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><h3 style="margin:0;font-size:16px;color:#38BDF8;">📂 Reabrir Pedido</h3><button onclick="q('ctrl-pedido').remove()" style="background:#ef4444;color:#fff;border:0;border-radius:6px;padding:4px 10px;font-weight:bold;">✕</button></div>${hist.map((h, idx) => `<div onclick="cargarPedidoAnterior(${idx})" style="background:#0B1320;border:1px solid #1E293B;border-radius:10px;padding:10px;margin-bottom:8px;cursor:pointer;"><div style="display:flex;justify-content:space-between;font-weight:bold;color:#4ade80;"><span>${h.cli}</span><span>${fmt(h.total)}</span></div><div style="font-size:0.78rem;color:#cbd5e1;margin-top:3px;">Fecha: ${h.fecha} · Ref: ${h.ref}</div></div>`).join("")}</div>`;
+    }
+
+    function cargarPedidoAnterior(idx) {
+      const p = (JSON.parse(localStorage.getItem(K_HIST) || "[]"))[idx];
+      if (!p) return;
+      ultimoPedidoId = p.id; car = JSON.parse(JSON.stringify(p.car));
+      q("cli").value = p.cli; localStorage.setItem(K_CAR + "_cli", p.cli);
+      q("dir").value = p.ref === "N/A" ? "" : p.ref; localStorage.setItem(K_CAR + "_dir", q("dir").value);
+      updBtn(); if (q("ctrl-pedido")) q("ctrl-pedido").remove(); q("mod").style.display = "none";
+      alert(`Pedido de "${p.cli}" cargado.`);
+    }
+
+    async function enviarWa() {
+      const items = Object.values(car), cli = q("cli").value.trim();
+      if (!items.length) return alert("Agrega productos primero.");
+      if (!cli) return alert("Escribe el nombre del cliente o tienda.");
+      const ref = q("dir").value.trim() || "N/A";
+      const total = items.reduce((a, b) => a + b.cant * b.pr, 0);
+      const lineas = items.map(x => ({ codigo: x.cod, producto: x.nom, cantidad: x.cant, precio: x.pr, subtotal: x.cant * x.pr }));
+      if (!ultimoPedidoId) ultimoPedidoId = `${V}_${Date.now()}`;
+      guardarEnHistorial(ultimoPedidoId, cli, ref, total);
+      await fetch(API, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ accion: "guardar_pedido", id_pedido: ultimoPedidoId, vendedor: V, cliente: cli, referencia: ref, tipo_doc: "TICKET", nit: "CF", total, lineas }) });
+      const ahora = new Date();
+      const fecha = ahora.toLocaleDateString("es-GT", { timeZone: "America/Guatemala" });
+      const hora = ahora.toLocaleTimeString("es-GT", { timeZone: "America/Guatemala", hour: "2-digit", minute: "2-digit", hour12: true });
+      const blob = await generarImagenTicket({ fecha, hora, vendedor: V, cliente: cli, ref, items, total });
+      const archivo = new File([blob], `pedido-${cli.replace(/[^a-z0-9]/gi, "_")}.png`, { type: "image/png" });
+      const urlImg = URL.createObjectURL(blob);
+      let box = q("ctrl-pedido") || document.createElement("div");
+      box.id = "ctrl-pedido"; box.style.cssText = "position:fixed;inset:0;background:rgba(11,19,32,.9);z-index:9999;overflow:auto;padding:16px;";
+      document.body.appendChild(box);
+    function generarImagenTicket({ fecha, hora, vendedor, cliente, ref, items, total }) {
+      const W = 1200, M = 36, CW = W - M * 2;
+      const tmp = document.createElement("canvas").getContext("2d");
+      tmp.font = "19px Arial, sans-serif";
+      const wrap = (txt, maxW) => {
+        const words = String(txt || "").replace(/\s+/g, " ").trim().split(" ");
+        const lines = [];
+        let cur = "";
+        for (const w of words) {
+          const test = cur ? cur + " " + w : w;
+          if (tmp.measureText(test).width <= maxW) cur = test;
+          else { if (cur) lines.push(cur); cur = w; }
+        }
+        if (cur) lines.push(cur);
+        return lines.length ? lines : [""];
+      };
+
+      const filas = items.map((x, idx) => {
+        const pr = Number(x.pr);
+        const lineaInicio = `${x.cant} x Q${pr.toFixed(2)}  ${x.nom}`;
+        const descLines = wrap(lineaInicio, 780);
+        return { n: idx + 1, cant: x.cant, descLines, pr, sub: x.cant * pr, h: Math.max(38, descLines.length * 25 + 14) };
+      });
+
+      const tablaH = 38 + filas.reduce((a, f) => a + f.h, 0);
+      const H = Math.max(820, 390 + tablaH + 250);
+
+      const cv = document.createElement("canvas");
+      cv.width = W; cv.height = H;
+      const ctx = cv.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = "#0F172A";
+      ctx.fillRect(M, 30, 190, 56);
+      ctx.fillStyle = "#0284C7";
+      ctx.fillRect(M, 30, 14, 56);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 28px Arial, sans-serif";
+      ctx.fillText("FACTIX", M + 26, 68);
+
+      ctx.fillStyle = "#111827";
+      ctx.textAlign = "right";
+      ctx.font = "bold 24px Arial, sans-serif";
+      ctx.fillText("Comprobante de Pedido", W - M, 56);
+      ctx.font = "17px Arial, sans-serif";
+      ctx.fillText(`Fecha: ${fecha} ${hora}`, W - M, 82);
+      ctx.textAlign = "left";
+
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(M, 106); ctx.lineTo(W - M, 106); ctx.stroke();
+
+      ctx.fillStyle = "#111827";
+      ctx.font = "bold 17px Arial, sans-serif";
+      ctx.fillText("Emisor: FACTIX — Catálogo y Ventas", M, 134);
+      ctx.font = "16px Arial, sans-serif";
+      ctx.fillText("Comprobante Digital de Pedido y Ruta", M, 158);
+      ctx.fillText("Moneda: Quetzal (GTQ)   |   Control en Tiempo Real", M, 182);
+
+      const rx = 640;
+      ctx.font = "bold 17px Arial, sans-serif";
+      ctx.fillText(`Receptor: ${cliente}`, rx, 134);
+      ctx.font = "16px Arial, sans-serif";
+      ctx.fillText(`Asesor: ${vendedor}`, rx, 158);
+      ctx.fillText("NIT: CF   |   Forma de Pago: Contado", rx, 182);
+      wrap(`Dirección / Ref: ${ref}`, W - M - rx).slice(0, 2).forEach((ln, i) => ctx.fillText(ln, rx, 206 + i * 24));
+      let y = 260;
+      ctx.fillStyle = "#0F172A"; ctx.fillRect(M, y, CW, 38);
+      ctx.fillStyle = "#ffffff"; ctx.font = "bold 18px Arial, sans-serif";
+      ctx.fillText("#", M + 14, y + 25);
+      ctx.fillText("Cant x Precio / Detalle", M + 68, y + 25);
+      ctx.fillText("B/S", M + 930, y + 25);
+      ctx.textAlign = "right"; ctx.fillText("Total", W - M - 16, y + 25);
+      ctx.textAlign = "left"; y += 38;
+
+      filas.forEach((f, i) => {
+        if (i % 2 === 1) { ctx.fillStyle = "#f8fafc"; ctx.fillRect(M, y, CW, f.h); }
+        ctx.strokeStyle = "#e2e8f0"; ctx.beginPath(); ctx.moveTo(M, y + f.h); ctx.lineTo(W - M, y + f.h); ctx.stroke();
+        ctx.fillStyle = "#111827"; ctx.font = "18px Arial, sans-serif";
+        ctx.fillText(String(f.n), M + 14, y + 26);
+        f.descLines.forEach((ln, li) => ctx.fillText(ln, M + 68, y + 26 + li * 25));
+        ctx.fillText("B", M + 936, y + 26);
+        ctx.textAlign = "right"; ctx.font = "bold 18px Arial, sans-serif";
+        ctx.fillText(`Q${f.sub.toFixed(2)}`, W - M - 16, y + 26);
+        ctx.textAlign = "left"; y += f.h;
+      });
+
+      const bx = 760, bw = W - M - bx; y += 14;
+      ctx.fillStyle = "#0F172A"; ctx.fillRect(bx, y, bw, 32);
+      ctx.fillStyle = "#ffffff"; ctx.font = "bold 17px Arial, sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("Detalle de Venta", bx + bw / 2, y + 22); ctx.textAlign = "left"; y += 32;
+
+      [["Total Venta:", `Q ${total.toFixed(2)}`], ["Total a Pagar:", `Q ${total.toFixed(2)}`]].forEach(([k, v]) => {
+        ctx.strokeStyle = "#cbd5e1"; ctx.strokeRect(bx, y, bw, 32);
+        ctx.fillStyle = "#111827"; ctx.font = "bold 17px Arial, sans-serif";
+        ctx.fillText(k, bx + 12, y + 22); ctx.textAlign = "right"; ctx.fillText(v, bx + bw - 12, y + 22);
+        ctx.textAlign = "left"; y += 32;
+      });
+
+      const py = y + 22;
+      ctx.fillStyle = "#111827"; ctx.font = "bold 16px Arial, sans-serif"; ctx.fillText("Detalles:", M, py);
+      ctx.font = "16px Arial, sans-serif"; ctx.fillText(`SON: ${montoEnLetras(total)}`, M, py + 24);
+      ctx.fillText(`Referencia: ${ref}`, M, py + 48);
+
+      return new Promise(res => cv.toBlob(b => res(b), "image/png"));
+    }
+
+    let ultimoPedidoId = "";
+    const K_HIST = "diprosa_hist_" + V;
+
+    function guardarEnHistorial(id, cli, ref, total) {
+      let hist = JSON.parse(localStorage.getItem(K_HIST) || "[]");
+      const fecha = new Date().toLocaleDateString("es-GT", { timeZone: "America/Guatemala" });
+      hist = hist.filter(h => h.id !== id);
+      hist.unshift({ id, cli, ref, fecha, total, car: JSON.parse(JSON.stringify(car)) });
+      localStorage.setItem(K_HIST, JSON.stringify(hist.slice(0, 25)));
+    }
+
+    function abrirHistorialPedidos() {
+      const hist = JSON.parse(localStorage.getItem(K_HIST) || "[]");
+      if (!hist.length) return alert("Aún no hay pedidos guardados en este dispositivo.");
+      let box = q("ctrl-pedido");
+      if (!box) {
+        box = document.createElement("div"); box.id = "ctrl-pedido";
+        box.style.cssText = "position:fixed;inset:0;background:rgba(11,19,32,.92);z-index:9999;overflow:auto;padding:16px;";
+        document.body.appendChild(box);
+      }
+      box.innerHTML = `<div style="max-width:480px;margin:0 auto;background:#131E30;color:#f8fafc;border:1px solid #334155;border-radius:14px;padding:14px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><h3 style="margin:0;font-size:16px;color:#38BDF8;">📂 Reabrir Pedido</h3><button onclick="q('ctrl-pedido').remove()" style="background:#ef4444;color:#fff;border:0;border-radius:6px;padding:4px 10px;font-weight:bold;">✕</button></div>${hist.map((h, idx) => `<div onclick="cargarPedidoAnterior(${idx})" style="background:#0B1320;border:1px solid #1E293B;border-radius:10px;padding:10px;margin-bottom:8px;cursor:pointer;"><div style="display:flex;justify-content:space-between;font-weight:bold;color:#4ade80;"><span>${h.cli}</span><span>${fmt(h.total)}</span></div><div style="font-size:0.78rem;color:#cbd5e1;margin-top:3px;">Fecha: ${h.fecha} · Ref: ${h.ref}</div></div>`).join("")}</div>`;
+    }
+
+    function cargarPedidoAnterior(idx) {
+      const p = (JSON.parse(localStorage.getItem(K_HIST) || "[]"))[idx];
+      if (!p) return;
+      ultimoPedidoId = p.id; car = JSON.parse(JSON.stringify(p.car));
+      q("cli").value = p.cli; localStorage.setItem(K_CAR + "_cli", p.cli);
+      q("dir").value = p.ref === "N/A" ? "" : p.ref; localStorage.setItem(K_CAR + "_dir", q("dir").value);
+      updBtn(); if (q("ctrl-pedido")) q("ctrl-pedido").remove(); q("mod").style.display = "none";
+      alert(`Pedido de "${p.cli}" cargado.`);
+    }
+
+    async function enviarWa() {
+      const items = Object.values(car), cli = q("cli").value.trim();
+      if (!items.length) return alert("Agrega productos primero.");
+      if (!cli) return alert("Escribe el nombre del cliente o tienda.");
+      const ref = q("dir").value.trim() || "N/A";
+      const total = items.reduce((a, b) => a + b.cant * b.pr, 0);
+      const lineas = items.map(x => ({ codigo: x.cod, producto: x.nom, cantidad: x.cant, precio: x.pr, subtotal: x.cant * x.pr }));
+      if (!ultimoPedidoId) ultimoPedidoId = `${V}_${Date.now()}`;
+      guardarEnHistorial(ultimoPedidoId, cli, ref, total);
+      await fetch(API, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ accion: "guardar_pedido", id_pedido: ultimoPedidoId, vendedor: V, cliente: cli, referencia: ref, tipo_doc: "TICKET", nit: "CF", total, lineas }) });
+      const ahora = new Date();
+      const fecha = ahora.toLocaleDateString("es-GT", { timeZone: "America/Guatemala" });
+      const hora = ahora.toLocaleTimeString("es-GT", { timeZone: "America/Guatemala", hour: "2-digit", minute: "2-digit", hour12: true });
+      const blob = await generarImagenTicket({ fecha, hora, vendedor: V, cliente: cli, ref, items, total });
+      const archivo = new File([blob], `pedido-${cli.replace(/[^a-z0-9]/gi, "_")}.png`, { type: "image/png" });
+      const urlImg = URL.createObjectURL(blob);
+      let box = q("ctrl-pedido") || document.createElement("div");
+      box.id = "ctrl-pedido"; box.style.cssText = "position:fixed;inset:0;background:rgba(11,19,32,.9);z-index:9999;overflow:auto;padding:16px;";
+      document.body.appendChild(box);
+      box.innerHTML = `<div style="max-width:520px;margin:0 auto;background:#fff;border-radius:14px;padding:14px;font-family:Arial,sans-serif;"><h3 style="margin:0 0 8px;font-size:16px;color:#0F172A;">Comprobante listo — ${cli} (Q${total.toFixed(2)})</h3><img src="${urlImg}" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:10px;"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button id="btn-compartir" style="padding:10px;background:#16a34a;color:#fff;border:0;border-radius:8px;font-weight:bold;">Enviar imagen WA</button><a href="${urlImg}" download="${archivo.name}" style="padding:10px;background:#0F172A;color:#fff;text-decoration:none;text-align:center;border-radius:8px;font-weight:bold;">Guardar PNG</a><button onclick="q('ctrl-pedido').remove();q('mod').style.display='none'" style="padding:10px;background:#0284C7;color:#fff;border:0;border-radius:8px;font-weight:bold;">Editar / Agregar más</button><button id="btn-nuevo" style="padding:10px;background:#334155;color:#fff;border:0;border-radius:8px;font-weight:bold;">Nuevo Cliente</button></div></div>`;
+      q("btn-compartir").onclick = async () => {
+        if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
+          try { await navigator.share({ files: [archivo], title: "Pedido FACTIX", text: `Pedido FACTIX - ${cli} - Total Q${total.toFixed(2)}` }); return; } catch (e) {}
+        }
+        window.open("https://wa.me" + TEL + "?text=" + encodeURIComponent(`Pedido FACTIX - ${cli} (${ref}) - Total Q${total.toFixed(2)}. Adjunto comprobante.`), "_blank");
+      };
+      q("btn-nuevo").onclick = () => {
+        Object.keys(car).forEach(k => delete car[k]); ultimoPedidoId = "";
+        localStorage.removeItem(K_CAR); localStorage.removeItem(K_CAR + "_cli"); localStorage.removeItem(K_CAR + "_dir");
+        q("cli").value = ""; q("dir").value = ""; updBtn(); box.remove(); q("mod").style.display = "none";
+      };
+    }
+  </script>
+</body>
+</html>
 
