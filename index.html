@@ -149,7 +149,11 @@
         <h3 style="margin:0;color:#38BDF8">Comprobante de Pedido</h3>
         <button onclick="q('mod').style.display='none'" style="background:none;border:none;color:#94A3B8;font-size:20px;cursor:pointer">✕</button>
       </div>
-      <button class="btn" style="background:#0284C7;margin-bottom:10px" onclick="abrirHistorialPedidos()">📂 Reabrir Pedido Anterior</button>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+        <button class="btn" style="background:#0284C7" onclick="abrirHistorialPedidos()">📂 Reabrir Pedido</button>
+        <button class="btn" style="background:#EF4444" onclick="vaciarCar()">🗑️ Vaciar Todo</button>
+      </div>
+
 
       <input id="cli" placeholder="Nombre del Cliente o Tienda *" style="margin-bottom:8px" />
       <input id="dir" placeholder="Dirección o Referencia de entrega" style="margin-bottom:10px" />
@@ -247,7 +251,8 @@
 
     function add(idx) {
       const p = prods[idx]; if (!p) return;
-      const k = p.codigo || p.nombre;
+            const k = (p.codigo || "") + "|" + (p.nombre || "");
+
       if (!car[k]) car[k] = { cod: p.codigo||"", nom: p.nombre||"", pr: Number(p.precio)||0, cant: 0 };
       car[k].cant++; updBtn();
     }
@@ -256,6 +261,19 @@
       if (!car[k]) return;
       car[k].cant += delta;
       if (car[k].cant <= 0) delete car[k];
+      updBtn();
+      verCar();
+    }
+    function vaciarCar() {
+      if (!Object.keys(car).length) return;
+      if (!confirm("¿Vaciar todo el carrito y limpiar los datos del cliente?")) return;
+      Object.keys(car).forEach(k => delete car[k]);
+      ultimoPedidoId = "";
+      localStorage.removeItem(K_CAR);
+      localStorage.removeItem(K_CAR + "_cli");
+      localStorage.removeItem(K_CAR + "_dir");
+      q("cli").value = "";
+      q("dir").value = "";
       updBtn();
       verCar();
     }
