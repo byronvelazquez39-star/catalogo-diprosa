@@ -448,21 +448,7 @@
         q("cPre").value = encontrado.precio || encontrado.pre || "";
       }
     }
-    function actualizarCorrelativoPos() {
-      if (!q("numPed") || !Array.isArray(repPedGroups)) return;
-      let maxNum = 0;
-      repPedGroups.forEach(g => {
-        if (g.vend === VEND || ES_CENTRAL) {
-          const n = parseInt(String(g.num || "").replace(/\D/g, ""), 10);
-          if (!isNaN(n) && n > maxNum) maxNum = n;
-        }
-      });
-      const actual = parseInt(String(q("numPed").value || "").replace(/\D/g, ""), 10) || 0;
-      if (maxNum >= actual) {
-        q("numPed").value = String(maxNum + 1);
-        localStorage.setItem(K_VEND + "_numPed", q("numPed").value);
-      }
-    }
+    
 
     function sugerirSiguienteCodigo() {
       if (!q("cCod") || !Array.isArray(prods) || !prods.length) return;
