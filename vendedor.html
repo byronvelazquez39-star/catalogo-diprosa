@@ -1016,31 +1016,48 @@
                 }).join("")}</tbody></table>`
               : `<div style="margin:6px 0">Sin productos activos en este pedido.</div>`;
 
-            body.innerHTML = `${tablaHtml}
-              <div style="margin-top:12px;padding-top:10px;border-top:1px solid #334155">
-                <strong style="color:#f8fafc;display:block;margin-bottom:6px">+ Agregar producto al pedido</strong>
-                <input id="addBusq" placeholder="Buscar en los 1,340 productos..." style="margin-bottom:6px">
-                <div id="addRes" style="max-height:150px;overflow:auto"></div>
-              </div>`;
+            
 
-            body.querySelectorAll(".btn-quit").forEach(btn => {
-              btn.onclick = async () => {
-                const prod = btn.dataset.prod;
-                if (!confirm(`¿Quitar "${prod}" de este pedido?`)) return;
-                btn.disabled = true; btn.textContent = "...";
-                await postApi({ accion: "editar_linea_pedido", op: "quitar", cliente: cli, fecha, producto: prod });
-               await new Promise(r => setTimeout(r, 1300));
+                    body.innerHTML = `${tablaHtml}
+          <button id="btnCargarPos" type="button" style="width:100%;margin-top:12px;padding:11px;border-radius:10px;border:none;background:#0284C7;color:#fff;font-weight:800;font-size:.86rem;cursor:pointer">✏️ Cargar al Punto de Venta (POS)</button>
+          <div style="margin-top:12px;padding-top:10px;border-top:1px dashed #cbd5e1">
+            <strong style="color:#0f172a;display:block;margin-bottom:6px;font-size:.82rem">+ Agregar producto rápido aquí:</strong>
+            <input id="addBusq" placeholder="Buscar producto o código..." style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid #94a3b8;background:#f8fafc;color:#0f172a;font-size:.84rem" />
+            <div id="addRes" style="max-height:150px;overflow-y:auto;margin-top:6px"></div>
+          </div>`;
 
-                await dibujarDetalle();
-                if (typeof cargarTodo === "function") cargarTodo();
-              };
-            });
+        document.getElementById("btnCargarPos").onclick = () => {
+          carrito = lista.map(x => {
+            const cant = Number(x.cantidad || x.cant || 1);
+            const sub = Number(x.subtotal || x.sub || 0);
+            const pre = Number(x.precio || x.pu || (cant ? sub / cant : 0));
+            return { cod: String(x.codigo || x.cod || ""), nom: String(x.producto || x.nom || ""), cant, pre };
+          });
+          if (document.getElementById("nCli")) document.getElementById("nCli").value = cli;
+          if (typeof pintarCar === "function") pintarCar();
+          const m1 = document.getElementById("modalTickPed");
+          if (m1) m1.classList.add("hide");
+          modal.classList.add("hide");
+          verTab("ped");
+        };
 
-            const addBusq = document.getElementById("addBusq");
-            const addRes = document.getElementById("addRes");
-            addBusq.oninput = () => {
-              const q = addBusq.value.trim().toLowerCase();
-                        const cat = typeof prods !== "undefined" ? prods : [];
+        body.querySelectorAll(".btn-quit").forEach(btn => {
+          btn.onclick = async () => {
+            const prod = btn.dataset.prod;
+            if (!confirm(`¿Quitar "${prod}" de este pedido?`)) return;
+            btn.disabled = true; btn.textContent = "...";
+            await postApi({ accion: "editar_linea_pedido", id_pedido: idPed, cliente: cli, fecha, producto: prod, op: "quitar" });
+            await new Promise(r => setTimeout(r, 1300));
+            await dibujarDetalle();
+            if (typeof cargarTodo === "function") cargarTodo();
+          };
+        });
+
+        const addBusq = document.getElementById("addBusq");
+        const addRes = document.getElementById("addRes");
+        addBusq.oninput = () => {
+          const q = addBusq.value.trim().toLowerCase();
+          const cat = typeof prods !== "undefined" ? prods : [];
 
               if (q.length < 2) { addRes.innerHTML = ""; return; }
               const hits = cat.filter(p => `${p.cod || ""} ${p.nom || p.nombre || ""}`.toLowerCase().includes(q)).slice(0, 8);
