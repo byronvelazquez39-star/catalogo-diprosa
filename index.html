@@ -491,14 +491,22 @@
             if (T) {
         const detalleTxt = items.map(x => `• ${x.cant}x ${x.nom} (${fmt(x.cant * x.pr)})`).join("\n");
         const msgWa = `Hola *${V}*, te envío mi pedido desde el catálogo *FACTIX*:\n\n*Cliente:* ${cli}\n*Ref:* ${ref}\n\n${detalleTxt}\n\n*TOTAL: ${fmt(total)}*`;
-        Object.keys(car).forEach(k => delete car[k]);
+                Object.keys(car).forEach(k => delete car[k]);
         ultimoPedidoId = "";
         localStorage.removeItem(K_CAR);
+        localStorage.removeItem(K_CAR + "_cli");
+        localStorage.removeItem(K_CAR + "_dir");
+        q("cli").value = "";
+        q("dir").value = "";
         updBtn();
         q("mod").style.display = "none";
         window.open("https://wa.me" + encodeURIComponent(msgWa), "_blank");
         return;
+
       }
+      Object.keys(car).forEach(k => delete car[k]);
+      localStorage.removeItem(K_CAR); localStorage.removeItem(K_CAR + "_cli"); localStorage.removeItem(K_CAR + "_dir");
+      q("cli").value = ""; q("dir").value = ""; updBtn();
 
       const ahora = new Date();
       const fecha = ahora.toLocaleDateString("es-GT", { timeZone: "America/Guatemala" });
