@@ -228,17 +228,19 @@
         q("cnt").textContent = "Cargando productos...";
         try {
           const term = q("q").value.trim().toLowerCase();
-          if (!prods.length) {
-            const url = T
-              ? `${API}?modo=catalogo&t=${encodeURIComponent(T)}&v=${encodeURIComponent(V)}&s=${encodeURIComponent(S)}&ts=${Date.now()}`
-              : `${API}?modo=catalogo&rol=vendedor&ts=${Date.now()}`;
-            const r = await fetch(url);
-            const d = await r.json();
-            if (d.error || d.expirado) {
-              return bloquear(d.mensaje || "Este enlace temporal de 15 minutos ha caducado. Solicita un nuevo enlace a tu asesor.");
+                    if (!prods.length) {
+            if (T) {
+              const rVal = await fetch(`${API}?modo=catalogo&t=${encodeURIComponent(T)}&v=${encodeURIComponent(V)}&s=${encodeURIComponent(S)}&ts=${Date.now()}`);
+              const dVal = await rVal.json();
+              if (dVal.error || dVal.expirado) {
+                return bloquear(dVal.mensaje || "Este enlace temporal de 15 minutos ha caducado. Solicita un nuevo enlace a tu asesor.");
+              }
             }
+            const r = await fetch(`${API}?modo=catalogo&rol=vendedor&ts=${Date.now()}`);
+            const d = await r.json();
             prods = Array.isArray(d.productos) ? d.productos : [];
           }
+
           const filtrados = !term ? prods : prods.filter(p =>
             String(p.codigo || "").toLowerCase().includes(term) ||
             String(p.nombre || "").toLowerCase().includes(term)
