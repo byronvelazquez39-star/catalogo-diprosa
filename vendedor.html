@@ -469,7 +469,8 @@
       let maxCod = 0;
       prods.forEach(p => {
         const n = parseInt(String(p.codigo || p.cod || "").replace(/\D/g, ""), 10);
-        if (!isNaN(n) && n > maxCod) maxCod = n;
+                if (!isNaN(n) && n < 10000 && n > maxCod) maxCod = n;
+
       });
       if (maxCod > 0) {
         q("cCod").value = String(maxCod + 1);
@@ -622,36 +623,47 @@
       btn.style.background = canal === "WA" ? "#14532d" : (canal === "DIR" ? "#7c2d12" : "#0284c7");
       btn.style.borderColor = canal === "WA" ? "#4ADE80" : (canal === "DIR" ? "#FB923C" : "#38BDF8");
     }
-    filtrarRepPed();
+    
+
   }
 
   function filtrarRepPed() {
     const f = norm((q("qRepPed") && q("qRepPed").value) || "");
-    const list = repPedGroups.filter(g => {
+    const totalWa = repPedGroups.filter(x => !x.num || x.num === "-" || x.doc === "PEDIDO_CLIENTE").length;
+    let idxWa = 0;
+
+    const conCorr = repPedGroups.map(g => {
       const esWa = !g.num || g.num === "-" || g.doc === "PEDIDO_CLIENTE";
-      if (window._canalTick === "WA" && !esWa) return false;
-      if (window._canalTick === "DIR" && esWa) return false;
-      if (!f) return true;
-      return norm(`${g.vend} ${g.fecha} ${g.doc} ${g.num} ${g.nit} ${g.cliente} ${g.items.map(i=>i.prod).join(" ")}`).includes(f);
+      const numWa = esWa ? "WA-" + String(totalWa - idxWa++).padStart(3, "0") : g.num;
+      return { ...g, _esWa: esWa, _numVis: numWa };
     });
+
+    const list = conCorr.filter(g => {
+      if (window._canalTick === "WA" && !g._esWa) return false;
+      if (window._canalTick === "DIR" && g._esWa) return false;
+      if (!f) return true;
+      return norm(`${g.vend} ${g.fecha} ${g.doc} ${g._numVis} ${g.nit} ${g.cliente} ${g.items.map(i=>i.prod).join(" ")}`).includes(f);
+    });
+
     window._repVis = list;
     q("tbRepPed").innerHTML = list.map((g, i) => {
-      const esWa = !g.num || g.num === "-" || g.doc === "PEDIDO_CLIENTE";
-      const badgeDoc = esWa
+      const badgeDoc = g._esWa
         ? `<span style="padding:3px 7px;border-radius:6px;background:rgba(34,197,94,.18);color:#4ADE80;font-weight:800;font-size:.72rem;white-space:nowrap">💬 WA 15m</span>`
         : `<span style="padding:3px 7px;border-radius:6px;background:rgba(249,115,22,.18);color:#FB923C;font-weight:800;font-size:.72rem;white-space:nowrap">🤝 ${g.doc}</span>`;
       return `<tr>
         <td><strong>${g.vend}</strong></td><td>${g.fecha}</td><td>${g.hora}</td>
         <td>${badgeDoc}</td>
-        <td><strong>${g.num}</strong></td><td>${g.nit}</td>
+        <td><strong style="color:${g._esWa ? '#4ADE80' : '#38BDF8'}">${g._numVis}</strong></td><td>${g.nit}</td>
         <td><button type="button" onclick="verComprobantePed(${i})" style="padding:4px 8px;border-radius:6px;background:#1E293B;border:1px solid #334155;color:#FACC15;font-size:.74rem;font-weight:700;cursor:pointer">🏷️ Ticket</button></td>
         <td>${g.cliente}</td><td><strong>${fmt(g.total)}</strong></td>
       </tr>`;
     }).join("") || `<tr><td colspan="9" style="text-align:center;color:#94A3B8">Sin registros</td></tr>`;
   }
 
+  function verComprobantePed(i) {
 
-    function verComprobantePed(i) {
+
+  
     const g = (window._repVis || [])[i]; if (!g) return;
     const mes = String(g.fecha || "").slice(3);
     const vtaVend = (repPedGroups || []).filter(x => x.vend === g.vend && String(x.fecha || "").endsWith(mes)).reduce((a, b) => a + (Number(b.total) || 0), 0);
