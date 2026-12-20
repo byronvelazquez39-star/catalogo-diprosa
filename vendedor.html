@@ -97,6 +97,7 @@
                     <button class="nav-item" type="button" onclick="verTab('ped');document.getElementById('overlay').click()"><span>📊 Avance y Punto de Venta</span><span>›</span></button>
         <button class="nav-item" type="button" onclick="verTab('tick');document.getElementById('overlay').click()"><span>🧾 Historial de Tickets</span><span>›</span></button>
         <button class="nav-item" type="button" onclick="compartir15();document.getElementById('overlay').click()"><span>📲 Compartir Catálogo 15m</span><span>›</span></button>
+        <button class="nav-item" type="button" onclick="verTab('cli');document.getElementById('overlay').click()"><span>👥 Clientes (Crear / Lista)</span><span>›</span></button>
 
 
     <div class="nav-group">Administración y Sistema</div>
@@ -412,6 +413,33 @@
         <div id="stCen" style="margin-top:8px;font-size:.82rem"></div>
       </div>
     </section>
+      <section id="sCli" class="hide">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <button class="sec" type="button" onclick="verTab('ini')" style="padding:7px 12px">← Inicio</button>
+        <strong style="color:#38BDF8;font-size:.95rem">👥 Directorio de Clientes</strong>
+      </div>
+
+      <div class="box" style="padding:14px">
+        <div style="font-size:.78rem;font-weight:800;color:#F8FAFC;text-transform:uppercase;margin-bottom:10px">➕ Crear / Actualizar Cliente</div>
+        <div class="grid" style="margin-bottom:8px">
+          <div><label>NIT (o CF)</label><input id="cliNit" placeholder="Ej. 1234567-8 o CF" /></div>
+          <div><label>Nombre Tienda / Cliente *</label><input id="cliNom" placeholder="Ej. Tienda La Bendición" /></div>
+          <div><label>Dirección / Aldea</label><input id="cliDir" placeholder="Zona, aldea o referencia" /></div>
+          <div><label>Teléfono / WhatsApp</label><input id="cliTel" inputmode="numeric" placeholder="Ej. 55123456" /></div>
+        </div>
+        <button class="pri" type="button" onclick="guardarCliente()" style="width:100%">💾 Guardar Cliente</button>
+        <div id="stCli" style="margin-top:6px;font-size:.8rem"></div>
+      </div>
+
+      <div class="box" style="padding:14px">
+        <div class="top" style="margin-bottom:8px">
+          <strong style="color:#4ADE80">📋 Listado de Clientes (<span id="cntCli">0</span>)</strong>
+          <input id="qCli" placeholder="Buscar por nombre, NIT o dirección..." oninput="pintarClientes()" style="max-width:250px;padding:6px 9px;font-size:.8rem" />
+        </div>
+        <div id="listaClientes" style="display:flex;flex-direction:column;gap:8px;max-height:380px;overflow-y:auto"></div>
+      </div>
+    </section>
+
   </div>
 
   <script>
@@ -519,12 +547,95 @@
          if (t === "ped") actualizarCorrelativoPos();
       if (t === "cen") sugerirSiguienteCodigo();
           q("bCen").classList.toggle("on", t === "cen");
+                    if (q("sCli")) q("sCli").classList.toggle("hide", t !== "cli");
+      if (t === "cli") pintarClientes();
+
     }
 
     window.addEventListener("popstate", () => verTab("ini", true));
 
 
-    
+      let clientesList = JSON.parse(localStorage.getItem("factix_clientes") || "[]");
+
+    async function cargarClientes() {
+      try {
+        const res = await fetch(`${API}?action=clientes&ts=${Date.now()}`);
+        const data = await res.json();
+        if (Array.isArray(data) && data.length) {
+          clientesList = data;
+          localStorage.setItem("factix_clientes", JSON.stringify(clientesList));
+        }
+      } catch (e) {}
+      pintarClientes();
+    }
+
+    async function guardarCliente() {
+      const nit = (q("cliNit").value.trim() || "CF").toUpperCase();
+      const nombre = q("cliNom").value.trim();
+      const direccion = q("cliDir").value.trim();
+      const telefono = q("cliTel").value.trim();
+      const st = q("stCli");
+
+      if (!nombre) {
+        st.innerHTML = `<span class="bad">⚠️ Escribe el nombre de la tienda o cliente.</span>`;
+        return;
+      }
+
+      const nuevo = { nit, nombre, direccion, telefono, vendedor: VEND };
+      const idx = clientesList.findIndex(c => (nit !== "CF" && c.nit === nit) || norm(c.nombre) === norm(nombre));
+      if (idx >= 0) clientesList[idx] = nuevo;
+      else clientesList.unshift(nuevo);
+
+      localStorage.setItem("factix_clientes", JSON.stringify(clientesList));
+      pintarClientes();
+      q("cliNit").value = ""; q("cliNom").value = ""; q("cliDir").value = ""; q("cliTel").value = "";
+      st.innerHTML = `<span class="ok">✅ Cliente guardado en directorio.</span>`;
+
+      try {
+        await fetch(API, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ accion: "guardar_cliente", ...nuevo })
+        });
+      } catch (e) {}
+    }
+
+    function pintarClientes() {
+      if (!q("listaClientes")) return;
+      const f = norm((q("qCli") && q("qCli").value) || "");
+      const vis = clientesList.filter(c => !f || norm(`${c.nit} ${c.nombre} ${c.direccion} ${c.telefono}`).includes(f));
+      if (q("cntCli")) q("cntCli").textContent = vis.length;
+
+      q("listaClientes").innerHTML = vis.map((c) => `
+        <div style="background:#0B1320;border:1px solid #1E293B;border-radius:10px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <div>
+            <div style="font-weight:800;color:#F8FAFC;font-size:.88rem">${c.nombre}</div>
+            <div style="font-size:.75rem;color:#94A3B8">NIT: <strong style="color:#38BDF8">${c.nit}</strong> ${c.telefono ? "· 📞 " + c.telefono : ""}</div>
+            ${c.direccion ? `<div style="font-size:.74rem;color:#cbd5e1;margin-top:2px">📍 ${c.direccion}</div>` : ""}
+          </div>
+          <button type="button" class="wa" onclick="usarClienteEnPos('${c.nit.replace(/'/g,"")}','${c.nombre.replace(/'/g,"")}','${(c.direccion||"").replace(/'/g,"")}')" style="padding:7px 10px;font-size:.76rem;white-space:nowrap">
+            🧾 Facturar
+          </button>
+        </div>
+      `).join("") || `<div style="text-align:center;color:#64748B;padding:14px">Aún no hay clientes guardados</div>`;
+    }
+
+    function usarClienteEnPos(nit, nombre, direccion) {
+      if (q("nCli")) q("nCli").value = nombre;
+      if (q("rCli")) q("rCli").value = direccion;
+      if (nit && nit !== "CF") {
+        if (q("tDocPed")) q("tDocPed").value = "FACTURA";
+        if (q("nitPed")) q("nitPed").value = nit;
+      } else {
+        if (q("tDocPed")) q("tDocPed").value = "TICKET";
+        if (q("nitPed")) q("nitPed").value = "";
+      }
+      if (typeof toggleNit === "function") toggleNit();
+      verTab("ped");
+    }
+
+    cargarClientes();
+  
 
 
     function toggleNit() {
