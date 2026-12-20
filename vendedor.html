@@ -569,15 +569,21 @@
     const f = norm((q("qRepPed") && q("qRepPed").value) || "");
     const list = !f ? repPedGroups : repPedGroups.filter(g => norm(`${g.vend} ${g.fecha} ${g.doc} ${g.num} ${g.nit} ${g.cliente} ${g.items.map(i=>i.prod).join(" ")}`).includes(f));
     window._repVis = list;
-    q("tbRepPed").innerHTML = list.map((g, i) => `
-      <tr>
-        <td><strong>${g.vend}</strong></td><td>${g.fecha}</td><td>${g.hora}</td>
-        <td><span style="padding:2px 6px;border-radius:5px;font-size:.7rem;font-weight:700;background:${g.doc==='FACTURA'?'#7c2d12':'#1e3a8a'};color:#fff">${g.doc}</span></td>
-        <td><strong>${g.num}</strong></td><td>${g.nit}</td>
-        <td><button type="button" onclick="verComprobantePed(${i})" style="background:#334155;color:#fff;padding:4px 8px;font-size:.75rem;border-radius:6px">🏷️ Ticket</button></td>
-        <td>${g.cliente}</td><td><strong>${fmt(g.total)}</strong></td>
-      </tr>
-    `).join("") || `<tr><td colspan="9">Sin registros</td></tr>`;
+          q("tbRepPed").innerHTML = list.map((g, i) => {
+        const esWa = !g.num || g.num === "-" || g.doc === "PEDIDO_CLIENTE";
+        const badgeDoc = esWa
+          ? `<span style="padding:3px 7px;border-radius:6px;background:rgba(34,197,94,.18);color:#4ADE80;font-weight:800;font-size:.72rem;white-space:nowrap">💬 WA 15m</span>`
+          : `<span style="padding:3px 7px;border-radius:6px;background:rgba(249,115,22,.18);color:#FB923C;font-weight:800;font-size:.72rem;white-space:nowrap">🤝 ${g.doc}</span>`;
+        return `<tr>
+          <td><strong>${g.vend}</strong></td><td>${g.fecha}</td><td>${g.hora}</td>
+          <td>${badgeDoc}</td>
+          <td><strong>${g.num}</strong></td><td>${g.nit}</td>
+          <td><button type="button" onclick="verComprobantePed(${i})" style="padding:4px 8px;border-radius:6px;background:#1E293B;border:1px solid #334155;color:#FACC15;font-size:.74rem;font-weight:700;cursor:pointer">🏷️ Ticket</button></td>
+          <td>${g.cliente}</td><td><strong>${fmt(g.total)}</strong></td>
+        </tr>`;
+      }).join("") || `<tr><td colspan="9" style="text-align:center;color:#94A3B8">Sin registros</td></tr>`;
+
+    
   }
 
   function verComprobantePed(i) {
@@ -622,12 +628,15 @@
               function cargarTicketAPos(i) {
       const g = (window._repVis || [])[i]; if (!g) return;
       window._editIdPed = g.id || g.id_pedido || "";
-      carrito = (g.items || []).map(it => {
-        const cant = Number(it.cant || it.cantidad || 1);
-        const sub = Number(it.sub || it.subtotal || 0);
-        const pre = Number(it.pu || it.precio || (cant ? sub / cant : 0));
-        return { codigo: String(it.cod || it.codigo || ""), producto: String(it.nom || it.producto || ""), cantidad: cant, precio: pre, subtotal: +(cant * pre).toFixed(2) };
+            carrito = (g.items || []).map(it => {
+        const cant = Number(it.cant || 1);
+        const sub = Number(it.sub || 0);
+        const pre = Number(it.pu || (cant ? sub / cant : 0));
+        const nombre = String(it.prod || it.nom || it.producto || "");
+        const enc = prods.find(p => String(p.nombre || p.nom || "").trim() === nombre.trim());
+        return { codigo: enc ? String(enc.codigo || enc.cod || "") : String(it.cod || ""), producto: nombre, cantidad: cant, precio: pre, subtotal: +(cant * pre).toFixed(2) };
       });
+
       if (q("nCli")) q("nCli").value = g.cliente || "";
       if (q("rCli")) q("rCli").value = g.ref || "";
       if (q("tDocPed") && g.doc) { q("tDocPed").value = g.doc; if (typeof toggleNit === "function") toggleNit(); }
