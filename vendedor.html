@@ -671,7 +671,8 @@
 
     q("modalTickBody").innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #cbd5e1;padding-bottom:8px;margin-bottom:10px">
-        <strong style="font-size:1.1rem">${g.doc} #${g.num}</strong>
+                <strong style="font-size:1.1rem">${g._esWa ? "PEDIDO " + g._numVis : g.doc + " #" + g.num}</strong>
+
         <button type="button" onclick="q('modalTickPed').classList.add('hide')" style="background:#ef4444;color:#fff;padding:4px 10px;border-radius:6px">✕</button>
       </div>
       <div style="font-size:.82rem;color:#334155;line-height:1.45;margin-bottom:10px">
