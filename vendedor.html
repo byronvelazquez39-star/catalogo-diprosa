@@ -619,13 +619,14 @@
     `;
     q("modalTickPed").classList.remove("hide");
   }
-    function cargarTicketAPos(i) {
+              function cargarTicketAPos(i) {
       const g = (window._repVis || [])[i]; if (!g) return;
+      window._editIdPed = g.id || g.id_pedido || "";
       carrito = (g.items || []).map(it => {
-        const cant = Number(it.cant || 1);
-        const sub = Number(it.sub || 0);
-        const pre = Number(it.pu || (cant ? sub / cant : 0));
-        return { cod: String(it.cod || ""), nom: String(it.nom || ""), cant, pre };
+        const cant = Number(it.cant || it.cantidad || 1);
+        const sub = Number(it.sub || it.subtotal || 0);
+        const pre = Number(it.pu || it.precio || (cant ? sub / cant : 0));
+        return { codigo: String(it.cod || it.codigo || ""), producto: String(it.nom || it.producto || ""), cantidad: cant, precio: pre, subtotal: +(cant * pre).toFixed(2) };
       });
       if (q("nCli")) q("nCli").value = g.cliente || "";
       if (q("rCli")) q("rCli").value = g.ref || "";
@@ -905,14 +906,18 @@
       const tipo = q("tDocPed").value, nit = q("nitPed").value.trim();
       if (tipo === "FACTURA" && !nit) return alert("Ingresa el NIT para Factura.");
       if (!q("nCli").value.trim() || !carrito.length) return alert("Ingresa el cliente y productos.");
-      const vendDestino = ES_CENTRAL ? q("vAsig").value : VEND;
+              const vendDestino = ES_CENTRAL ? q("vAsig").value : VEND;
+
       await postApi({
-        accion:"guardar_pedido", vendedor:vendDestino, cliente:q("nCli").value.trim(),
-        referencia:q("rCli").value.trim(), tipo_doc:tipo, nit: tipo === "FACTURA" ? nit : "CF",
-        no_ticket:q("numPed").value.trim(), total:carrito.reduce((a,b)=>a+b.subtotal,0), lineas:carrito
+        accion: "guardar_pedido", id_pedido: window._editIdPed || "", vendedor: vendDestino, cliente: q("nCli").value.trim(),
+        referencia: q("rCli").value.trim(), tipo_doc: tipo, nit: tipo === "FACTURA" ? nit : "CF",
+        no_ticket: q("numPed").value.trim(), total: carrito.reduce((a,b)=>a+b.subtotal,0), lineas: carrito
       });
-      carrito = []; pintarCar(); q("stPed").innerHTML = `<span class="ok">Venta registrada a ${vendDestino}.</span>`;
-                  ["", "_tDocPed", "_nCli", "_nitPed", "_rCli", "_numPed"].forEach(s => localStorage.removeItem(K_VEND + s));
+      window._editIdPed = "";
+      carrito = []; pintarCar(); q("stPed").innerHTML = `<span class="ok">Venta registrada a ${vendDestino} ✓</span>`;
+      ["", "_tDocPed", "_nCli", "_nitPed", "_rCli", "_numPed"].forEach(s => localStorage.removeItem(K_VEND + s));
+
+                  
       const sig = (parseInt(q("numPed").value.replace(/\D/g, ""), 10) || 0) + 1;
       q("numPed").value = sig > 1 ? sig : "";
       q("nCli").value = "";
