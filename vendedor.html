@@ -448,6 +448,33 @@
         q("cPre").value = encontrado.precio || encontrado.pre || "";
       }
     }
+    function actualizarCorrelativoPos() {
+      if (!q("numPed") || !Array.isArray(repPedGroups)) return;
+      let maxNum = 0;
+      repPedGroups.forEach(g => {
+        if (g.vend === VEND || ES_CENTRAL) {
+          const n = parseInt(String(g.num || "").replace(/\D/g, ""), 10);
+          if (!isNaN(n) && n > maxNum) maxNum = n;
+        }
+      });
+      const actual = parseInt(String(q("numPed").value || "").replace(/\D/g, ""), 10) || 0;
+      if (maxNum >= actual) {
+        q("numPed").value = String(maxNum + 1);
+        localStorage.setItem(K_VEND + "_numPed", q("numPed").value);
+      }
+    }
+
+    function sugerirSiguienteCodigo() {
+      if (!q("cCod") || !Array.isArray(prods) || !prods.length) return;
+      let maxCod = 0;
+      prods.forEach(p => {
+        const n = parseInt(String(p.codigo || p.cod || "").replace(/\D/g, ""), 10);
+        if (!isNaN(n) && n > maxCod) maxCod = n;
+      });
+      if (maxCod > 0) {
+        q("cCod").value = String(maxCod + 1);
+      }
+    }
 
         const K_VEND = "diprosa_vend_" + VEND;
     let prods = [], filt = [], carrito = JSON.parse(localStorage.getItem(K_VEND) || "[]"), prodActual = null;
@@ -501,8 +528,12 @@
       q("sCen").classList.toggle("hide", t !== "cen");
       q("bTick").classList.toggle("on", t === "tick");
       q("bPed").classList.toggle("on", t === "ped");
-      q("bCen").classList.toggle("on", t === "cen");
+    
+         if (t === "ped") actualizarCorrelativoPos();
+      if (t === "cen") sugerirSiguienteCodigo();
+          q("bCen").classList.toggle("on", t === "cen");
     }
+
     window.addEventListener("popstate", () => verTab("ini", true));
 
 
