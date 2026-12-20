@@ -332,7 +332,15 @@
           <div><label>Comprobante</label><select id="tDocPed" onchange="toggleNit()"><option value="TICKET">Ticket (CF)</option><option value="FACTURA">Factura con NIT</option></select></div>
           <div id="boxNit" class="hide"><label>NIT Cliente *</label><input id="nitPed" placeholder="Ej. 1234567-8" /></div>
           <div><label>No. Correlativo</label><input id="numPed" placeholder="Ej. 18090" style="font-weight:800;color:#38BDF8" /></div>
-          <div><label>Tienda / Cliente *</label><input id="nCli" placeholder="Nombre del negocio o cliente" /></div>
+                    <div style="position:relative">
+            <label>Tienda / Cliente * (Buscar o escribir)</label>
+            <div style="display:flex;gap:6px">
+              <input id="nCli" placeholder="🔍 Buscar cliente o escribir nombre..." oninput="sugerirClientesPos()" onfocus="sugerirClientesPos()" autocomplete="off" />
+              <button type="button" class="pri" onclick="verTab('cli')" title="Crear Cliente Nuevo" style="padding:0 12px;font-size:1rem">+👤</button>
+            </div>
+            <div id="dropCliPos" class="hide" style="position:absolute;left:0;right:0;top:100%;z-index:50;background:#0F172A;border:1px solid #F97316;border-radius:10px;max-height:170px;overflow-y:auto;margin-top:4px;box-shadow:0 10px 25px rgba(0,0,0,.6)"></div>
+          </div>
+
           <div><label>Dirección / Referencia</label><input id="rCli" placeholder="Zona, aldea o seña de entrega" /></div>
         </div>
       </div>
@@ -590,6 +598,7 @@
       pintarClientes();
       q("cliNit").value = ""; q("cliNom").value = ""; q("cliDir").value = ""; q("cliTel").value = "";
       st.innerHTML = `<span class="ok">✅ Cliente guardado en directorio.</span>`;
+      setTimeout(() => usarClienteEnPos(nit, nombre, direccion), 350);
 
       try {
         await fetch(API, {
@@ -636,6 +645,42 @@
 
     cargarClientes();
   
+    function sugerirClientesPos() {
+      const box = q("dropCliPos");
+      if (!box) return;
+      const txt = norm(q("nCli").value);
+      const matches = (clientesList || []).filter(c =>
+        !txt || norm(`${c.nombre} ${c.nit} ${c.direccion}`).includes(txt)
+      ).slice(0, 8);
+
+      if (!matches.length) {
+        box.classList.add("hide");
+        return;
+      }
+
+      box.innerHTML = matches.map(c => `
+        <div onclick="seleccionarCliDrop('${(c.nit||"CF").replace(/'/g,"")}','${(c.nombre||"").replace(/'/g,"")}','${(c.direccion||"").replace(/'/g,"")}')"
+          style="padding:9px 11px;border-bottom:1px solid #1E293B;cursor:pointer;display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-weight:800;color:#F8FAFC;font-size:.84rem">${c.nombre}</div>
+            <div style="font-size:.72rem;color:#94A3B8">${c.nit !== "CF" ? "NIT: " + c.nit : "CF"} ${c.direccion ? "· " + c.direccion : ""}</div>
+          </div>
+          <span style="color:#F97316;font-weight:800">›</span>
+        </div>
+      `).join("");
+      box.classList.remove("hide");
+    }
+
+    function seleccionarCliDrop(nit, nombre, direccion) {
+      if (q("dropCliPos")) q("dropCliPos").classList.add("hide");
+      usarClienteEnPos(nit, nombre, direccion);
+    }
+
+    document.addEventListener("click", e => {
+      if (q("dropCliPos") && !e.target.closest("#nCli") && !e.target.closest("#dropCliPos")) {
+        q("dropCliPos").classList.add("hide");
+      }
+    });
 
 
     function toggleNit() {
