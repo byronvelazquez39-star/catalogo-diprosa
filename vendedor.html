@@ -613,10 +613,30 @@
       <div style="display:flex;justify-content:space-between;align-items:center;border-top:2px solid #cbd5e1;padding-top:8px;font-weight:800;font-size:.95rem">
         <span>TOTAL DEL ${g.doc}:</span>
         <span style="color:#16a34a">${fmt(g.total)}</span>
-      </div>
+     </div>
+          <button type="button" onclick="cargarTicketAPos(${i})" style="width:100%;margin-top:12px;padding:11px;border-radius:10px;border:none;background:#0284C7;color:#fff;font-weight:800;font-size:.86rem;cursor:pointer">✏️ Cargar al Punto de Venta (POS)</button>
+
     `;
     q("modalTickPed").classList.remove("hide");
   }
+    function cargarTicketAPos(i) {
+      const g = (window._repVis || [])[i]; if (!g) return;
+      carrito = (g.items || []).map(it => {
+        const cant = Number(it.cant || 1);
+        const sub = Number(it.sub || 0);
+        const pre = Number(it.pu || (cant ? sub / cant : 0));
+        return { cod: String(it.cod || ""), nom: String(it.nom || ""), cant, pre };
+      });
+      if (q("nCli")) q("nCli").value = g.cliente || "";
+      if (q("rCli")) q("rCli").value = g.ref || "";
+      if (q("tDocPed") && g.doc) { q("tDocPed").value = g.doc; if (typeof toggleNit === "function") toggleNit(); }
+      if (q("nitPed") && g.nit && g.nit !== "CF") q("nitPed").value = g.nit;
+      if (typeof pintarCar === "function") pintarCar();
+      q("modalTickPed").classList.add("hide");
+      verTab("ped");
+    }
+
+  
   setInterval(cargarRepPed, 30000);
   cargarRepPed();
   let _waTotMes = 0, _dirTotMes = 0;
