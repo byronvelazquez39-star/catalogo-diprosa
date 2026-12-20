@@ -421,21 +421,82 @@
         <div id="stCen" style="margin-top:8px;font-size:.82rem"></div>
       </div>
     </section>
-      <section id="sCli" class="hide">
+          <section id="sCli" class="hide">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
         <button class="sec" type="button" onclick="verTab('ini')" style="padding:7px 12px">← Inicio</button>
-        <strong style="color:#38BDF8;font-size:.95rem">👥 Directorio de Clientes</strong>
+        <strong style="color:#F97316;font-size:.98rem">👤 Nuevo Cliente · FACTIX</strong>
       </div>
 
       <div class="box" style="padding:14px">
-        <div style="font-size:.78rem;font-weight:800;color:#F8FAFC;text-transform:uppercase;margin-bottom:10px">➕ Crear / Actualizar Cliente</div>
-        <div class="grid" style="margin-bottom:8px">
-          <div><label>NIT (o CF)</label><input id="cliNit" placeholder="Ej. 1234567-8 o CF" /></div>
-          <div><label>Nombre Tienda / Cliente *</label><input id="cliNom" placeholder="Ej. Tienda La Bendición" /></div>
-          <div><label>Dirección / Aldea</label><input id="cliDir" placeholder="Zona, aldea o referencia" /></div>
-          <div><label>Teléfono / WhatsApp</label><input id="cliTel" inputmode="numeric" placeholder="Ej. 55123456" /></div>
+        <div style="font-size:.74rem;font-weight:800;color:#38BDF8;letter-spacing:.6px;margin-bottom:8px">DATOS PERSONALES</div>
+        <div class="grid" style="margin-bottom:10px">
+          <div style="grid-column:span 2"><label>Nombre o Nombre Comercial *</label><input id="cliNom" placeholder="Ej. Tienda La Bendición" /></div>
+          <div>
+            <label>Tipo de Identificación</label>
+            <select id="cliTipoId" onchange="cambiarTipoIdCli()">
+              <option value="CF">CF - Consumidor Final</option>
+              <option value="NIT">NIT - Número Identificación Tributaria</option>
+              <option value="CUI">CUI - Código Único Identificación</option>
+              <option value="EXT">EXT - Extranjero</option>
+            </select>
+          </div>
+          <div id="boxCliNumId" class="hide"><label>Número Identificación *</label><input id="cliNit" placeholder="Ej. 1234567-8" /></div>
         </div>
-        <button class="pri" type="button" onclick="guardarCliente()" style="width:100%">💾 Guardar Cliente</button>
+
+        <div style="font-size:.74rem;font-weight:800;color:#38BDF8;letter-spacing:.6px;margin-bottom:8px">CONTACTO</div>
+        <div class="grid" style="margin-bottom:10px">
+          <div><label>Teléfono / WhatsApp</label><input id="cliTel" inputmode="numeric" placeholder="Ej. 55123456" /></div>
+          <div><label>Correo Electrónico (Opcional)</label><input id="cliMail" type="email" placeholder="cliente@correo.com" /></div>
+        </div>
+
+        <div style="font-size:.74rem;font-weight:800;color:#38BDF8;letter-spacing:.6px;margin-bottom:8px">UBICACIÓN</div>
+        <div class="grid" style="margin-bottom:10px">
+          <div>
+            <label>Departamento</label>
+            <select id="cliDepto" onchange="cargarMunicipiosCli()">
+              <option value="Guatemala">Guatemala</option>
+              <option value="Sacatepéquez">Sacatepéquez</option>
+              <option value="Chimaltenango">Chimaltenango</option>
+              <option value="El Progreso">El Progreso</option>
+              <option value="Escuintla">Escuintla</option>
+              <option value="Santa Rosa">Santa Rosa</option>
+              <option value="Sololá">Sololá</option>
+              <option value="Totonicapán">Totonicapán</option>
+              <option value="Quetzaltenango">Quetzaltenango</option>
+              <option value="Suchitepéquez">Suchitepéquez</option>
+              <option value="Retalhuleu">Retalhuleu</option>
+              <option value="San Marcos">San Marcos</option>
+              <option value="Huehuetenango">Huehuetenango</option>
+              <option value="Quiché">Quiché</option>
+              <option value="Baja Verapaz">Baja Verapaz</option>
+              <option value="Alta Verapaz">Alta Verapaz</option>
+              <option value="Petén">Petén</option>
+              <option value="Izabal">Izabal</option>
+              <option value="Zacapa">Zacapa</option>
+              <option value="Chiquimula">Chiquimula</option>
+              <option value="Jalapa">Jalapa</option>
+              <option value="Jutiapa">Jutiapa</option>
+            </select>
+          </div>
+          <div>
+            <label>Municipio</label>
+            <select id="cliMuni">
+              <option value="San Juan Sacatepéquez">San Juan Sacatepéquez</option>
+              <option value="Guatemala">Guatemala</option>
+              <option value="Mixco">Mixco</option>
+              <option value="Villa Nueva">Villa Nueva</option>
+              <option value="San Raymundo">San Raymundo</option>
+              <option value="San Pedro Sacatepéquez">San Pedro Sacatepéquez</option>
+              <option value="Chinautla">Chinautla</option>
+              <option value="Amatitlán">Amatitlán</option>
+              <option value="Villa Canales">Villa Canales</option>
+              <option value="San Miguel Petapa">San Miguel Petapa</option>
+            </select>
+          </div>
+          <div style="grid-column:span 2"><label>Dirección / Aldea *</label><input id="cliDir" placeholder="Digite dirección, aldea o referencia..." /></div>
+        </div>
+
+        <button class="pri" type="button" onclick="guardarCliente()" style="width:100%;padding:12px;font-size:.92rem">💾 Guardar Cliente y Facturar</button>
         <div id="stCli" style="margin-top:6px;font-size:.8rem"></div>
       </div>
 
@@ -447,6 +508,7 @@
         <div id="listaClientes" style="display:flex;flex-direction:column;gap:8px;max-height:380px;overflow-y:auto"></div>
       </div>
     </section>
+
 
   </div>
 
@@ -577,15 +639,43 @@
       pintarClientes();
     }
 
+        const MUNIS_GT = {
+      "Guatemala": ["San Juan Sacatepéquez", "Guatemala", "Mixco", "Villa Nueva", "San Raymundo", "San Pedro Sacatepéquez", "Chinautla", "Amatitlán", "Villa Canales", "San Miguel Petapa", "Fraijanes", "Santa Catarina Pinula", "San José Pinula", "Palencia", "Chuarrancho", "San Pedro Ayampuc"],
+      "Sacatepéquez": ["Antigua Guatemala", "Ciudad Vieja", "Sumpango", "Santo Domingo Xenacoj", "Santiago Sacatepéquez", "San Lucas Sacatepéquez", "Jocotenango", "Pastores", "San Bartolomé Milpas Altas", "Santa Lucía Milpas Altas", "Magdalena Milpas Altas", "Santa María de Jesús", "San Miguel Dueñas", "Alotenango", "San Antonio Aguas Calientes", "Santa Catarina Barahona"],
+      "Chimaltenango": ["Chimaltenango", "San Martín Jilotepeque", "Comalapa", "Tecpán Guatemala", "Patzún", "Patzicía", "El Tejar", "Parramos", "Zaragoza", "San Andrés Itzapa", "Acatenango", "Yepocapa", "Pochuta", "Santa Apolonia", "San José Poaquil", "Santa Cruz Balanyá"]
+    };
+
+    function cambiarTipoIdCli() {
+      const tipo = q("cliTipoId") ? q("cliTipoId").value : "CF";
+      if (q("boxCliNumId")) q("boxCliNumId").classList.toggle("hide", tipo === "CF");
+      if (tipo === "CF" && q("cliNit")) q("cliNit").value = "";
+    }
+
+    function cargarMunicipiosCli() {
+      const dep = q("cliDepto") ? q("cliDepto").value : "Guatemala";
+      const lista = MUNIS_GT[dep] || [dep + " (Cabecera)", "Otro municipio"];
+      if (q("cliMuni")) {
+        q("cliMuni").innerHTML = lista.map(m => `<option value="${m}">${m}</option>`).join("");
+      }
+    }
+
     async function guardarCliente() {
-      const nit = (q("cliNit").value.trim() || "CF").toUpperCase();
+      const tipo = q("cliTipoId") ? q("cliTipoId").value : "CF";
+      const nit = tipo === "CF" ? "CF" : (q("cliNit").value.trim() || "CF").toUpperCase();
       const nombre = q("cliNom").value.trim();
-      const direccion = q("cliDir").value.trim();
+      const dep = q("cliDepto") ? q("cliDepto").value : "";
+      const mun = q("cliMuni") ? q("cliMuni").value : "";
+      const dirTxt = q("cliDir").value.trim();
+      const direccion = [dirTxt, mun, dep].filter(Boolean).join(", ");
       const telefono = q("cliTel").value.trim();
       const st = q("stCli");
 
       if (!nombre) {
-        st.innerHTML = `<span class="bad">⚠️ Escribe el nombre de la tienda o cliente.</span>`;
+        st.innerHTML = `<span class="bad">⚠️ Escribe el nombre o nombre comercial del cliente.</span>`;
+        return;
+      }
+      if (tipo !== "CF" && nit === "CF") {
+        st.innerHTML = `<span class="bad">⚠️ Escribe el número de identificación (${tipo}).</span>`;
         return;
       }
 
@@ -596,8 +686,12 @@
 
       localStorage.setItem("factix_clientes", JSON.stringify(clientesList));
       pintarClientes();
-      q("cliNit").value = ""; q("cliNom").value = ""; q("cliDir").value = ""; q("cliTel").value = "";
-      st.innerHTML = `<span class="ok">✅ Cliente guardado en directorio.</span>`;
+      if (q("cliNit")) q("cliNit").value = "";
+      if (q("cliNom")) q("cliNom").value = "";
+      if (q("cliDir")) q("cliDir").value = "";
+      if (q("cliTel")) q("cliTel").value = "";
+      if (q("cliMail")) q("cliMail").value = "";
+      st.innerHTML = `<span class="ok">✅ Cliente guardado. Abriendo Punto de Venta...</span>`;
       setTimeout(() => usarClienteEnPos(nit, nombre, direccion), 350);
 
       try {
@@ -608,6 +702,7 @@
         });
       } catch (e) {}
     }
+
 
     function pintarClientes() {
       if (!q("listaClientes")) return;
