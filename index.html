@@ -178,7 +178,8 @@
     const T = params.get("t") || "";
     const V = (params.get("v") || "ESTUARDO").toUpperCase().trim();
     const S = params.get("s") || "";
-    const K_CAR = "diprosa_car_" + V;
+        const K_CAR = "diprosa_car_" + V + (T ? "_" + T : "");
+
     let prods = [], car = JSON.parse(localStorage.getItem(K_CAR) || "{}"), timer = null;
     const q = id => document.getElementById(id);
     const fmt = n => "Q" + (Number(n)||0).toLocaleString("es-GT",{minimumFractionDigits:2,maximumFractionDigits:2});
