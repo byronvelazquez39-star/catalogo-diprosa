@@ -81,7 +81,8 @@
         <div><label>Desde Fecha</label><input type="date" id="fIni" onchange="aplicarFiltros()" /></div>
         <div><label>Hasta Fecha</label><input type="date" id="fFin" onchange="aplicarFiltros()" /></div>
         <div><label>Vendedor</label><select id="fVend" onchange="aplicarFiltros()"><option value="">-- TODOS (GENERAL) --</option></select></div>
-        <div><label>Comprobante</label><select id="fDoc" onchange="aplicarFiltros()"><option value="">Todos</option><option value="FACTURA">Solo Facturas NIT</option><option value="TICKET">Solo Tickets CF</option></select></div>
+                <div><label>Comprobante / Canal</label><select id="fDoc" onchange="aplicarFiltros()"><option value="">Todos</option><option value="WA">💬 Solo WhatsApp 15m</option><option value="DIR">🤝 Solo Directos</option><option value="FACTURA">Solo Facturas NIT</option><option value="TICKET">Solo Tickets CF</option></select></div>
+
         <div><button class="pri" style="width:100%" onclick="cargar()">🔄 Actualizar</button></div>
         <div><button class="xls" style="width:100%" onclick="bajarExcel()">📥 Descargar Excel</button></div>
       </div>
@@ -175,15 +176,20 @@
       }
     }
 
-    function aplicarFiltros() {
+                   function aplicarFiltros() {
       const ini = q("fIni").value, fin = q("fFin").value, vend = q("fVend").value, doc = q("fDoc").value;
+      const esRegistroWa = x => x.tipoDoc === "PEDIDO_CLIENTE" || !x.noTicket || x.noTicket === "-" || x.noTicket === "987";
+
       filtradas = todas.filter(x => {
         if (ini && x.fechaIso < ini) return false;
         if (fin && x.fechaIso > fin) return false;
         if (vend && x.vendedor !== vend) return false;
-        if (doc && x.tipoDoc !== doc) return false;
+        if (doc === "WA" && !esRegistroWa(x)) return false;
+        if (doc === "DIR" && esRegistroWa(x)) return false;
+        if (doc === "FACTURA" && x.tipoDoc !== "FACTURA") return false;
+        if (doc === "TICKET" && (x.tipoDoc !== "TICKET" || esRegistroWa(x))) return false;
         return true;
-      }).sort((a, b) => a.vendedor.localeCompare(b.vendedor) || b.fechaIso.localeCompare(a.fechaIso) || a.cliente.localeCompare(b.cliente));
+      }).sort((a, b) => a.vendedor.localeCompare(b.vendedor) || b.fechaIso.localeCompare(a.fechaIso) || b.hora.localeCompare(a.hora) || a.cliente.localeCompare(b.cliente));
 
       const sum = filtradas.reduce((a, b) => a + b.subtotal, 0);
       const facs = filtradas.filter(x => x.tipoDoc === "FACTURA").length;
@@ -197,6 +203,7 @@
         const falt = Math.max(0, 81000 - subV);
         return `<div class="vcard"><h4>👤 ${v}</h4><div><span>Vendido:</span><strong style="color:#4ade80">${fmt(subV)}</strong></div><div><span>Faltante:</span><span style="color:#f87171">${fmt(falt)}</span></div></div>`;
       }).join("");
+
       const mapa = new Map();
       filtradas.forEach(x => {
         const key = `${x.vendedor}|${x.fechaIso}|${x.hora}|${x.cliente}|${x.referencia}`;
@@ -210,12 +217,17 @@
         const g = mapa.get(key);
         g.items.push(x);
         g.total += x.subtotal;
-        if (x.noTicket) g.ticketsSet.add(x.noTicket);
+        if (x.noTicket && x.noTicket !== "987") g.ticketsSet.add(x.noTicket);
       });
 
-      gruposPedidos = Array.from(mapa.values()).map(g => {
-                g.noTicket = g.ticketsSet.size > 0 ? [...g.ticketsSet][0] : "-";
+      const arr = Array.from(mapa.values());
+      const totalWa = arr.filter(g => g.ticketsSet.size === 0 || g.tipoDoc === "PEDIDO_CLIENTE").length;
+      let idxWa = 0;
 
+      gruposPedidos = arr.map(g => {
+        const esWa = g.ticketsSet.size === 0 || g.tipoDoc === "PEDIDO_CLIENTE";
+        g._esWa = esWa;
+        g.noTicket = esWa ? "WA-" + String(totalWa - idxWa++).padStart(3, "0") : [...g.ticketsSet][0];
         return g;
       });
 
@@ -224,13 +236,15 @@
           <td><strong>${g.vendedor}</strong></td>
           <td>${g.fecha}</td>
           <td>${g.hora}</td>
-          <td><span class="badge ${g.tipoDoc==='FACTURA'?'b-fact':'b-tick'}">${g.tipoDoc}</span></td>
-          <td>${g.noTicket}</td>
+          <td>${g._esWa ? '<span class="badge" style="background:rgba(34,197,94,.2);color:#4ade80">💬 WA 15m</span>' : `<span class="badge ${g.tipoDoc==='FACTURA'?'b-fact':'b-tick'}">🤝 ${g.tipoDoc}</span>`}</td>
+          <td><strong style="color:${g._esWa ? '#4ADE80' : '#38BDF8'}">${g.noTicket}</strong></td>
           <td>${g.nit}</td>
           <td><button class="btn-ver" type="button">🧾 Ticket (${g.items.length})</button></td>
         </tr>
       `).join("") || '<tr><td colspan="7">Sin ventas en ese rango</td></tr>';
     }
+ 
+
 
     function verTicket(idx) {
       const g = gruposPedidos[idx];
@@ -252,7 +266,9 @@
       q("modalContenido").innerHTML = `
         <div class="tk-head">
           <h3>
-            <span>${g.tipoDoc} ${g.noTicket !== "-" ? "#" + g.noTicket : ""}</span>
+                        <span>${g._esWa ? "PEDIDO " + g.noTicket : g.tipoDoc + " #" + g.noTicket}</span>
+            
+
             <button onclick="cerrarModal()" style="background:#ef4444;padding:4px 10px;font-size:0.75rem">✕</button>
           </h3>
           <div class="tk-meta">
