@@ -448,7 +448,9 @@
 
     function guardarEnHistorial(id, cli, ref, total) {
       let hist = JSON.parse(localStorage.getItem(K_HIST) || "[]");
-      const fecha = new Date().toLocaleDateString("es-GT", { timeZone: "America/Guatemala" });
+            const ahora = new Date();
+      const fecha = ahora.toLocaleDateString("es-GT", { timeZone: "America/Guatemala" }) + " " + ahora.toLocaleTimeString("es-GT", { timeZone: "America/Guatemala", hour: "2-digit", minute: "2-digit", hour12: true });
+
       hist = hist.filter(h => h.id !== id);
       hist.unshift({ id, cli, ref, fecha, total, car: JSON.parse(JSON.stringify(car)) });
       localStorage.setItem(K_HIST, JSON.stringify(hist.slice(0, 25)));
