@@ -620,11 +620,12 @@
   }
 
 
-  function verComprobantePed(i) {
+    function verComprobantePed(i) {
     const g = (window._repVis || [])[i]; if (!g) return;
-    const mes = g.fecha.slice(3);
-    const vtaVend = repPedGroups.filter(x => x.vend === g.vend && x.fecha.endsWith(mes)).reduce((a, b) => a + b.total, 0);
+    const mes = String(g.fecha || "").slice(3);
+    const vtaVend = (repPedGroups || []).filter(x => x.vend === g.vend && String(x.fecha || "").endsWith(mes)).reduce((a, b) => a + (Number(b.total) || 0), 0);
     const pct = Math.min(100, (vtaVend / 81000) * 100).toFixed(1);
+
     q("modalTickBody").innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #cbd5e1;padding-bottom:8px;margin-bottom:10px">
         <strong style="font-size:1.1rem">${g.doc} #${g.num}</strong>
