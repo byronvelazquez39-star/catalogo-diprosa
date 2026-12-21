@@ -446,7 +446,8 @@
           <div><button class="pri" style="width:100%" type="button" onclick="guardarProdCen()">Guardar / Actualizar</button></div>
           <div><button class="del" style="width:100%;padding:9px" type="button" onclick="eliminarProdCen()">🗑️ Eliminar Producto</button></div>
         </div>
-        <div id="stCen" style="margin-top:8px;font-size:.82rem"></div>
+                    
+
       </div>
     </section>
           <section id="sCli" class="hide">
@@ -546,7 +547,8 @@
         <div class="grid" style="margin-bottom:10px">
           <div>
             <label>Tipo de Movimiento *</label>
-            <select id="gasCat" onchange="cambiarCatGasto()">
+                        <select id="gasCat" onchange="cambiarCatGasto();if(q('fGasCat'))q('fGasCat').value=this.value;pintarGastos()">
+
                           <option value="PRESTAMO">💵 Préstamos</option>
             <option value="ADELANTO">💸 Adelanto de Sueldo</option>
 
@@ -1061,7 +1063,8 @@
       const elCat = document.querySelector("#sGas #gasCat") || q("gasCat");
       const cat = elCat ? elCat.value : "GASTO_EMPRESA";
       const esDesc = cat !== "GASTO_EMPRESA";
-      if (q("boxGasVend")) q("boxGasVend").classList.toggle("hide", !esDesc);
+          
+
       if (q("boxGasQuin")) q("boxGasQuin").classList.toggle("hide", !esDesc);
       calcularMontoFaltaAuto();
     }
@@ -1138,21 +1141,19 @@
           body: JSON.stringify({ accion: "eliminar_gasto", id: item.id || "", nombre: item.nombre, afectado: item.afectado, monto: item.monto })
         });
       } catch (e) {}
-    }
-            function abrirGastosVend(vend) {
+        function abrirGastosVend(vend) {
       document.getElementById("overlay").click();
       verTab("gas");
       if (q("boxGasVend")) q("boxGasVend").classList.add("hide");
       if (q("gasVendAf")) q("gasVendAf").value = vend;
-      if (q("fGasVend")) {
-        q("fGasVend").value = vend;
-        q("fGasVend").classList.add("hide");
-      }
+      if (q("fGasVend")) { q("fGasVend").value = vend; q("fGasVend").classList.add("hide"); }
+      if (q("fGasCat")) { q("fGasCat").value = q("gasCat") ? q("gasCat").value : ""; q("fGasCat").classList.add("hide"); }
       const tit = document.querySelector("#sGas strong");
       if (tit) tit.textContent = "💸 Préstamos y Descuentos · " + vend;
       if (q("stGas")) q("stGas").innerHTML = "";
       pintarGastos();
     }
+
 
 
 
