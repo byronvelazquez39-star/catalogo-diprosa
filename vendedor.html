@@ -1202,6 +1202,7 @@
       
           const dQ1 = misDesc.filter(g => !["02", "Q2"].includes(String(g.quincena || "").toUpperCase())).reduce((a, b) => a + (Number(b.monto) || 0), 0);
     const dQ2 = misDesc.filter(g => ["02", "Q2"].includes(String(g.quincena || "").toUpperCase())).reduce((a, b) => a + (Number(b.monto) || 0), 0);
+    const totDesc = dQ1 + dQ2;
 
 
       if (q("boxQuinNeto")) q("boxQuinNeto").classList.toggle("hide", totDesc === 0);
