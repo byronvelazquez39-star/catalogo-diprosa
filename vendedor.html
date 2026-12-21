@@ -539,6 +539,9 @@
               <option value="GASTO_EMPRESA">🏢 Gasto Varios (Empresa)</option>
               <option value="PRESTAMO">💵 Préstamo / Adelanto</option>
               <option value="FALTA_1DIA">📅 Falta 1 Día</option>
+                            <option value="FALTA_2DIAS">📆 Falta 2 Días</option>
+              <option value="FALTA_3DIAS">🗓️ Falta 3 Días</option>
+
               <option value="FALTA_SEPTIMO">🚫 Falta (Día + Séptimo)</option>
               <option value="OTRO_DESC">⚠️ Otro Descuento</option>
             </select>
@@ -578,6 +581,10 @@
               <option value="">Todos los tipos</option>
               <option value="GASTO_EMPRESA">🏢 Gastos Empresa</option>
               <option value="PRESTAMO">💵 Préstamos</option>
+                            <option value="FALTA_1DIA">📅 Falta 1 Día</option>
+              <option value="FALTA_2DIAS">📆 Falta 2 Días</option>
+              <option value="FALTA_3DIAS">🗓️ Falta 3 Días</option>
+
               <option value="FALTA_SEPTIMO">🚫 Falta + Séptimo</option>
               <option value="OTRO_DESC">⚠️ Otros Descuentos</option>
             </select>
@@ -946,20 +953,51 @@
     });
             let gastosList = JSON.parse(localStorage.getItem("factix_gastos") || "[]");
 
-    const NOM_CAT_GAS = {
+        const NOM_CAT_GAS = {
       "GASTO_EMPRESA": "🏢 Gasto Varios",
       "PRESTAMO": "💵 Préstamo / Adelanto",
       "FALTA_1DIA": "📅 Falta 1 Día",
+      "FALTA_2DIAS": "📆 Falta 2 Días",
+      "FALTA_3DIAS": "🗓️ Falta 3 Días",
       "FALTA_SEPTIMO": "🚫 Falta (Día + Séptimo)",
       "OTRO_DESC": "⚠️ Otro Descuento"
     };
+
+    const SUELDO_BASE_VEND = {
+      "ESTUARDO": 3600,
+      "CRISTIAN": 3600,
+      "ELEAZAR": 3600,
+      "JORGE": 3600,
+      "JOSE": 3600
+    };
+
+    function calcularMontoFaltaAuto() {
+      const cat = q("gasCat") ? q("gasCat").value : "GASTO_EMPRESA";
+      const vend = q("gasVendAf") ? q("gasVendAf").value : "ESTUARDO";
+      const sueldo = Number(SUELDO_BASE_VEND[vend]) || 3600;
+      const valorDia = +(sueldo / 30).toFixed(2);
+
+      const diasMap = {
+        "FALTA_1DIA": { mult: 1, txt: `Falta 1 día (${vend})` },
+        "FALTA_2DIAS": { mult: 2, txt: `Falta 2 días (${vend})` },
+        "FALTA_3DIAS": { mult: 3, txt: `Falta 3 días (${vend})` },
+        "FALTA_SEPTIMO": { mult: 2, txt: `Falta 1 día + Séptimo (${vend})` }
+      };
+
+      if (diasMap[cat]) {
+        if (q("gasMon")) q("gasMon").value = (valorDia * diasMap[cat].mult).toFixed(2);
+        if (q("gasNom")) q("gasNom").value = diasMap[cat].txt;
+      }
+    }
 
     function cambiarCatGasto() {
       const cat = q("gasCat") ? q("gasCat").value : "GASTO_EMPRESA";
       const esDesc = cat !== "GASTO_EMPRESA";
       if (q("boxGasVend")) q("boxGasVend").classList.toggle("hide", !esDesc);
       if (q("boxGasQuin")) q("boxGasQuin").classList.toggle("hide", !esDesc);
+      calcularMontoFaltaAuto();
     }
+
 
     async function cargarGastos() {
       try {
