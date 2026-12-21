@@ -987,7 +987,11 @@
       if (diasMap[cat]) {
         if (q("gasMon")) q("gasMon").value = (valorDia * diasMap[cat].mult).toFixed(2);
         if (q("gasNom")) q("gasNom").value = diasMap[cat].txt;
+            } else {
+        if (q("gasMon")) q("gasMon").value = "";
+        if (q("gasNom")) q("gasNom").value = "";
       }
+
     }
 
     function cambiarCatGasto() {
