@@ -1141,6 +1141,7 @@
           body: JSON.stringify({ accion: "eliminar_gasto", id: item.id || "", nombre: item.nombre, afectado: item.afectado, monto: item.monto })
         });
       } catch (e) {}
+    }
         function abrirGastosVend(vend) {
       document.getElementById("overlay").click();
       verTab("gas");
