@@ -283,6 +283,14 @@
           </div>
         </div>
         <div id="pDetalleDesc" style="margin-top:8px;font-size:.74rem;color:#94A3B8">Déficit corte: Q0.00 · 0 días desc.</div>
+                          <div id="boxDescPago" class="hide" style="margin-top:10px;padding-top:10px;border-top:1px dashed #334155">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:.8rem">
+            <span style="color:#FCA5A5;font-weight:700">🔻 Préstamos y Descuentos: <strong id="totDescVend">Q0.00</strong></span>
+            <button type="button" class="sec" onclick="q('detDescVend').classList.toggle('hide')" style="padding:4px 8px;font-size:.72rem">🔍 Ver detalle</button>
+          </div>
+          <div id="detDescVend" class="hide" style="margin-top:8px;display:flex;flex-direction:column;gap:5px"></div>
+        </div>
+
       </div>
 
 
@@ -511,37 +519,68 @@
         <div id="listaClientes" style="display:flex;flex-direction:column;gap:8px;max-height:380px;overflow-y:auto"></div>
       </div>
     </section>
-    <section id="sGas" class="hide">
+        <section id="sGas" class="hide">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
         <button class="sec" type="button" onclick="verTab('ini')" style="padding:7px 12px">← Inicio</button>
-        <strong style="color:#FB923C;font-size:.98rem">💸 Gastos de Ruta · FACTIX</strong>
+        <strong style="color:#FB923C;font-size:.98rem">💸 Gastos, Préstamos y Descuentos</strong>
       </div>
 
       <div class="box" style="padding:14px">
         <div class="grid" style="margin-bottom:10px">
-          <div><label>Concepto del Gasto *</label><input id="gasNom" placeholder="Ej. Gasolina, Refacción, Parqueo..." /></div>
-          <div><label>Monto (Q) *</label><input id="gasMon" type="number" step="0.01" inputmode="decimal" placeholder="Ej. 50.00" /></div>
-          <div style="grid-column:span 2"><label>Detalle / Comprobante (Opcional)</label><input id="gasDet" placeholder="Ej. Factura gasolinera o nota breve" /></div>
+          <div>
+            <label>Tipo de Movimiento *</label>
+            <select id="gasCat" onchange="cambiarCatGasto()">
+              <option value="GASTO_EMPRESA">🏢 Gasto Varios (Empresa)</option>
+              <option value="PRESTAMO">💵 Préstamo / Adelanto a Vendedor</option>
+              <option value="FALTA_SEPTIMO">🚫 Descuento Falta (Día + Séptimo)</option>
+              <option value="OTRO_DESC">⚠️ Otro Descuento a Vendedor</option>
+            </select>
+          </div>
+          <div id="boxGasVend" class="hide">
+            <label>Vendedor Afectado *</label>
+            <select id="gasVendAf">
+              <option value="CRISTIAN">CRISTIAN</option>
+              <option value="ELEAZAR">ELEAZAR</option>
+              <option value="JORGE">JORGE</option>
+              <option value="JOSE">JOSE</option>
+              <option value="ESTUARDO">ESTUARDO</option>
+            </select>
+          </div>
+          <div><label>Concepto / Razón Específica *</label><input id="gasNom" placeholder="Ej. Falta lunes sin aviso, Adelanto, Gasolina..." /></div>
+          <div><label>Monto Total (Q) *</label><input id="gasMon" type="number" step="0.01" inputmode="decimal" placeholder="Ej. 240.00" /></div>
+          <div style="grid-column:span 2"><label>Detalle / Observación (Opcional)</label><input id="gasDet" placeholder="Ej. 1 día laboral (Q120) + 1 séptimo (Q120)" /></div>
         </div>
 
-        <label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;cursor:pointer;color:#F8FAFC;font-size:.82rem">
-          <input id="gasCaja" type="checkbox" checked style="width:18px;height:18px;accent-color:#F97316" />
-          <span>Aplica a Caja Chica / Liquidación de ruta</span>
-        </label>
-
-        <button class="pri" type="button" onclick="guardarGasto()" style="width:100%;padding:12px;font-size:.92rem">💾 Registrar Gasto</button>
+        <button class="pri" type="button" onclick="guardarGasto()" style="width:100%;padding:12px;font-size:.92rem">💾 Registrar Movimiento</button>
         <div id="stGas" style="margin-top:6px;font-size:.8rem"></div>
       </div>
 
       <div class="box" style="padding:14px">
-        <div class="top" style="margin-bottom:8px">
-          <strong style="color:#4ADE80">📋 Gastos Registrados (<span id="cntGas">0</span>)</strong>
-          <strong id="totGasMes" style="color:#FB923C;font-size:.9rem">Q0.00</strong>
+        <div class="top" style="margin-bottom:8px;flex-wrap:wrap;gap:6px">
+          <strong style="color:#4ADE80">📋 Historial (<span id="cntGas">0</span>) · Total: <span id="totGasMes" style="color:#FB923C">Q0.00</span></strong>
+          <div style="display:flex;gap:6px">
+            <select id="fGasCat" onchange="pintarGastos()" style="padding:5px 8px;font-size:.76rem">
+              <option value="">Todos los tipos</option>
+              <option value="GASTO_EMPRESA">🏢 Gastos Empresa</option>
+              <option value="PRESTAMO">💵 Préstamos</option>
+              <option value="FALTA_SEPTIMO">🚫 Falta + Séptimo</option>
+              <option value="OTRO_DESC">⚠️ Otros Descuentos</option>
+            </select>
+            <select id="fGasVend" onchange="pintarGastos()" style="padding:5px 8px;font-size:.76rem">
+              <option value="">Todos</option>
+              <option value="CRISTIAN">CRISTIAN</option>
+              <option value="ELEAZAR">ELEAZAR</option>
+              <option value="JORGE">JORGE</option>
+              <option value="JOSE">JOSE</option>
+              <option value="ESTUARDO">ESTUARDO</option>
+            </select>
+          </div>
         </div>
         <div id="listaGastos" style="display:flex;flex-direction:column;gap:8px;max-height:360px;overflow-y:auto"></div>
       </div>
     </section>
     <section id="sCom" class="hide">
+
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
         <button class="sec" type="button" onclick="verTab('ini')" style="padding:7px 12px">← Inicio</button>
         <strong style="color:#F97316;font-size:.98rem">🛒 Compra #<span id="comNum">00000001</span> · FACTIX</strong>
@@ -864,7 +903,19 @@
         q("dropCliPos").classList.add("hide");
       }
     });
-    let gastosList = JSON.parse(localStorage.getItem("factix_gastos") || "[]");
+        let gastosList = JSON.parse(localStorage.getItem("factix_gastos") || "[]");
+
+    const NOM_CAT_GAS = {
+      "GASTO_EMPRESA": "🏢 Gasto Varios",
+      "PRESTAMO": "💵 Préstamo / Adelanto",
+      "FALTA_SEPTIMO": "🚫 Falta (Día + Séptimo)",
+      "OTRO_DESC": "⚠️ Descuento Vendedor"
+    };
+
+    function cambiarCatGasto() {
+      const cat = q("gasCat") ? q("gasCat").value : "GASTO_EMPRESA";
+      if (q("boxGasVend")) q("boxGasVend").classList.toggle("hide", cat === "GASTO_EMPRESA");
+    }
 
     async function cargarGastos() {
       try {
@@ -876,28 +927,31 @@
         }
       } catch (e) {}
       pintarGastos();
+      aplicarDescuentosEnPago();
     }
 
     async function guardarGasto() {
+      const categoria = q("gasCat") ? q("gasCat").value : "GASTO_EMPRESA";
+      const afectado = categoria === "GASTO_EMPRESA" ? "EMPRESA" : (q("gasVendAf") ? q("gasVendAf").value : VEND);
       const nombre = q("gasNom").value.trim();
       const monto = Number(q("gasMon").value) || 0;
       const detalle = q("gasDet").value.trim();
-      const cajaChica = q("gasCaja").checked ? "SI" : "NO";
       const st = q("stGas");
 
       if (!nombre || monto <= 0) {
-        st.innerHTML = `<span class="bad">⚠️ Escribe el concepto y un monto mayor a Q0.00.</span>`;
+        st.innerHTML = `<span class="bad">⚠️ Escribe la razón/concepto y un monto mayor a Q0.00.</span>`;
         return;
       }
 
       const hoy = new Date().toLocaleDateString("es-GT", { timeZone: "America/Guatemala" });
-      const nuevo = { fecha: hoy, vendedor: VEND, nombre, monto, detalle, cajaChica };
+      const nuevo = { fecha: hoy, vendedor: VEND, categoria, afectado, nombre, monto, detalle };
       gastosList.unshift(nuevo);
       localStorage.setItem("factix_gastos", JSON.stringify(gastosList));
       pintarGastos();
+      aplicarDescuentosEnPago();
 
       q("gasNom").value = ""; q("gasMon").value = ""; q("gasDet").value = "";
-      st.innerHTML = `<span class="ok">✅ Gasto registrado (${fmt(monto)}).</span>`;
+      st.innerHTML = `<span class="ok">✅ Registrado: ${NOM_CAT_GAS[categoria] || categoria} (${fmt(monto)}).</span>`;
 
       try {
         await fetch(API, {
@@ -910,23 +964,69 @@
 
     function pintarGastos() {
       if (!q("listaGastos")) return;
-      const vis = ES_CENTRAL ? gastosList : gastosList.filter(g => g.vendedor === VEND);
+      const fCat = q("fGasCat") ? q("fGasCat").value : "";
+      const fVen = q("fGasVend") ? q("fGasVend").value : "";
+      const vis = gastosList.filter(g => {
+        if (fCat && (g.categoria || "GASTO_EMPRESA") !== fCat) return false;
+        if (fVen && (g.afectado || g.vendedor) !== fVen) return false;
+        return true;
+      });
       const suma = vis.reduce((a, b) => a + (Number(b.monto) || 0), 0);
       if (q("cntGas")) q("cntGas").textContent = vis.length;
       if (q("totGasMes")) q("totGasMes").textContent = fmt(suma);
 
-      q("listaGastos").innerHTML = vis.map(g => `
+      q("listaGastos").innerHTML = vis.map(g => {
+        const cat = g.categoria || "GASTO_EMPRESA";
+        const tag = NOM_CAT_GAS[cat] || cat;
+        const af = g.afectado && g.afectado !== "EMPRESA" ? ` · 👤 <strong>${g.afectado}</strong>` : "";
+        return `
         <div style="background:#0B1320;border:1px solid #1E293B;border-radius:10px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:8px">
           <div>
+            <div style="font-size:.7rem;color:#38BDF8;font-weight:700">${tag}${af}</div>
             <div style="font-weight:800;color:#F8FAFC;font-size:.86rem">${g.nombre}</div>
-            <div style="font-size:.74rem;color:#94A3B8">${g.fecha || ""} · ${g.vendedor} ${g.detalle ? "· " + g.detalle : ""}</div>
+            <div style="font-size:.73rem;color:#94A3B8">${g.fecha || ""} ${g.detalle ? "· " + g.detalle : ""}</div>
           </div>
-          <strong style="color:#FB923C;font-size:.95rem;white-space:nowrap">${fmt(g.monto)}</strong>
-        </div>
-      `).join("") || `<div style="text-align:center;color:#64748B;padding:14px">Sin gastos registrados</div>`;
+          <strong style="color:${cat==='GASTO_EMPRESA'?'#FB923C':'#F87171'};font-size:.95rem;white-space:nowrap">-${fmt(g.monto)}</strong>
+        </div>`;
+      }).join("") || `<div style="text-align:center;color:#64748B;padding:14px">Sin movimientos en este filtro</div>`;
     }
 
+    function aplicarDescuentosEnPago() {
+      const misDesc = (gastosList || []).filter(g =>
+        (g.categoria && g.categoria !== "GASTO_EMPRESA") &&
+        String(g.afectado || "").toUpperCase() === VEND
+      );
+      const totDesc = misDesc.reduce((a, b) => a + (Number(b.monto) || 0), 0);
+      if (q("boxDescPago")) q("boxDescPago").classList.toggle("hide", misDesc.length === 0);
+      if (q("totDescVend")) q("totDescVend").textContent = "-" + fmt(totDesc);
+
+      if (q("detDescVend")) {
+        q("detDescVend").innerHTML = misDesc.map(d => `
+          <div style="background:#0B1320;border:1px solid rgba(248,113,113,.3);border-radius:8px;padding:7px 9px;display:flex;justify-content:space-between;align-items:center;font-size:.75rem">
+            <div>
+              <strong style="color:#FCA5A5">${NOM_CAT_GAS[d.categoria] || "Descuento"}:</strong> <span style="color:#F8FAFC">${d.nombre}</span>
+              <div style="color:#94A3B8;font-size:.69rem">${d.fecha || ""} ${d.detalle ? "· " + d.detalle : ""}</div>
+            </div>
+            <strong style="color:#F87171">-${fmt(d.monto)}</strong>
+          </div>
+        `).join("");
+      }
+
+      const elTot = q("pTotalMes");
+      if (elTot) {
+        const valActual = Number(elTot.textContent.replace(/[^0-9.-]/g, "")) || 0;
+        if (!elTot.dataset.bruto || valActual > Number(elTot.dataset.bruto)) {
+          elTot.dataset.bruto = String(valActual);
+        }
+        const bruto = Number(elTot.dataset.bruto) || 0;
+        if (bruto > 0 && totDesc > 0) elTot.textContent = fmt(Math.max(0, bruto - totDesc));
+      }
+    }
+
+    setInterval(aplicarDescuentosEnPago, 2000);
     cargarGastos();
+
+
     let comprasList = JSON.parse(localStorage.getItem("factix_compras") || "[]");
 
     function actualizarNumCompra() {
