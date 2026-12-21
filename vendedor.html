@@ -525,30 +525,28 @@
         <div id="listaClientes" style="display:flex;flex-direction:column;gap:8px;max-height:380px;overflow-y:auto"></div>
       </div>
     </section>
-        <section id="sGas" class="hide">
+            <section id="sGas" class="hide">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
         <button class="sec" type="button" onclick="verTab('ini')" style="padding:7px 12px">← Inicio</button>
-        <strong style="color:#FB923C;font-size:.98rem">💸 Gastos, Préstamos y Descuentos</strong>
+        <strong style="color:#FB923C;font-size:.98rem">💸 Préstamos y Descuentos Personal</strong>
       </div>
 
-            <div class="box" style="padding:14px">
+      <div class="box" style="padding:14px">
         <div class="grid" style="margin-bottom:10px">
           <div>
             <label>Tipo de Movimiento *</label>
             <select id="gasCat" onchange="cambiarCatGasto()">
-              <option value="GASTO_EMPRESA">🏢 Gasto Varios (Empresa)</option>
               <option value="PRESTAMO">💵 Préstamo / Adelanto</option>
               <option value="FALTA_1DIA">📅 Falta 1 Día</option>
-                            <option value="FALTA_2DIAS">📆 Falta 2 Días</option>
-              <option value="FALTA_3DIAS">🗓️ Falta 3 Días</option>
-
+              <option value="FALTA_2DIAS">📅 Falta 2 Días</option>
+              <option value="FALTA_3DIAS">📆 Falta 3 Días</option>
               <option value="FALTA_SEPTIMO">🚫 Falta (Día + Séptimo)</option>
               <option value="OTRO_DESC">⚠️ Otro Descuento</option>
             </select>
           </div>
-          <div id="boxGasVend" class="hide">
+          <div id="boxGasVend">
             <label>Vendedor Afectado *</label>
-            <select id="gasVendAf">
+            <select id="gasVendAf" onchange="cambiarCatGasto()">
               <option value="CRISTIAN">CRISTIAN</option>
               <option value="ELEAZAR">ELEAZAR</option>
               <option value="JORGE">JORGE</option>
@@ -556,39 +554,34 @@
               <option value="ESTUARDO">ESTUARDO</option>
             </select>
           </div>
-          <div id="boxGasQuin" class="hide">
+          <div id="boxGasQuin">
             <label>Descontar en *</label>
             <select id="gasQuin">
               <option value="Q1">1er Pago (Quincena 1)</option>
               <option value="Q2">2do Pago (Quincena 2)</option>
             </select>
           </div>
-          <div><label>Razón / Concepto *</label><input id="gasNom" placeholder="Ej. Falta lunes, Para pasajes..." /></div>
-          <div><label>Monto Total (Q) *</label><input id="gasMon" type="number" step="0.01" inputmode="decimal" placeholder="Ej. 120.00" /></div>
+          <div><label>Razón / Concepto *</label><input id="gasNom" placeholder="Ej. Falta 1 día (CRISTIAN)" /></div>
+          <div><label>Monto Total (Q) *</label><input id="gasMon" type="number" step="0.01" placeholder="0.00" /></div>
         </div>
-
-        <button class="pri" type="button" onclick="guardarGasto()" style="width:100%;padding:12px;font-size:.92rem">💾 Registrar Movimiento</button>
+        <button class="pri" type="button" onclick="guardarGasto()" style="width:100%;padding:11px">💾 Guardar Descuento / Préstamo</button>
         <div id="stGas" style="margin-top:6px;font-size:.8rem"></div>
       </div>
 
-
-
       <div class="box" style="padding:14px">
         <div class="top" style="margin-bottom:8px;flex-wrap:wrap;gap:6px">
-          <strong style="color:#4ADE80">📋 Historial (<span id="cntGas">0</span>) · Total: <span id="totGasMes" style="color:#FB923C">Q0.00</span></strong>
+          <strong style="color:#4ADE80">📋 Historial (<span id="cntGas">0</span>) · Total: <span id="totGas">Q0.00</span></strong>
           <div style="display:flex;gap:6px">
-            <select id="fGasCat" onchange="pintarGastos()" style="padding:5px 8px;font-size:.76rem">
+            <select id="fGasCat" onchange="pintarGastos()" style="padding:5px 8px;font-size:.78rem">
               <option value="">Todos los tipos</option>
-              <option value="GASTO_EMPRESA">🏢 Gastos Empresa</option>
               <option value="PRESTAMO">💵 Préstamos</option>
-                            <option value="FALTA_1DIA">📅 Falta 1 Día</option>
-              <option value="FALTA_2DIAS">📆 Falta 2 Días</option>
-              <option value="FALTA_3DIAS">🗓️ Falta 3 Días</option>
-
+              <option value="FALTA_1DIA">📅 Falta 1 Día</option>
+              <option value="FALTA_2DIAS">📅 Falta 2 Días</option>
+              <option value="FALTA_3DIAS">📆 Falta 3 Días</option>
               <option value="FALTA_SEPTIMO">🚫 Falta + Séptimo</option>
               <option value="OTRO_DESC">⚠️ Otros Descuentos</option>
             </select>
-            <select id="fGasVend" onchange="pintarGastos()" style="padding:5px 8px;font-size:.76rem">
+            <select id="fGasVend" onchange="pintarGastos()" style="padding:5px 8px;font-size:.78rem">
               <option value="">Todos</option>
               <option value="CRISTIAN">CRISTIAN</option>
               <option value="ELEAZAR">ELEAZAR</option>
@@ -601,21 +594,32 @@
         <div id="listaGastos" style="display:flex;flex-direction:column;gap:8px;max-height:360px;overflow-y:auto"></div>
       </div>
     </section>
-    <section id="sCom" class="hide">
 
+    <section id="sCom" class="hide">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
         <button class="sec" type="button" onclick="verTab('ini')" style="padding:7px 12px">← Inicio</button>
-        <strong style="color:#F97316;font-size:.98rem">🛒 Compra #<span id="comNum">00000001</span> · FACTIX</strong>
+        <strong style="color:#F97316;font-size:.98rem">🛒 Compras y Gastos Empresa #<span id="comNum">00000001</span></strong>
       </div>
 
       <div class="box" style="padding:14px">
-        <div style="font-size:.74rem;font-weight:800;color:#38BDF8;letter-spacing:.6px;margin-bottom:8px">EMISOR / PROVEEDOR</div>
+        <div style="font-size:.74rem;font-weight:800;color:#38BDF8;letter-spacing:.6px;margin-bottom:8px">1. PROVEEDOR O GASTO DE EMPRESA</div>
         <div class="grid" style="margin-bottom:10px">
-          <div><label>Proveedor *</label><input id="comProv" placeholder="Nombre del proveedor o distribuidor..." /></div>
-          <div><label>NIT Proveedor (o CF)</label><input id="comNit" placeholder="Ej. 1234567-8 o CF" /></div>
+          <div>
+            <label>Proveedor / Categoría *</label>
+            <select id="comProvSel" onchange="toggleOtroProv()">
+              <option value="EL PACIFICO">🏭 EL PACÍFICO</option>
+              <option value="DIOS ES FIEL">🏭 DIOS ES FIEL</option>
+              <option value="DOÑA TERE">🏭 DOÑA TERE</option>
+              <option value="RUBY">🏭 RUBY</option>
+              <option value="GASTOS DE EMPRESA">🏢 GASTOS DE EMPRESA</option>
+              <option value="OTROS">📦 OTROS PROVEEDORES</option>
+            </select>
+          </div>
+          <div id="boxOtroProv" class="hide"><label>Nombre Proveedor *</label><input id="comProv" placeholder="Escribir proveedor..." /></div>
+          <div><label>NIT Proveedor (o CF)</label><input id="comNit" placeholder="Ej. 123456-7 o CF" value="CF" /></div>
         </div>
 
-        <div style="font-size:.74rem;font-weight:800;color:#38BDF8;letter-spacing:.6px;margin-bottom:8px">DATOS DEL DOCUMENTO Y PAGO</div>
+        <div style="font-size:.74rem;font-weight:800;color:#38BDF8;letter-spacing:.6px;margin-bottom:8px">2. COMPROBANTE Y MONTO</div>
         <div class="grid" style="margin-bottom:10px">
           <div>
             <label>Tipo Comprobante</label>
@@ -633,23 +637,55 @@
               <option value="Transferencia">Transferencia</option>
             </select>
           </div>
-          <div><label>No. Factura / Serie (Opcional)</label><input id="comRef" placeholder="Ej. DTE-12345" /></div>
-          <div><label>Total Compra (Q) *</label><input id="comTot" type="number" step="0.01" inputmode="decimal" placeholder="Ej. 1250.00" /></div>
-          <div style="grid-column:span 2"><label>Artículos / Descripción de Compra *</label><input id="comDet" placeholder="Ej. 20 cajas bebida energética, 10 fardos agua..." /></div>
+          <div><label>No. Factura / Serie (Opcional)</label><input id="comRef" placeholder="Ej. A-1024" /></div>
+          <div><label>Total (Q) *</label><input id="comTot" type="number" step="0.01" placeholder="0.00" /></div>
+          <div style="grid-column:span 2"><label>Artículos / Detalle del Gasto *</label><input id="comDet" placeholder="Ej. Mercadería surtida / Combustible / Flete" /></div>
         </div>
 
-        <button class="pri" type="button" onclick="guardarCompra()" style="width:100%;padding:12px;font-size:.92rem">💾 Registrar Compra</button>
+        <button class="pri" type="button" onclick="guardarCompra()" style="width:100%;padding:11px">💾 Guardar Compra / Gasto</button>
         <div id="stCom" style="margin-top:6px;font-size:.8rem"></div>
       </div>
 
-      <div class="box" style="padding:14px">
-        <div class="top" style="margin-bottom:8px">
-          <strong style="color:#4ADE80">📋 Listado de Compras (<span id="cntCom">0</span>)</strong>
-          <input id="qCom" placeholder="Buscar proveedor, # doc o artículo..." oninput="pintarCompras()" style="max-width:230px;padding:6px 9px;font-size:.8rem" />
+      <!-- Consolidado por Fecha -->
+      <div class="box" style="padding:14px;border-color:#0284C7">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <strong style="color:#38BDF8;font-size:.88rem">📅 Consolidado por Fecha</strong>
+          <strong id="totConsolidadoCom" style="color:#FACC15;font-size:.92rem">Q0.00</strong>
         </div>
-        <div id="listaCompras" style="display:flex;flex-direction:column;gap:8px;max-height:360px;overflow-y:auto"></div>
+        <div style="overflow-x:auto;max-height:210px;overflow-y:auto">
+          <table>
+            <thead>
+              <tr style="background:#0B1320;color:#94A3B8">
+                <th>Fecha</th>
+                <th>Proveedores</th>
+                <th>Gastos Emp.</th>
+                <th>Total Día</th>
+              </tr>
+            </thead>
+            <tbody id="tbConsolidadoCom"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Filtros Separados y Listado Detallado -->
+      <div class="box" style="padding:14px">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px" id="filtrosComProv">
+          <button type="button" class="pri" onclick="setFiltroCom('', this)" style="padding:5px 9px;font-size:.74rem">Todos</button>
+          <button type="button" class="sec" onclick="setFiltroCom('EL PACIFICO', this)" style="padding:5px 9px;font-size:.74rem">El Pacífico</button>
+          <button type="button" class="sec" onclick="setFiltroCom('DIOS ES FIEL', this)" style="padding:5px 9px;font-size:.74rem">Dios es Fiel</button>
+          <button type="button" class="sec" onclick="setFiltroCom('DOÑA TERE', this)" style="padding:5px 9px;font-size:.74rem">Doña Tere</button>
+          <button type="button" class="sec" onclick="setFiltroCom('RUBY', this)" style="padding:5px 9px;font-size:.74rem">Ruby</button>
+          <button type="button" class="sec" onclick="setFiltroCom('GASTOS DE EMPRESA', this)" style="padding:5px 9px;font-size:.74rem">Gastos Empresa</button>
+          <button type="button" class="sec" onclick="setFiltroCom('OTROS', this)" style="padding:5px 9px;font-size:.74rem">Otros</button>
+        </div>
+        <div class="top" style="margin-bottom:8px">
+          <strong style="color:#4ADE80">📋 Detalle (<span id="cntCom">0</span>) · <span id="subComFiltro">Q0.00</span></strong>
+          <input id="qCom" placeholder="Buscar factura o detalle..." oninput="pintarCompras()" style="max-width:190px;padding:6px 9px;font-size:.78rem" />
+        </div>
+        <div id="listaCompras" style="display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto"></div>
       </div>
     </section>
+
     <section id="sDes" class="hide">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
         <button class="sec" type="button" onclick="verTab('ini')" style="padding:7px 12px">← Inicio</button>
@@ -1204,9 +1240,56 @@ const bQ2 = leerBruto(q("pQuincena2"));
       pintarCompras();
     }
 
+        let filtroProvCom = "";
+    const PROVS_FIJOS_COM = ["EL PACIFICO", "DIOS ES FIEL", "DOÑA TERE", "RUBY", "GASTOS DE EMPRESA"];
+
+    function toggleOtroProv() {
+      const sel = q("comProvSel")?.value || "";
+      if (q("boxOtroProv")) q("boxOtroProv").classList.toggle("hide", sel !== "OTROS");
+    }
+
+    function setFiltroCom(prov, btn) {
+      filtroProvCom = prov;
+      document.querySelectorAll("#filtrosComProv button").forEach(b => {
+        b.className = (b === btn) ? "pri" : "sec";
+      });
+      pintarCompras();
+    }
+
+    function pintarConsolidadoCompras() {
+      const tb = q("tbConsolidadoCom");
+      if (!tb) return;
+      const porFecha = {};
+      let granTotal = 0;
+
+      (comprasList || []).forEach(c => {
+        const f = String(c.fecha || "Sin fecha").split(" ")[0];
+        const m = Number(c.total || 0);
+        const esGasto = String(c.proveedor || "").toUpperCase() === "GASTOS DE EMPRESA";
+        if (!porFecha[f]) porFecha[f] = { prov: 0, gasto: 0, tot: 0 };
+        if (esGasto) porFecha[f].gasto += m;
+        else porFecha[f].prov += m;
+        porFecha[f].tot += m;
+        granTotal += m;
+      });
+
+      if (q("totConsolidadoCom")) q("totConsolidadoCom").textContent = "Q" + granTotal.toFixed(2);
+      const fechas = Object.keys(porFecha);
+      tb.innerHTML = fechas.length ? fechas.map(f => `
+        <tr>
+          <td style="font-weight:700;color:#F8FAFC">${f}</td>
+          <td style="color:#38BDF8">Q${porFecha[f].prov.toFixed(2)}</td>
+          <td style="color:#FB923C">Q${porFecha[f].gasto.toFixed(2)}</td>
+          <td style="font-weight:800;color:#4ADE80">Q${porFecha[f].tot.toFixed(2)}</td>
+        </tr>`).join("") : `<tr><td colspan="4" style="color:#64748B;text-align:center">Sin registros aún</td></tr>`;
+    }
+
     async function guardarCompra() {
       const num = String(comprasList.length + 1).padStart(8, "0");
-      const proveedor = q("comProv").value.trim();
+      const selP = q("comProvSel") ? q("comProvSel").value : "";
+      const proveedor = (selP === "OTROS")
+        ? (q("comProv").value.trim().toUpperCase() || "")
+        : selP;
       const nit = (q("comNit").value.trim() || "CF").toUpperCase();
       const doc = q("comDoc").value;
       const pago = q("comPago").value;
@@ -1216,49 +1299,62 @@ const bQ2 = leerBruto(q("pQuincena2"));
       const st = q("stCom");
 
       if (!proveedor || total <= 0 || !detalle) {
-        st.innerHTML = `<span class="bad">⚠️ Completa Proveedor, Artículos y Total mayor a Q0.00.</span>`;
+        st.innerHTML = `<span class="bad">⚠️ Completa Proveedor, Total y Detalle.</span>`;
         return;
       }
 
-      const hoy = new Date().toLocaleDateString("es-GT", { timeZone: "America/Guatemala" });
-      const nuevo = { num, fecha: hoy, vendedor: VEND, proveedor, nit, doc, pago, ref, total, detalle };
+      const hoy = new Date().toLocaleDateString("es-GT", { day: "2-digit", month: "2-digit", year: "numeric" });
+      const nuevo = { numero: num, num, fecha: hoy, vendedor: VEND, proveedor, nit, comprobante: doc, doc, pago, referencia: ref, ref, total, detalle };
       comprasList.unshift(nuevo);
       localStorage.setItem("factix_compras", JSON.stringify(comprasList));
       actualizarNumCompra();
       pintarCompras();
 
-      q("comProv").value = ""; q("comNit").value = ""; q("comRef").value = ""; q("comTot").value = ""; q("comDet").value = "";
-      st.innerHTML = `<span class="ok">✅ Compra #${num} registrada (${fmt(total)}).</span>`;
+      if (q("comProv")) q("comProv").value = "";
+      q("comNit").value = "CF";
+      q("comRef").value = "";
+      q("comTot").value = "";
+      q("comDet").value = "";
+      st.innerHTML = `<span class="ok">✅ Registro #${num} guardado (${proveedor}).</span>`;
 
       try {
         await fetch(API, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ accion: "guardar_compra", ...nuevo })
+          body: JSON.stringify({ accion: "guardar_compra", action: "guardar_compra", ...nuevo })
         });
       } catch (e) {}
     }
 
     function pintarCompras() {
+      pintarConsolidadoCompras();
       if (!q("listaCompras")) return;
       const f = norm((q("qCom") && q("qCom").value) || "");
-      const vis = comprasList.filter(c => !f || norm(`${c.num} ${c.proveedor} ${c.nit} ${c.doc} ${c.detalle} ${c.fecha}`).includes(f));
-      if (q("cntCom")) q("cntCom").textContent = vis.length;
+      const lista = comprasList.filter(c => {
+        const provUp = String(c.proveedor || "").toUpperCase();
+        if (filtroProvCom === "OTROS") {
+          if (PROVS_FIJOS_COM.includes(provUp)) return false;
+        } else if (filtroProvCom && provUp !== filtroProvCom) {
+          return false;
+        }
+        return !f || norm(c.proveedor + " " + (c.ref || c.referencia || "") + " " + c.detalle + " " + (c.num || c.numero || "")).includes(f);
+      });
 
-      q("listaCompras").innerHTML = vis.map(c => `
+      const sub = lista.reduce((a, b) => a + Number(b.total || 0), 0);
+      if (q("cntCom")) q("cntCom").textContent = lista.length;
+      if (q("subComFiltro")) q("subComFiltro").textContent = "Q" + sub.toFixed(2);
+
+      q("listaCompras").innerHTML = lista.length ? lista.map(c => `
         <div style="background:#0B1320;border:1px solid #1E293B;border-radius:10px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:8px">
           <div>
-            <div style="font-weight:800;color:#F8FAFC;font-size:.86rem"><span style="color:#38BDF8">#${c.num}</span> · ${c.proveedor}</div>
-            <div style="font-size:.74rem;color:#94A3B8">${c.doc} · ${c.pago} ${c.ref ? "· Ref: " + c.ref : ""}</div>
-            <div style="font-size:.73rem;color:#cbd5e1;margin-top:2px">${c.detalle}</div>
+            <div style="font-size:.72rem;color:#38BDF8;font-weight:700">#${c.num || c.numero || ""} · ${c.fecha} · ${c.pago}</div>
+            <div style="font-weight:800;color:#F8FAFC;font-size:.88rem">${c.proveedor} <span style="color:#94A3B8;font-weight:400;font-size:.76rem">(NIT: ${c.nit || "CF"})</span></div>
+            <div style="font-size:.76rem;color:#CBD5E1">${c.detalle} ${c.ref || c.referencia ? "· Doc: " + (c.ref || c.referencia) : ""}</div>
           </div>
-          <div style="text-align:right">
-            <strong style="color:#4ADE80;font-size:.95rem;display:block">${fmt(c.total)}</strong>
-            <small style="color:#64748B;font-size:.7rem">${c.fecha || ""}</small>
-          </div>
-        </div>
-      `).join("") || `<div style="text-align:center;color:#64748B;padding:14px">Sin comprobantes de compra</div>`;
+          <strong style="color:#4ADE80;font-size:.98rem;white-space:nowrap">Q${Number(c.total || 0).toFixed(2)}</strong>
+        </div>`).join("") : `<div style="text-align:center;color:#64748B;padding:12px">Sin registros en este filtro</div>`;
     }
+
 
     cargarCompras();
 
