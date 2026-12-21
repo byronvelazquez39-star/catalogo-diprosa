@@ -1138,22 +1138,21 @@
         });
       } catch (e) {}
     }
-        function abrirGastosVend(vend) {
+            function abrirGastosVend(vend) {
       document.getElementById("overlay").click();
       verTab("gas");
-      const selTop = document.querySelector("#sGas select[id*='Afec'], #sGas select[id*='Vend']:not(#fGasVend)");
-      if (selTop) {
-        selTop.value = vend;
-        if (selTop.parentElement) selTop.parentElement.classList.add("hide");
-      }
+      if (q("boxGasVend")) q("boxGasVend").classList.add("hide");
+      if (q("gasVendAf")) q("gasVendAf").value = vend;
       if (q("fGasVend")) {
         q("fGasVend").value = vend;
         q("fGasVend").classList.add("hide");
       }
       const tit = document.querySelector("#sGas strong");
       if (tit) tit.textContent = "💸 Préstamos y Descuentos · " + vend;
+      if (q("stGas")) q("stGas").innerHTML = "";
       pintarGastos();
     }
+
 
 
     function pintarGastos() {
