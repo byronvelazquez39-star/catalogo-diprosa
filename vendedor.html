@@ -283,13 +283,23 @@
           </div>
         </div>
         <div id="pDetalleDesc" style="margin-top:8px;font-size:.74rem;color:#94A3B8">Déficit corte: Q0.00 · 0 días desc.</div>
-                          <div id="boxDescPago" class="hide" style="margin-top:10px;padding-top:10px;border-top:1px dashed #334155">
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:.8rem">
-            <span style="color:#FCA5A5;font-weight:700">🔻 Préstamos y Descuentos: <strong id="totDescVend">Q0.00</strong></span>
-            <button type="button" class="sec" onclick="q('detDescVend').classList.toggle('hide')" style="padding:4px 8px;font-size:.72rem">🔍 Ver detalle</button>
+                                  <div id="boxDescPago" style="margin-top:10px;padding-top:10px;border-top:1px dashed #334155">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:.8rem">
+            <span style="color:#FCA5A5;font-weight:700">🔻 Préstamos / Desc.: <strong id="totDescVend">Q0.00</strong></span>
+            <div style="display:flex;gap:5px;align-items:center">
+              <select id="selDescVendIni" class="hide" onchange="aplicarDescuentosEnPago()" style="padding:3px 6px;font-size:.72rem">
+                <option value="ESTUARDO">ESTUARDO</option>
+                <option value="CRISTIAN">CRISTIAN</option>
+                <option value="ELEAZAR">ELEAZAR</option>
+                <option value="JORGE">JORGE</option>
+                <option value="JOSE">JOSE</option>
+              </select>
+              <button type="button" class="sec" onclick="q('detDescVend').classList.toggle('hide')" style="padding:4px 8px;font-size:.72rem">🔍 Ver detalle</button>
+            </div>
           </div>
           <div id="detDescVend" class="hide" style="margin-top:8px;display:flex;flex-direction:column;gap:5px"></div>
         </div>
+
 
       </div>
 
@@ -991,17 +1001,19 @@
       }).join("") || `<div style="text-align:center;color:#64748B;padding:14px">Sin movimientos en este filtro</div>`;
     }
 
-    function aplicarDescuentosEnPago() {
+        function aplicarDescuentosEnPago() {
+      if (ES_CENTRAL && q("selDescVendIni")) q("selDescVendIni").classList.remove("hide");
+      const vendObj = (ES_CENTRAL && q("selDescVendIni")) ? q("selDescVendIni").value : VEND;
+
       const misDesc = (gastosList || []).filter(g =>
         (g.categoria && g.categoria !== "GASTO_EMPRESA") &&
-        String(g.afectado || "").toUpperCase() === VEND
+        String(g.afectado || "").toUpperCase() === vendObj
       );
       const totDesc = misDesc.reduce((a, b) => a + (Number(b.monto) || 0), 0);
-      if (q("boxDescPago")) q("boxDescPago").classList.toggle("hide", misDesc.length === 0);
-      if (q("totDescVend")) q("totDescVend").textContent = "-" + fmt(totDesc);
+      if (q("totDescVend")) q("totDescVend").textContent = totDesc > 0 ? "-" + fmt(totDesc) : "Q0.00";
 
       if (q("detDescVend")) {
-        q("detDescVend").innerHTML = misDesc.map(d => `
+        q("detDescVend").innerHTML = misDesc.length ? misDesc.map(d => `
           <div style="background:#0B1320;border:1px solid rgba(248,113,113,.3);border-radius:8px;padding:7px 9px;display:flex;justify-content:space-between;align-items:center;font-size:.75rem">
             <div>
               <strong style="color:#FCA5A5">${NOM_CAT_GAS[d.categoria] || "Descuento"}:</strong> <span style="color:#F8FAFC">${d.nombre}</span>
@@ -1009,19 +1021,20 @@
             </div>
             <strong style="color:#F87171">-${fmt(d.monto)}</strong>
           </div>
-        `).join("");
+        `).join("") : `<div style="font-size:.74rem;color:#94A3B8;padding:4px 0">✅ ${vendObj} sin préstamos ni descuentos registrados.</div>`;
       }
 
       const elTot = q("pTotalMes");
-      if (elTot) {
+      if (elTot && vendObj === VEND) {
         const valActual = Number(elTot.textContent.replace(/[^0-9.-]/g, "")) || 0;
         if (!elTot.dataset.bruto || valActual > Number(elTot.dataset.bruto)) {
           elTot.dataset.bruto = String(valActual);
         }
         const bruto = Number(elTot.dataset.bruto) || 0;
-        if (bruto > 0 && totDesc > 0) elTot.textContent = fmt(Math.max(0, bruto - totDesc));
+        if (bruto > 0) elTot.textContent = fmt(Math.max(0, bruto - totDesc));
       }
     }
+
 
     setInterval(aplicarDescuentosEnPago, 2000);
     cargarGastos();
