@@ -569,7 +569,8 @@
           </div>
           <div id="boxGasQuin">
             <label>Descontar en *</label>
-            <select id="gasQuin">
+                        <select id="gasQuin" onchange="pintarGastos()">
+
               <option value="Q1">1er Pago (Quincena 1)</option>
               <option value="Q2">2do Pago (Quincena 2)</option>
             </select>
@@ -1157,13 +1158,16 @@
 
     function pintarGastos() {
       if (!q("listaGastos")) return;
-      const fCat = q("fGasCat") ? q("fGasCat").value : "";
-      const fVen = q("fGasVend") ? q("fGasVend").value : "";
-      const vis = gastosList.map((g, idx) => ({ ...g, _idx: idx })).filter(g => {
-        if (fCat && (g.categoria || "GASTO_EMPRESA") !== fCat) return false;
-        if (fVen && (g.afectado || g.vendedor) !== fVen) return false;
-        return true;
-      });
+          const fCat = q("fGasCat") ? q("fGasCat").value : "";
+    const fVen = q("fGasVend") ? q("fGasVend").value : "";
+    const fQuin = q("gasQuin") ? q("gasQuin").value : "";
+    const vis = gastosList.map((g, idx) => ({ ...g, _idx: idx })).filter(g => {
+      if (fCat && (g.categoria || "GASTO_EMPRESA") !== fCat) return false;
+      if (fVen && (g.afectado || g.vendedor) !== fVen) return false;
+      if (fQuin && g.quincena && g.quincena !== fQuin) return false;
+      return true;
+    });
+
       const suma = vis.reduce((a, b) => a + (Number(b.monto) || 0), 0);
       if (q("cntGas")) q("cntGas").textContent = vis.length;
       if (q("totGasMes")) q("totGasMes").textContent = fmt(suma);
