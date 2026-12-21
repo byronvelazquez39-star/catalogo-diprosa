@@ -963,18 +963,31 @@
       "OTRO_DESC": "⚠️ Otro Descuento"
     };
 
-    const SUELDO_BASE_VEND = {
+        const SUELDO_BASE_VEND = {
       "ESTUARDO": 3600,
-      "CRISTIAN": 3600,
-      "ELEAZAR": 3600,
-      "JORGE": 3600,
-      "JOSE": 3600
+      "CRISTIAN": 3000,
+      "ELEAZAR": 3000,
+      "JORGE": 3000,
+      "JOSE": 3000
     };
 
+    function obtenerSueldoVendedor(nombreVend) {
+      const v = String(nombreVend || "").toUpperCase().trim();
+      if (typeof CONF_VEND !== "undefined" && CONF_VEND[v] && CONF_VEND[v].sueldo) {
+        return Number(CONF_VEND[v].sueldo);
+      }
+      return Number(SUELDO_BASE_VEND[v]) || 3000;
+    }
+
     function calcularMontoFaltaAuto() {
-      const cat = q("gasCat") ? q("gasCat").value : "GASTO_EMPRESA";
-      const vend = q("gasVendAf") ? q("gasVendAf").value : "ESTUARDO";
-      const sueldo = Number(SUELDO_BASE_VEND[vend]) || 3600;
+      const elCat = document.querySelector("#sGas #gasCat") || q("gasCat");
+      const elVen = document.querySelector("#sGas #gasVendAf") || q("gasVendAf");
+      const elMon = document.querySelector("#sGas #gasMon") || q("gasMon");
+      const elNom = document.querySelector("#sGas #gasNom") || q("gasNom");
+
+      const cat = elCat ? elCat.value : "GASTO_EMPRESA";
+      const vend = elVen ? elVen.value : "ESTUARDO";
+      const sueldo = obtenerSueldoVendedor(vend);
       const valorDia = +(sueldo / 30).toFixed(2);
 
       const diasMap = {
@@ -985,23 +998,22 @@
       };
 
       if (diasMap[cat]) {
-        if (q("gasMon")) q("gasMon").value = (valorDia * diasMap[cat].mult).toFixed(2);
-        if (q("gasNom")) q("gasNom").value = diasMap[cat].txt;
-            } else {
-        if (q("gasMon")) q("gasMon").value = "";
-        if (q("gasNom")) q("gasNom").value = "";
+        if (elMon) elMon.value = (valorDia * diasMap[cat].mult).toFixed(2);
+        if (elNom) elNom.value = diasMap[cat].txt;
+      } else {
+        if (elMon) elMon.value = "";
+        if (elNom) elNom.value = "";
       }
-
     }
 
     function cambiarCatGasto() {
-      const cat = q("gasCat") ? q("gasCat").value : "GASTO_EMPRESA";
+      const elCat = document.querySelector("#sGas #gasCat") || q("gasCat");
+      const cat = elCat ? elCat.value : "GASTO_EMPRESA";
       const esDesc = cat !== "GASTO_EMPRESA";
       if (q("boxGasVend")) q("boxGasVend").classList.toggle("hide", !esDesc);
       if (q("boxGasQuin")) q("boxGasQuin").classList.toggle("hide", !esDesc);
       calcularMontoFaltaAuto();
     }
-
 
     async function cargarGastos() {
       try {
@@ -1017,12 +1029,18 @@
     }
 
     async function guardarGasto() {
-      const categoria = q("gasCat") ? q("gasCat").value : "GASTO_EMPRESA";
+      const elCat = document.querySelector("#sGas #gasCat") || q("gasCat");
+      const elVen = document.querySelector("#sGas #gasVendAf") || q("gasVendAf");
+      const elQui = document.querySelector("#sGas #gasQuin") || q("gasQuin");
+      const elNom = document.querySelector("#sGas #gasNom") || q("gasNom");
+      const elMon = document.querySelector("#sGas #gasMon") || q("gasMon");
+
+      const categoria = elCat ? elCat.value : "GASTO_EMPRESA";
       const esDesc = categoria !== "GASTO_EMPRESA";
-      const afectado = !esDesc ? "EMPRESA" : (q("gasVendAf") ? q("gasVendAf").value : VEND);
-      const quincena = !esDesc ? "" : (q("gasQuin") ? q("gasQuin").value : "Q1");
-      const nombre = q("gasNom").value.trim();
-      const monto = Number(q("gasMon").value) || 0;
+      const afectado = !esDesc ? "EMPRESA" : (elVen ? elVen.value : VEND);
+      const quincena = !esDesc ? "" : (elQui ? elQui.value : "Q1");
+      const nombre = elNom ? elNom.value.trim() : "";
+      const monto = elMon ? (Number(elMon.value) || 0) : 0;
       const st = q("stGas");
 
       if (!nombre || monto <= 0) {
@@ -1039,8 +1057,9 @@
       aplicarDescuentosEnPago();
       pintarPantallaDescuentos();
 
-      q("gasNom").value = ""; q("gasMon").value = "";
-      st.innerHTML = `<span class="ok">✅ Registrado: ${NOM_CAT_GAS[categoria] || categoria} (${fmt(monto)}).</span>`;
+      if (elNom) elNom.value = "";
+      if (elMon) elMon.value = "";
+      st.innerHTML = `<span class="ok">✅ Registrado para ${afectado}: ${NOM_CAT_GAS[categoria] || categoria} (${fmt(monto)}).</span>`;
 
       try {
         await fetch(API, {
@@ -1050,6 +1069,7 @@
         });
       } catch (e) {}
     }
+
 
     async function eliminarDescuento(idx) {
       if (!ES_CENTRAL) return;
