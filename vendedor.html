@@ -98,7 +98,8 @@
         <button class="nav-item" type="button" onclick="verTab('tick');document.getElementById('overlay').click()"><span>🧾 Historial de Tickets</span><span>›</span></button>
         <button class="nav-item" type="button" onclick="compartir15();document.getElementById('overlay').click()"><span>📲 Compartir Catálogo 15m</span><span>›</span></button>
         <button class="nav-item" type="button" onclick="verTab('cli');document.getElementById('overlay').click()"><span>👥 Clientes (Crear / Lista)</span><span>›</span></button>
-        <button class="nav-item" type="button" onclick="verTab('des');document.getElementById('overlay').click()"><span>🔍 Ver Descuentos / Préstamos</span><span>›</span></button>
+                <button id="navDes" class="nav-item" type="button" onclick="verTab('des');document.getElementById('overlay').click()"><span>🔍 Ver Descuentos / Préstamos</span><span>›</span></button>
+
 
                         <div id="navGas" class="hide">
                     <button class="nav-item" type="button" onclick="q('subGasVend').classList.toggle('hide')"><span>💸 Descuentos (Central)</span><span>▾</span></button>
@@ -113,7 +114,18 @@
         </div>
 
 
-        <button id="navCom" class="nav-item hide" type="button" onclick="verTab('com');document.getElementById('overlay').click()"><span>🛒 Compras (Central)</span><span>›</span></button>
+                <div id="navCom" class="hide">
+          <button class="nav-item" type="button" onclick="q('subComProv').classList.toggle('hide')"><span>🛒 Compras (Central)</span><span>▾</span></button>
+          <div id="subComProv" class="hide" style="padding-left:14px;border-left:2px solid #38BDF8;margin:2px 0 6px 10px">
+            <button class="nav-item" type="button" style="padding:8px;font-size:.84rem" onclick="abrirComprasProv('EL PACIFICO')"><span>🏭 EL PACÍFICO</span><span>›</span></button>
+            <button class="nav-item" type="button" style="padding:8px;font-size:.84rem" onclick="abrirComprasProv('DIOS ES FIEL')"><span>🏭 DIOS ES FIEL</span><span>›</span></button>
+            <button class="nav-item" type="button" style="padding:8px;font-size:.84rem" onclick="abrirComprasProv('DOÑA TERE')"><span>🏭 DOÑA TERE</span><span>›</span></button>
+            <button class="nav-item" type="button" style="padding:8px;font-size:.84rem" onclick="abrirComprasProv('RUBY')"><span>🏭 RUBY</span><span>›</span></button>
+            <button class="nav-item" type="button" style="padding:8px;font-size:.84rem" onclick="abrirComprasProv('GASTOS DE EMPRESA')"><span>🏢 GASTOS DE EMPRESA</span><span>›</span></button>
+            <button class="nav-item" type="button" style="padding:8px;font-size:.84rem" onclick="abrirComprasProv('OTROS')"><span>📦 OTROS</span><span>›</span></button>
+          </div>
+        </div>
+
 
 
     <div class="nav-group">Administración y Sistema</div>
@@ -799,6 +811,8 @@
       q("bRep").classList.remove("hide");
       q("boxAsig").classList.remove("hide");
       if (q("panelCentralEquipo")) q("panelCentralEquipo").classList.remove("hide");
+                          if (q("navDes")) q("navDes").classList.add("hide");
+
     }
 
 
@@ -1276,6 +1290,21 @@ const bQ2 = leerBruto(q("pQuincena2"));
         }
       } catch (e) {}
       actualizarNumCompra();
+      pintarCompras();
+    }
+    function abrirComprasProv(prov) {
+      document.getElementById("overlay").click();
+      verTab("com");
+      if (q("comProvSel")) {
+        q("comProvSel").value = prov;
+        if (q("comProvSel").parentElement) q("comProvSel").parentElement.classList.add("hide");
+      }
+      toggleOtroProv();
+      filtroProvCom = prov;
+      if (q("filtrosComProv")) q("filtrosComProv").classList.add("hide");
+      const tit = document.querySelector("#sCom strong");
+      if (tit) tit.textContent = "🛒 Compras y Gastos · " + prov;
+      if (q("stCom")) q("stCom").innerHTML = "";
       pintarCompras();
     }
 
