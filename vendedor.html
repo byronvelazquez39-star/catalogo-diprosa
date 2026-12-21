@@ -99,7 +99,9 @@
         <button class="nav-item" type="button" onclick="compartir15();document.getElementById('overlay').click()"><span>📲 Compartir Catálogo 15m</span><span>›</span></button>
         <button class="nav-item" type="button" onclick="verTab('cli');document.getElementById('overlay').click()"><span>👥 Clientes (Crear / Lista)</span><span>›</span></button>
 
-        <button class="nav-item" type="button" onclick="verTab('gas');document.getElementById('overlay').click()"><span>💸 Gastos de Ruta</span><span>›</span></button>
+                <button id="navGas" class="nav-item hide" type="button" onclick="verTab('gas');document.getElementById('overlay').click()"><span>💸 Gastos (Central)</span><span>›</span></button>
+        <button id="navCom" class="nav-item hide" type="button" onclick="verTab('com');document.getElementById('overlay').click()"><span>🛒 Compras (Central)</span><span>›</span></button>
+
 
     <div class="nav-group">Administración y Sistema</div>
         <button id="navCen" class="nav-item hide" type="button" onclick="verTab('cen');document.getElementById('overlay').click()"><div class="nav-left"><span class="nav-icon">⚙️</span>Central Estuardo</div><span>›</span></button>
@@ -539,6 +541,54 @@
         <div id="listaGastos" style="display:flex;flex-direction:column;gap:8px;max-height:360px;overflow-y:auto"></div>
       </div>
     </section>
+    <section id="sCom" class="hide">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <button class="sec" type="button" onclick="verTab('ini')" style="padding:7px 12px">← Inicio</button>
+        <strong style="color:#F97316;font-size:.98rem">🛒 Compra #<span id="comNum">00000001</span> · FACTIX</strong>
+      </div>
+
+      <div class="box" style="padding:14px">
+        <div style="font-size:.74rem;font-weight:800;color:#38BDF8;letter-spacing:.6px;margin-bottom:8px">EMISOR / PROVEEDOR</div>
+        <div class="grid" style="margin-bottom:10px">
+          <div><label>Proveedor *</label><input id="comProv" placeholder="Nombre del proveedor o distribuidor..." /></div>
+          <div><label>NIT Proveedor (o CF)</label><input id="comNit" placeholder="Ej. 1234567-8 o CF" /></div>
+        </div>
+
+        <div style="font-size:.74rem;font-weight:800;color:#38BDF8;letter-spacing:.6px;margin-bottom:8px">DATOS DEL DOCUMENTO Y PAGO</div>
+        <div class="grid" style="margin-bottom:10px">
+          <div>
+            <label>Tipo Comprobante</label>
+            <select id="comDoc">
+              <option value="Factura Pequeño Contribuyente">Factura Pequeño Contribuyente</option>
+              <option value="Factura General (IVA)">Factura General (IVA)</option>
+              <option value="Recibo / Nota Envío">Recibo / Nota Envío</option>
+            </select>
+          </div>
+          <div>
+            <label>Método de Pago</label>
+            <select id="comPago">
+              <option value="Contado">Contado</option>
+              <option value="Crédito">Crédito</option>
+              <option value="Transferencia">Transferencia</option>
+            </select>
+          </div>
+          <div><label>No. Factura / Serie (Opcional)</label><input id="comRef" placeholder="Ej. DTE-12345" /></div>
+          <div><label>Total Compra (Q) *</label><input id="comTot" type="number" step="0.01" inputmode="decimal" placeholder="Ej. 1250.00" /></div>
+          <div style="grid-column:span 2"><label>Artículos / Descripción de Compra *</label><input id="comDet" placeholder="Ej. 20 cajas bebida energética, 10 fardos agua..." /></div>
+        </div>
+
+        <button class="pri" type="button" onclick="guardarCompra()" style="width:100%;padding:12px;font-size:.92rem">💾 Registrar Compra</button>
+        <div id="stCom" style="margin-top:6px;font-size:.8rem"></div>
+      </div>
+
+      <div class="box" style="padding:14px">
+        <div class="top" style="margin-bottom:8px">
+          <strong style="color:#4ADE80">📋 Listado de Compras (<span id="cntCom">0</span>)</strong>
+          <input id="qCom" placeholder="Buscar proveedor, # doc o artículo..." oninput="pintarCompras()" style="max-width:230px;padding:6px 9px;font-size:.8rem" />
+        </div>
+        <div id="listaCompras" style="display:flex;flex-direction:column;gap:8px;max-height:360px;overflow-y:auto"></div>
+      </div>
+    </section>
 
 
 
@@ -637,6 +687,8 @@
     });
 
             function verTab(t, sinHist) {
+                    if ((t === "cen" || t === "gas" || t === "com") && !ES_CENTRAL) t = "ini";
+
       localStorage.setItem(K_VEND + "_tab", t);
       if (!sinHist && t !== "ini") history.pushState({ tab: t }, "");
       if (q("sIni")) q("sIni").classList.toggle("hide", t !== "ini");
@@ -653,6 +705,8 @@
       if (t === "cli") pintarClientes();
       if (q("sGas")) q("sGas").classList.toggle("hide", t !== "gas");
       if (t === "gas") pintarGastos();
+      if (q("sCom")) q("sCom").classList.toggle("hide", t !== "com");
+      if (t === "com") { actualizarNumCompra(); pintarCompras(); }
 
     }
 
@@ -873,6 +927,82 @@
     }
 
     cargarGastos();
+    let comprasList = JSON.parse(localStorage.getItem("factix_compras") || "[]");
+
+    function actualizarNumCompra() {
+      if (q("comNum")) q("comNum").textContent = String(comprasList.length + 1).padStart(8, "0");
+    }
+
+    async function cargarCompras() {
+      try {
+        const res = await fetch(`${API}?action=compras&ts=${Date.now()}`);
+        const data = await res.json();
+        if (Array.isArray(data) && data.length) {
+          comprasList = data;
+          localStorage.setItem("factix_compras", JSON.stringify(comprasList));
+        }
+      } catch (e) {}
+      actualizarNumCompra();
+      pintarCompras();
+    }
+
+    async function guardarCompra() {
+      const num = String(comprasList.length + 1).padStart(8, "0");
+      const proveedor = q("comProv").value.trim();
+      const nit = (q("comNit").value.trim() || "CF").toUpperCase();
+      const doc = q("comDoc").value;
+      const pago = q("comPago").value;
+      const ref = q("comRef").value.trim();
+      const total = Number(q("comTot").value) || 0;
+      const detalle = q("comDet").value.trim();
+      const st = q("stCom");
+
+      if (!proveedor || total <= 0 || !detalle) {
+        st.innerHTML = `<span class="bad">⚠️ Completa Proveedor, Artículos y Total mayor a Q0.00.</span>`;
+        return;
+      }
+
+      const hoy = new Date().toLocaleDateString("es-GT", { timeZone: "America/Guatemala" });
+      const nuevo = { num, fecha: hoy, vendedor: VEND, proveedor, nit, doc, pago, ref, total, detalle };
+      comprasList.unshift(nuevo);
+      localStorage.setItem("factix_compras", JSON.stringify(comprasList));
+      actualizarNumCompra();
+      pintarCompras();
+
+      q("comProv").value = ""; q("comNit").value = ""; q("comRef").value = ""; q("comTot").value = ""; q("comDet").value = "";
+      st.innerHTML = `<span class="ok">✅ Compra #${num} registrada (${fmt(total)}).</span>`;
+
+      try {
+        await fetch(API, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ accion: "guardar_compra", ...nuevo })
+        });
+      } catch (e) {}
+    }
+
+    function pintarCompras() {
+      if (!q("listaCompras")) return;
+      const f = norm((q("qCom") && q("qCom").value) || "");
+      const vis = comprasList.filter(c => !f || norm(`${c.num} ${c.proveedor} ${c.nit} ${c.doc} ${c.detalle} ${c.fecha}`).includes(f));
+      if (q("cntCom")) q("cntCom").textContent = vis.length;
+
+      q("listaCompras").innerHTML = vis.map(c => `
+        <div style="background:#0B1320;border:1px solid #1E293B;border-radius:10px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <div>
+            <div style="font-weight:800;color:#F8FAFC;font-size:.86rem"><span style="color:#38BDF8">#${c.num}</span> · ${c.proveedor}</div>
+            <div style="font-size:.74rem;color:#94A3B8">${c.doc} · ${c.pago} ${c.ref ? "· Ref: " + c.ref : ""}</div>
+            <div style="font-size:.73rem;color:#cbd5e1;margin-top:2px">${c.detalle}</div>
+          </div>
+          <div style="text-align:right">
+            <strong style="color:#4ADE80;font-size:.95rem;display:block">${fmt(c.total)}</strong>
+            <small style="color:#64748B;font-size:.7rem">${c.fecha || ""}</small>
+          </div>
+        </div>
+      `).join("") || `<div style="text-align:center;color:#64748B;padding:14px">Sin comprobantes de compra</div>`;
+    }
+
+    cargarCompras();
 
 
     function toggleNit() {
@@ -1608,6 +1738,7 @@
         dibujarDetalle();
       });
     })();
+    if (ES_CENTRAL) { if (q("navGas")) q("navGas").classList.remove("hide"); if (q("navCom")) q("navCom").classList.remove("hide"); }
 
   </script>
 </body>
