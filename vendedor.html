@@ -1193,9 +1193,10 @@
         (g.categoria && g.categoria !== "GASTO_EMPRESA") &&
         String(g.afectado || "").toUpperCase() === VEND
       );
-      const dQ1 = misDesc.filter(g => (g.quincena || "Q1") === "Q1").reduce((a, b) => a + (Number(b.monto) || 0), 0);
-      const dQ2 = misDesc.filter(g => g.quincena === "Q2").reduce((a, b) => a + (Number(b.monto) || 0), 0);
-      const totDesc = dQ1 + dQ2;
+      
+          const dQ1 = misDesc.filter(g => !["02", "Q2"].includes(String(g.quincena || "").toUpperCase())).reduce((a, b) => a + (Number(b.monto) || 0), 0);
+    const dQ2 = misDesc.filter(g => ["02", "Q2"].includes(String(g.quincena || "").toUpperCase())).reduce((a, b) => a + (Number(b.monto) || 0), 0);
+
 
       if (q("boxQuinNeto")) q("boxQuinNeto").classList.toggle("hide", totDesc === 0);
       if (q("lblDescQ1")) q("lblDescQ1").textContent = dQ1 > 0 ? "-" + fmt(dQ1) : "Q0.00";
