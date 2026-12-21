@@ -1142,8 +1142,10 @@
         return Number(el.dataset.bruto) || 0;
       };
 
-      const bQ1 = leerBruto(q("pQuin1"));
-      const bQ2 = leerBruto(q("pQuin2"));
+              const bQ1 = leerBruto(q("pQuincena1"));
+const bQ2 = leerBruto(q("pQuincena2"));
+
+
       const bTot = leerBruto(q("pTotalMes"));
 
       if (q("netoQ1")) q("netoQ1").textContent = fmt(Math.max(0, bQ1 - dQ1));
