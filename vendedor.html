@@ -98,6 +98,7 @@
         <button class="nav-item" type="button" onclick="verTab('tick');document.getElementById('overlay').click()"><span>🧾 Historial de Tickets</span><span>›</span></button>
         <button class="nav-item" type="button" onclick="compartir15();document.getElementById('overlay').click()"><span>📲 Compartir Catálogo 15m</span><span>›</span></button>
         <button class="nav-item" type="button" onclick="verTab('cli');document.getElementById('overlay').click()"><span>👥 Clientes (Crear / Lista)</span><span>›</span></button>
+        <button class="nav-item" type="button" onclick="verTab('des');document.getElementById('overlay').click()"><span>🔍 Ver Descuentos / Préstamos</span><span>›</span></button>
 
                 <button id="navGas" class="nav-item hide" type="button" onclick="verTab('gas');document.getElementById('overlay').click()"><span>💸 Gastos (Central)</span><span>›</span></button>
         <button id="navCom" class="nav-item hide" type="button" onclick="verTab('com');document.getElementById('overlay').click()"><span>🛒 Compras (Central)</span><span>›</span></button>
@@ -283,22 +284,7 @@
           </div>
         </div>
         <div id="pDetalleDesc" style="margin-top:8px;font-size:.74rem;color:#94A3B8">Déficit corte: Q0.00 · 0 días desc.</div>
-                                  <div id="boxDescPago" style="margin-top:10px;padding-top:10px;border-top:1px dashed #334155">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:.8rem">
-            <span style="color:#FCA5A5;font-weight:700">🔻 Préstamos / Desc.: <strong id="totDescVend">Q0.00</strong></span>
-            <div style="display:flex;gap:5px;align-items:center">
-              <select id="selDescVendIni" class="hide" onchange="aplicarDescuentosEnPago()" style="padding:3px 6px;font-size:.72rem">
-                <option value="ESTUARDO">ESTUARDO</option>
-                <option value="CRISTIAN">CRISTIAN</option>
-                <option value="ELEAZAR">ELEAZAR</option>
-                <option value="JORGE">JORGE</option>
-                <option value="JOSE">JOSE</option>
-              </select>
-              <button type="button" class="sec" onclick="q('detDescVend').classList.toggle('hide')" style="padding:4px 8px;font-size:.72rem">🔍 Ver detalle</button>
-            </div>
-          </div>
-          <div id="detDescVend" class="hide" style="margin-top:8px;display:flex;flex-direction:column;gap:5px"></div>
-        </div>
+                                  
 
 
       </div>
@@ -638,6 +624,30 @@
         <div id="listaCompras" style="display:flex;flex-direction:column;gap:8px;max-height:360px;overflow-y:auto"></div>
       </div>
     </section>
+    <section id="sDes" class="hide">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <button class="sec" type="button" onclick="verTab('ini')" style="padding:7px 12px">← Inicio</button>
+        <strong style="color:#FCA5A5;font-size:.98rem">🔍 Detalle de Descuentos y Préstamos</strong>
+      </div>
+
+      <div class="box" style="padding:14px">
+        <div class="top" style="margin-bottom:10px;flex-wrap:wrap;gap:8px">
+          <div>
+            <div style="font-size:.72rem;color:#94A3B8">Total Descontado</div>
+            <strong id="totDescPantalla" style="color:#F87171;font-size:1.15rem">Q0.00</strong>
+          </div>
+          <select id="selDescMenu" class="hide" onchange="pintarPantallaDescuentos()" style="padding:7px 10px;font-size:.82rem">
+            <option value="ESTUARDO">ESTUARDO</option>
+            <option value="CRISTIAN">CRISTIAN</option>
+            <option value="ELEAZAR">ELEAZAR</option>
+            <option value="JORGE">JORGE</option>
+            <option value="JOSE">JOSE</option>
+          </select>
+        </div>
+        <div id="listaDescPantalla" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+    </section>
+
 
 
 
@@ -756,6 +766,8 @@
       if (t === "gas") pintarGastos();
       if (q("sCom")) q("sCom").classList.toggle("hide", t !== "com");
       if (t === "com") { actualizarNumCompra(); pintarCompras(); }
+      if (q("sDes")) q("sDes").classList.toggle("hide", t !== "des");
+      if (t === "des") pintarPantallaDescuentos();
 
     }
 
@@ -1033,6 +1045,29 @@
         const bruto = Number(elTot.dataset.bruto) || 0;
         if (bruto > 0) elTot.textContent = fmt(Math.max(0, bruto - totDesc));
       }
+    }
+    function pintarPantallaDescuentos() {
+      if (!q("listaDescPantalla")) return;
+      if (ES_CENTRAL && q("selDescMenu")) q("selDescMenu").classList.remove("hide");
+      const vendObj = (ES_CENTRAL && q("selDescMenu")) ? q("selDescMenu").value : VEND;
+
+      const lista = (gastosList || []).filter(g =>
+        (g.categoria && g.categoria !== "GASTO_EMPRESA") &&
+        String(g.afectado || "").toUpperCase() === vendObj
+      );
+      const suma = lista.reduce((a, b) => a + (Number(b.monto) || 0), 0);
+      if (q("totDescPantalla")) q("totDescPantalla").textContent = suma > 0 ? "-" + fmt(suma) : "Q0.00";
+
+      q("listaDescPantalla").innerHTML = lista.length ? lista.map(d => `
+        <div style="background:#0B1320;border:1px solid rgba(248,113,113,.3);border-radius:10px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <div>
+            <div style="font-size:.72rem;color:#FCA5A5;font-weight:800">${NOM_CAT_GAS[d.categoria] || "Descuento"}</div>
+            <div style="font-weight:800;color:#F8FAFC;font-size:.88rem">${d.nombre}</div>
+            <div style="font-size:.74rem;color:#94A3B8">${d.fecha || ""} ${d.detalle ? "· " + d.detalle : ""}</div>
+          </div>
+          <strong style="color:#F87171;font-size:.98rem;white-space:nowrap">-${fmt(d.monto)}</strong>
+        </div>
+      `).join("") : `<div style="text-align:center;color:#94A3B8;padding:18px">✅ ${vendObj} no tiene préstamos ni descuentos registrados.</div>`;
     }
 
 
