@@ -2075,6 +2075,7 @@ const bQ2 = leerBruto(q("pQuincena2"));
       const pr = Number(prodActual.precio) || 0;
       carrito.push({ codigo: prodActual.codigo||"", producto: prodActual.nombre||"", cantidad: cant, precio: pr, subtotal: pr * cant });
       pintarCar();
+    }
           function cicloEstadoItem(i) {
       if (!carrito[i]) return;
       const ord = ["NORMAL", "FALTANTE", "DEVOLUCION"];
