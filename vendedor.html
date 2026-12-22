@@ -1813,6 +1813,7 @@ const bQ2 = leerBruto(q("pQuincena2"));
         <span style="color:#16a34a">${fmt(g.total)}</span>
      </div>
           <button type="button" onclick="cargarTicketAPos(${i})" style="width:100%;margin-top:12px;padding:11px;border-radius:10px;border:none;background:#0284C7;color:#fff;font-weight:800;font-size:.86rem;cursor:pointer">✏️ Cargar al Punto de Venta (POS)</button>
+        <button type="button" onclick="despacharPedACobros(${i})" style="width:100%;margin-top:8px;padding:12px;border:none;border-radius:10px;background:#EA580C;color:#fff;font-weight:800;font-size:.9rem;cursor:pointer">🚚 Despachar / Cobrar (Faltantes o Crédito)</button>
 
     `;
     q("modalTickPed").classList.remove("hide");
@@ -1836,6 +1837,21 @@ const bQ2 = leerBruto(q("pQuincena2"));
       if (typeof pintarCar === "function") pintarCar();
       q("modalTickPed").classList.add("hide");
       verTab("ped");
+    }
+    function despacharPedACobros(i) {
+      const g = (window._repVis || [])[i];
+      if (!g) return;
+      cargarTicketAPos(i);
+      if (q("numPed")) q("numPed").value = g.num || g.doc || "";
+      if (q("pedEsCred")) {
+        q("pedEsCred").checked = true;
+        if (q("boxPedCred")) q("boxPedCred").classList.remove("hide");
+      }
+      if (q("pedLug") && g.ref) q("pedLug").value = g.ref;
+      setTimeout(() => {
+        const el = q("tbCar");
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 250);
     }
 
   
