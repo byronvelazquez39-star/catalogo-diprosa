@@ -1020,6 +1020,8 @@
       if (t === "com") { actualizarNumCompra(); pintarCompras(); }
       if (q("sDes")) q("sDes").classList.toggle("hide", t !== "des");
       if (t === "des") pintarPantallaDescuentos();
+        if (q("sCob")) q("sCob").classList.toggle("hide", t !== "cob");
+        if (t === "cob" && typeof pintarCobros === "function") pintarCobros();
 
     }
 
