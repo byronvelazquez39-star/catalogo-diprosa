@@ -2102,7 +2102,8 @@ const bQ2 = leerBruto(q("pQuincena2"));
       const cant = Number(q("cProd").value) || 0;
       if (!prodActual || cant < 1) return;
       const pr = Number(prodActual.precio) || 0;
-      carrito.push({ codigo: prodActual.codigo||"", producto: prodActual.nombre||"", cantidad: cant, precio: pr, subtotal: pr * cant });
+            carrito.push({ codigo: prodActual.codigo||"", nombre: prodActual.nombre||"", prod: prodActual.nombre||"", producto: prodActual.nombre||"", cant: cant, cantidad: cant, precio: pr, estado: "NORMAL" });
+
       pintarCar();
     }
           function cicloEstadoItem(i) {
