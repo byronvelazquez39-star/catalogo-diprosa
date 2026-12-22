@@ -2611,7 +2611,8 @@ const bQ2 = leerBruto(q("pQuincena2"));
             : `<span class="badge" style="background:rgba(251,191,36,.18);color:#FBBF24">⏳ Vence: ${c.venceTxt} (${c.dias}d)</span>`);
 
                 const totalSlots = Math.max(4, pagos.length);
-        const slots = Array.from({ length: totalSlots }, (_, i) => i + 1).map(n => {
+                const slots = Array.from({ length: totalSlots }, (_, i) => i + 1).map(n => {
+
 
           const p = pagos[n - 1];
           return p
