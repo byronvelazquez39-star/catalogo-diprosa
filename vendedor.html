@@ -972,7 +972,7 @@
     const p0 = "https://script.";
     const p1 = "google" + ".com/macros/s/";
             const p2 = "AKfycbzyFtmQNokagUxvcc-ouIwNHhp1NyBBh1rQ5dt7VdZuqsd2ZKEpQcIGF1R3vsOVSNWR";
-    window.onerror = function(msg, url, line) { alert("Error en línea " + line + ": " + msg); };
+    
 
 
 
@@ -1075,7 +1075,8 @@
       q("bTick").classList.toggle("on", t === "tick");
       q("bPed").classList.toggle("on", t === "ped");
     
-         if (t === "ped") actualizarCorrelativoPos();
+            if (t === "ped" && typeof actualizarCorrelativoPos === "function") actualizarCorrelativoPos();
+
       if (t === "cen") sugerirSiguienteCodigo();
           q("bCen").classList.toggle("on", t === "cen");
                     if (q("sCli")) q("sCli").classList.toggle("hide", t !== "cli");
