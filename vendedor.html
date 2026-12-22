@@ -2123,7 +2123,12 @@ const bQ2 = leerBruto(q("pQuincena2"));
               const sub = (Number(x.cant || x.cantidad) || 0) * (Number(x.precio) || 0);
 
         if (est === "NORMAL") totNeto += sub;
-              else if (est === "DEVOLUCION") totNeto -= sub;
+                    const badgeEst = '<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px">'
+        + '<button type="button" onclick="carrito[' + i + '].estado=\'NORMAL\';pintarCar()" style="padding:3px 7px;border-radius:6px;font-size:.66rem;font-weight:800;cursor:pointer;border:1px solid ' + (est==="NORMAL"?"#22C55E":"#334155") + ';background:' + (est==="NORMAL"?"#14532D":"#0F172A") + ';color:' + (est==="NORMAL"?"#86EFAC":"#94A3B8") + '">✓ Normal</button>'
+        + '<button type="button" onclick="carrito[' + i + '].estado=\'FALTANTE\';pintarCar()" style="padding:3px 7px;border-radius:6px;font-size:.66rem;font-weight:800;cursor:pointer;border:1px solid ' + (est==="FALTANTE"?"#F59E0B":"#334155") + ';background:' + (est==="FALTANTE"?"#78350F":"#0F172A") + ';color:' + (est==="FALTANTE"?"#FDE68A":"#94A3B8") + '">🟡 Faltante</button>'
+        + '<button type="button" onclick="carrito[' + i + '].estado=\'DEVOLUCION\';pintarCar()" style="padding:3px 7px;border-radius:6px;font-size:.66rem;font-weight:800;cursor:pointer;border:1px solid ' + (est==="DEVOLUCION"?"#EF4444":"#334155") + ';background:' + (est==="DEVOLUCION"?"#7F1D1D":"#0F172A") + ';color:' + (est==="DEVOLUCION"?"#FCA5A5":"#94A3B8") + '">🔴 Devolución</button>'
+        + '</div>';
+
 
         const colorTxt = est === "FALTANTE" ? "#FBBF24" : (est === "DEVOLUCION" ? "#F87171" : "#F8FAFC");
         const bgRow = est === "FALTANTE" ? "rgba(251,191,36,.12)" : (est === "DEVOLUCION" ? "rgba(248,113,113,.12)" : "transparent");
