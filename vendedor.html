@@ -2122,6 +2122,8 @@ const bQ2 = leerBruto(q("pQuincena2"));
               const sub = (Number(x.cant || x.cantidad) || 0) * (Number(x.precio) || 0);
 
         if (est === "NORMAL") totNeto += sub;
+              else if (est === "DEVOLUCION") totNeto -= sub;
+
         const colorTxt = est === "FALTANTE" ? "#FBBF24" : (est === "DEVOLUCION" ? "#F87171" : "#F8FAFC");
         const bgRow = est === "FALTANTE" ? "rgba(251,191,36,.12)" : (est === "DEVOLUCION" ? "rgba(248,113,113,.12)" : "transparent");
         const badgeEst = est === "FALTANTE"
