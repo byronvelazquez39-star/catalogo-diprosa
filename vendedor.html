@@ -1737,7 +1737,9 @@ const bQ2 = leerBruto(q("pQuincena2"));
       btn.style.background = canal === "WA" ? "#14532d" : (canal === "DIR" ? "#7c2d12" : "#0284c7");
       btn.style.borderColor = canal === "WA" ? "#4ADE80" : (canal === "DIR" ? "#FB923C" : "#38BDF8");
     }
-    
+          if (window._canalTick === "ALL") window._canalTick = "";
+      filtrarRepPed();
+
 
   }
 
