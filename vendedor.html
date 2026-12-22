@@ -972,6 +972,7 @@
     const p0 = "https://script.";
     const p1 = "google" + ".com/macros/s/";
             const p2 = "AKfycbzyFtmQNokagUxvcc-ouIwNHhp1NyBBh1rQ5dt7VdZuqsd2ZKEpQcIGF1R3vsOVSNWR";
+    window.onerror = function(msg, url, line) { alert("Error en línea " + line + ": " + msg); };
 
 
 
