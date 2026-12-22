@@ -2351,6 +2351,9 @@ const bQ2 = leerBruto(q("pQuincena2"));
           if (m1) m1.classList.add("hide");
           modal.classList.add("hide");
           verTab("ped");
+                    if (q("pedEsCred")) { q("pedEsCred").checked = true; if (q("boxPedCred")) q("boxPedCred").classList.remove("hide"); }
+          setTimeout(() => { if (q("tbCar")) q("tbCar").scrollIntoView({ behavior: "smooth", block: "center" }); }, 250);
+
         };
 
         body.querySelectorAll(".btn-quit").forEach(btn => {
