@@ -2643,7 +2643,7 @@ const bQ2 = leerBruto(q("pQuincena2"));
         </div>`;
       }).join("");
     }
-    function verDetalleCobro(id) {
+        function verDetalleCobro(id) {
       const c = cobrosList.find(x => x.id === id);
       if (!c) return;
       const items = Array.isArray(c.items) ? c.items : [];
@@ -2657,43 +2657,43 @@ const bQ2 = leerBruto(q("pQuincena2"));
           const est = it.estado || "NORMAL";
           const color = est === "FALTANTE" ? "#FBBF24" : (est === "DEVOLUCION" ? "#F87171" : "#F8FAFC");
           const bg = est === "FALTANTE" ? "rgba(251,191,36,.12)" : (est === "DEVOLUCION" ? "rgba(248,113,113,.12)" : "transparent");
-          const tag = est === "FALTANTE" ? " · 🟡 FALTANTE (Descontado)" : (est === "DEVOLUCION" ? " · 🔴 DEVOLUCIÓN (Descontado)" : "");
-          return `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 8px;border-radius:8px;background:${bg};border-bottom:1px solid #1E293B;font-size:.82rem;color:${color}">
-            <div><strong>${it.cant}x</strong> ${it.nombre}<div style="font-size:.68rem;font-weight:800">${tag || "✓ Entregado"}</div></div>
-            <strong>${est === "NORMAL" ? "Q" + Number(it.sub).toFixed(2) : "-Q" + Number(it.sub).toFixed(2)}</strong>
-          </div>`;
+          const tag = est === "FALTANTE" ? " · 🟡 FALTANTE (Descontado)" : (est === "DEVOLUCION" ? " · 🔴 DEVOLUCIÓN (Descontado)" : " · ✓ Entregado");
+          const montoTxt = (est === "NORMAL" ? "Q" : "-Q") + Number(it.sub).toFixed(2);
+          return '<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 8px;border-radius:8px;background:' + bg + ';border-bottom:1px solid #1E293B;font-size:.82rem;color:' + color + '">' +
+            '<div><strong>' + it.cant + 'x</strong> ' + it.nombre + '<div style="font-size:.68rem;font-weight:800">' + tag + '</div></div>' +
+            '<strong>' + montoTxt + '</strong></div>';
         }).join("");
       } else {
-        itemsHtml = `<div style="font-size:.8rem;color:#94A3B8;padding:6px">Documento <strong>${c.doc}</strong> registrado directamente en cobros${c.nota ? " (" + c.nota + ")" : ""}.</div>`;
+        itemsHtml = '<div style="font-size:.8rem;color:#94A3B8;padding:6px">Documento <strong>' + c.doc + '</strong> registrado en cobros' + (c.nota ? " (" + c.nota + ")" : "") + '.</div>';
       }
 
       const pagosHtml = (c.pagos || []).length
-        ? c.pagos.map(p => `<div style="display:flex;justify-content:space-between;font-size:.8rem;color:#4ADE80;padding:4px 0"><span>✅ Pago #${p.num} (${p.fecha})</span><strong>-Q${Number(p.monto).toFixed(2)}</strong></div>`).join("")
+        ? c.pagos.map(p => '<div style="display:flex;justify-content:space-between;font-size:.8rem;color:#4ADE80;padding:4px 0"><span>✅ Pago #' + p.num + ' (' + p.fecha + ')</span><strong>-Q' + Number(p.monto).toFixed(2) + '</strong></div>').join("")
         : '<div style="font-size:.78rem;color:#64748B">Aún no se han registrado abonos.</div>';
 
-      q("mCobTit").textContent = `Doc: ${c.doc} · ${c.cliente}`;
-      q("mCobBody").innerHTML = `
-        <div style="font-size:.78rem;color:#94A3B8;margin-bottom:10px">📍 ${c.departamento} · ${c.lugar} · Dejado: ${c.fecha}</div>
-        <div style="background:#1E293B;border-radius:12px;padding:10px;margin-bottom:10px">
-          <div style="font-size:.75rem;font-weight:800;color:#F8FAFC;margin-bottom:6px">📦 DETALLE DE PRODUCTOS Y DESCUENTOS</div>
-          ${itemsHtml}
-        </div>
-        <div style="background:#1E293B;border-radius:12px;padding:10px;margin-bottom:12px">
-          <div style="font-size:.75rem;font-weight:800;color:#4ADE80;margin-bottom:6px">💵 ABONOS REALIZADOS</div>
-          ${pagosHtml}
-        </div>
-        <div style="background:#020617;border:1px solid #334155;border-radius:12px;padding:12px">
-          <div style="display:flex;justify-content:space-between;font-size:.78rem;color:#94A3B8;margin-bottom:4px"><span>Total Pedido Bruto:</span><span>Q${Number(c.total).toFixed(2)}</span></div>
-          ${totDesc > 0 ? `<div style="display:flex;justify-content:space-between;font-size:.78rem;color:#FBBF24;margin-bottom:4px"><span>Descuentos (Faltante / Dev.):</span><span>-Q${totDesc.toFixed(2)}</span></div>` : ""}
-          <div style="display:flex;justify-content:space-between;font-size:.78rem;color:#4ADE80;margin-bottom:6px"><span>Total Abonado:</span><span>-Q${abo.toFixed(2)}</span></div>
-          <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #1E293B;padding-top:6px">
-            <strong style="font-size:.92rem;color:#F8FAFC">SALDO PENDIENTE</strong>
-            <strong style="font-size:1.3rem;color:#F97316">Q${sal.toFixed(2)}</strong>
-          </div>
-        </div>
-      `;
+      const descRow = totDesc > 0 ? '<div style="display:flex;justify-content:space-between;font-size:.78rem;color:#FBBF24;margin-bottom:4px"><span>Descuentos (Faltante / Dev.):</span><span>-Q' + totDesc.toFixed(2) + '</span></div>' : "";
+
+      q("mCobTit").textContent = "Doc: " + c.doc + " · " + c.cliente;
+      q("mCobBody").innerHTML =
+        '<div style="font-size:.78rem;color:#94A3B8;margin-bottom:10px">📍 ' + c.departamento + ' · ' + c.lugar + ' · Dejado: ' + c.fecha + '</div>' +
+        '<div style="background:#1E293B;border-radius:12px;padding:10px;margin-bottom:10px">' +
+          '<div style="font-size:.75rem;font-weight:800;color:#F8FAFC;margin-bottom:6px">📦 DETALLE DE PRODUCTOS Y DESCUENTOS</div>' + itemsHtml +
+        '</div>' +
+        '<div style="background:#1E293B;border-radius:12px;padding:10px;margin-bottom:12px">' +
+          '<div style="font-size:.75rem;font-weight:800;color:#4ADE80;margin-bottom:6px">💵 ABONOS REALIZADOS</div>' + pagosHtml +
+        '</div>' +
+        '<div style="background:#020617;border:1px solid #334155;border-radius:12px;padding:12px">' +
+          '<div style="display:flex;justify-content:space-between;font-size:.78rem;color:#94A3B8;margin-bottom:4px"><span>Total Pedido Bruto:</span><span>Q' + Number(c.total).toFixed(2) + '</span></div>' +
+          descRow +
+          '<div style="display:flex;justify-content:space-between;font-size:.78rem;color:#4ADE80;margin-bottom:6px"><span>Total Abonado:</span><span>-Q' + abo.toFixed(2) + '</span></div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #1E293B;padding-top:6px">' +
+            '<strong style="font-size:.92rem;color:#F8FAFC">SALDO PENDIENTE</strong>' +
+            '<strong style="font-size:1.3rem;color:#F97316">Q' + sal.toFixed(2) + '</strong>' +
+          '</div>' +
+        '</div>';
       q("modalDetCob").classList.remove("hide");
     }
+
 
   </script>
 </body>
