@@ -1824,14 +1824,24 @@ const bQ2 = leerBruto(q("pQuincena2"));
               function cargarTicketAPos(i) {
       const g = (window._repVis || [])[i]; if (!g) return;
       window._editIdPed = g.id || g.id_pedido || "";
-            carrito = (g.items || []).map(it => {
-        const cant = Number(it.cant || 1);
-        const sub = Number(it.sub || 0);
-        const pre = Number(it.pu || (cant ? sub / cant : 0));
-        const nombre = String(it.prod || it.nom || it.producto || "");
-        const enc = prods.find(p => String(p.nombre || p.nom || "").trim() === nombre.trim());
-        return { codigo: enc ? String(enc.codigo || enc.cod || "") : String(it.cod || ""), producto: nombre, cantidad: cant, precio: pre, subtotal: +(cant * pre).toFixed(2) };
+                  carrito = (g.items || []).map(it => {
+        if (typeof it === "string") {
+          const m = it.match(/^\s*(\d+(?:\.\d+)?)\s*x?\s*(.+?)(?:\s+Q\s*([\d.,]+))?\s*$/i);
+          const cantS = m ? Number(m[1]) : 1;
+          const nomS = m ? m[2].trim() : it.trim();
+          const subS = m && m[3] ? Number(m[3].replace(/,/g, "")) : 0;
+          const encS = prods.find(p => norm(p.nombre || p.prod) === norm(nomS));
+          const preS = cantS && subS ? (subS / cantS) : (encS ? Number(encS.precio || 0) : 0);
+          return { codigo: encS ? String(encS.codigo || "") : "", nombre: nomS, prod: nomS, cant: cantS, precio: preS, estado: "NORMAL" };
+        }
+        const cant = Number(it.cant || it.c || it.cantidad || it.qty || 1);
+        const nombre = String(it.prod || it.nombre || it.d || it.desc || it.producto || it.articulo || "").trim();
+        const enc = prods.find(p => norm(p.nombre || p.prod) === norm(nombre) || (it.codigo && String(p.codigo) === String(it.codigo)));
+        const sub = Number(it.sub || it.subtotal || it.total || 0);
+        const pre = Number(it.pu || it.precio || it.p || it.price || (cant && sub ? sub / cant : (enc ? Number(enc.precio || 0) : 0)));
+        return { codigo: enc ? String(enc.codigo || "") : String(it.codigo || ""), nombre: nombre, prod: nombre, cant: cant, precio: pre, estado: it.estado || "NORMAL" };
       });
+
 
       if (q("nCli")) q("nCli").value = g.cliente || "";
       if (q("rCli")) q("rCli").value = g.ref || "";
