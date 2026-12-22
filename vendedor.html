@@ -2550,14 +2550,14 @@ const bQ2 = leerBruto(q("pQuincena2"));
       pintarCobros();
     }
 
-    function pintarCobros() {
+        function pintarCobros() {
       if (!q("listaCobros")) return;
       const selDep = q("fCobDep"), selLug = q("fCobLug");
       const valDep = selDep ? selDep.value : "", valLug = selLug ? selLug.value : "";
       const deps = [...new Set(cobrosList.map(c => c.departamento).filter(Boolean))].sort();
       const lugs = [...new Set(cobrosList.filter(c => !valDep || c.departamento === valDep).map(c => c.lugar).filter(Boolean))].sort();
-      if (selDep) selDep.innerHTML = '<option value="">Todos los Departamentos</option>' + deps.map(d => `<option value="${d}" ${d === valDep ? "selected" : ""}>${d}</option>`).join("");
-      if (selLug) selLug.innerHTML = '<option value="">Todos los Lugares</option>' + lugs.map(l => `<option value="${l}" ${l === valLug ? "selected" : ""}>${l}</option>`).join("");
+      if (selDep) selDep.innerHTML = '<option value="">Todos los Departamentos</option>' + deps.map(d => '<option value="' + d + '" ' + (d === valDep ? 'selected' : '') + '>' + d + '</option>').join("");
+      if (selLug) selLug.innerHTML = '<option value="">Todos los Lugares</option>' + lugs.map(l => '<option value="' + l + '" ' + (l === valLug ? 'selected' : '') + '>' + l + '</option>').join("");
 
       const busq = (q("fCobBusq") ? q("fCobBusq").value : "").trim().toUpperCase();
       const est = q("fCobEst") ? q("fCobEst").value : "";
@@ -2572,19 +2572,27 @@ const bQ2 = leerBruto(q("pQuincena2"));
         if (valLug && c.lugar !== valLug) return false;
         if (busq && !String(c.cliente).includes(busq) && !String(c.doc).includes(busq)) return false;
 
+        const items = Array.isArray(c.items) ? c.items : [];
+        const totDesc = items.filter(it => it.estado === "FALTANTE" || it.estado === "DEVOLUCION").reduce((a, b) => a + (Number(b.sub) || 0), 0);
         const abo = (c.pagos || []).reduce((a, b) => a + (Number(b.monto) || 0), 0);
-        const sal = Math.max(0, +(c.total - abo).toFixed(2));
+        const sal = Math.max(0, +(c.total - totDesc - abo).toFixed(2));
         const vencido = sal > 0 && c.venceISO && c.venceISO < hoyISO;
+        const tieneFal = items.some(it => it.estado === "FALTANTE");
+        const tieneDev = items.some(it => it.estado === "DEVOLUCION");
 
         if (est === "PENDIENTE" && sal <= 0) return false;
         if (est === "VENCIDO" && !vencido) return false;
-        if (est === "CANCELADO" && sal > 0) return false;
+        if (est === "FALTANTE" && !tieneFal) return false;
+        if (est === "DEVOLUCION" && !tieneDev) return false;
+        if (!est && sal <= 0) return false;
         return true;
       });
 
       vis.forEach(c => {
+        const items = Array.isArray(c.items) ? c.items : [];
+        const totDesc = items.filter(it => it.estado === "FALTANTE" || it.estado === "DEVOLUCION").reduce((a, b) => a + (Number(b.sub) || 0), 0);
         const abo = (c.pagos || []).reduce((a, b) => a + (Number(b.monto) || 0), 0);
-        const sal = Math.max(0, +(c.total - abo).toFixed(2));
+        const sal = Math.max(0, +(c.total - totDesc - abo).toFixed(2));
         sumDej += Number(c.total) || 0;
         sumAbo += abo;
         sumSal += sal;
@@ -2601,49 +2609,48 @@ const bQ2 = leerBruto(q("pQuincena2"));
 
       q("listaCobros").innerHTML = vis.map(c => {
         const pagos = c.pagos || [];
+        const items = Array.isArray(c.items) ? c.items : [];
+        const totDesc = items.filter(it => it.estado === "FALTANTE" || it.estado === "DEVOLUCION").reduce((a, b) => a + (Number(b.sub) || 0), 0);
         const abo = pagos.reduce((a, b) => a + (Number(b.monto) || 0), 0);
-        const sal = Math.max(0, +(c.total - abo).toFixed(2));
+        const sal = Math.max(0, +(c.total - totDesc - abo).toFixed(2));
         const vencido = sal > 0 && c.venceISO && c.venceISO < hoyISO;
         const badge = sal <= 0
           ? '<span class="badge" style="background:rgba(74,222,128,.18);color:#4ADE80">✅ CANCELADO</span>'
           : (vencido
-            ? `<span class="badge" style="background:rgba(248,113,113,.2);color:#F87171">🚨 VENCIDO (${c.venceTxt})</span>`
-            : `<span class="badge" style="background:rgba(251,191,36,.18);color:#FBBF24">⏳ Vence: ${c.venceTxt} (${c.dias}d)</span>`);
+            ? '<span class="badge" style="background:rgba(248,113,113,.2);color:#F87171">🚨 VENCIDO (' + c.venceTxt + ')</span>'
+            : '<span class="badge" style="background:rgba(251,191,36,.18);color:#FBBF24">⏳ Vence: ' + c.venceTxt + ' (' + c.dias + 'd)</span>');
 
-                const totalSlots = Math.max(4, pagos.length);
-                const slots = Array.from({ length: totalSlots }, (_, i) => i + 1).map(n => {
-
-
+        const totalSlots = Math.max(4, pagos.length);
+        const slots = Array.from({ length: totalSlots }, (_, i) => i + 1).map(n => {
           const p = pagos[n - 1];
           return p
-            ? `<div style="background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.35);border-radius:8px;padding:6px;text-align:center"><div style="font-size:.66rem;color:#4ADE80;font-weight:700">Pago ${n}</div><div style="font-size:.82rem;font-weight:800;color:#F8FAFC">Q${Number(p.monto).toFixed(2)}</div><div style="font-size:.62rem;color:#94A3B8">${p.fecha}</div></div>`
-            : `<div style="background:rgba(15,23,42,.5);border:1px dashed #334155;border-radius:8px;padding:6px;text-align:center"><div style="font-size:.66rem;color:#64748B">Pago ${n}</div><div style="font-size:.78rem;color:#475569">---</div></div>`;
+            ? '<div style="background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.35);border-radius:8px;padding:6px;text-align:center"><div style="font-size:.66rem;color:#4ADE80;font-weight:700">Pago ' + n + '</div><div style="font-size:.82rem;font-weight:800;color:#F8FAFC">Q' + Number(p.monto).toFixed(2) + '</div><div style="font-size:.62rem;color:#94A3B8">' + p.fecha + '</div></div>'
+            : '<div style="background:rgba(15,23,42,.5);border:1px dashed #334155;border-radius:8px;padding:6px;text-align:center"><div style="font-size:.66rem;color:#64748B">Pago ' + n + '</div><div style="font-size:.78rem;color:#475569">---</div></div>';
         }).join("");
 
-        return `<div style="background:#0F172A;border:1px solid ${vencido ? '#EF4444' : '#1E293B'};border-radius:14px;padding:12px;margin-bottom:10px">
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px">
-            <div>
-              <div style="font-size:.72rem;color:#38BDF8;font-weight:800">DOC: ${c.doc} · ${c.departamento} · ${c.lugar}</div>
-              <strong style="font-size:.95rem;color:#F8FAFC">${c.cliente}</strong>
-              <div style="font-size:.72rem;color:#94A3B8">Dejado: ${c.fecha} · Vendedor: ${c.vendedor || VEND}${c.nota ? " · " + c.nota : ""}</div>
-            </div>
-            ${badge}
-          </div>
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#1E293B;padding:8px;border-radius:10px;margin-bottom:8px;text-align:center">
-            <div><div style="font-size:.66rem;color:#94A3B8">Dejado</div><strong style="font-size:.85rem">Q${Number(c.total).toFixed(2)}</strong></div>
-            <div><div style="font-size:.66rem;color:#94A3B8">Abonado</div><strong style="font-size:.85rem;color:#4ADE80">Q${abo.toFixed(2)}</strong></div>
-            <div><div style="font-size:.66rem;color:#94A3B8">Saldo</div><strong style="font-size:.88rem;color:#F97316">Q${sal.toFixed(2)}</strong></div>
-          </div>
-          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px">${slots}</div>
-          <div style="display:flex;gap:8px">
-                        ${sal > 0 ? '<button class="btn" style="padding:8px;font-size:.8rem;' + (pagos.length >= 4 ? 'background:#EA580C;' : '') + '" type="button" onclick="registrarAbonoCob(\'' + c.id + '\')">+ Registrar Pago #' + (pagos.length + 1) + (pagos.length >= 4 ? ' (Extra)' : '') + '</button>' : ''}
-            <button class="btn-sec" style="width:auto;padding:8px 12px;font-size:.8rem;color:#38BDF8;border-color:#38BDF8" type="button" onclick="verDetalleCobro('${c.id}')">📄 Ver Documento</button>
+        const btnPago = sal > 0 ? '<button class="btn" style="padding:8px;font-size:.8rem" type="button" onclick="registrarAbonoCob(\'' + c.id + '\')">+ Pago #' + (pagos.length + 1) + '</button>' : '';
+        const btnDoc = '<button class="btn-sec" style="width:auto;padding:8px 12px;font-size:.8rem;color:#38BDF8;border-color:#38BDF8" type="button" onclick="verDetalleCobro(\'' + c.id + '\')">📄 Ver Documento</button>';
+        const btnDel = ES_CENTRAL ? '<button class="btn-sec" style="width:auto;padding:8px 12px;font-size:.78rem;color:#F87171" type="button" onclick="eliminarCobro(\'' + c.id + '\')">🗑️</button>' : '';
 
-            ${ES_CENTRAL ? '<button class="btn-sec" style="width:auto;padding:8px 12px;font-size:.78rem;color:#F87171" type="button" onclick="eliminarCobro(\'' + c.id + '\')">🗑️</button>' : ''}
-          </div>
-        </div>`;
+        return '<div style="background:#0F172A;border:1px solid ' + (vencido ? '#EF4444' : '#1E293B') + ';border-radius:14px;padding:12px;margin-bottom:10px">' +
+          '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px">' +
+            '<div>' +
+              '<div style="font-size:.72rem;color:#38BDF8;font-weight:800">DOC: ' + c.doc + ' · ' + c.departamento + ' · ' + c.lugar + '</div>' +
+              '<strong style="font-size:.95rem;color:#F8FAFC">' + c.cliente + '</strong>' +
+              '<div style="font-size:.72rem;color:#94A3B8">Dejado: ' + c.fecha + ' · Vendedor: ' + (c.vendedor || VEND) + (c.nota ? ' · ' + c.nota : '') + '</div>' +
+            '</div>' + badge +
+          '</div>' +
+          '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#1E293B;padding:8px;border-radius:10px;margin-bottom:8px;text-align:center">' +
+            '<div><div style="font-size:.66rem;color:#94A3B8">Dejado</div><strong style="font-size:.85rem">Q' + Number(c.total).toFixed(2) + '</strong></div>' +
+            '<div><div style="font-size:.66rem;color:#94A3B8">Abonado</div><strong style="font-size:.85rem;color:#4ADE80">Q' + abo.toFixed(2) + '</strong></div>' +
+            '<div><div style="font-size:.66rem;color:#94A3B8">Saldo</div><strong style="font-size:.88rem;color:#F97316">Q' + sal.toFixed(2) + '</strong></div>' +
+          '</div>' +
+          '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px">' + slots + '</div>' +
+          '<div style="display:flex;gap:8px">' + btnPago + btnDoc + btnDel + '</div>' +
+        '</div>';
       }).join("");
     }
+
         function verDetalleCobro(id) {
       const c = cobrosList.find(x => x.id === id);
       if (!c) return;
