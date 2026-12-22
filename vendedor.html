@@ -2085,7 +2085,8 @@ const bQ2 = leerBruto(q("pQuincena2"));
     }
 
         function pintarCar() {
-      localStorage.setItem(K_CAR, JSON.stringify(carrito));
+            localStorage.setItem("factix_car", JSON.stringify(carrito));
+
       let totNeto = 0;
       q("tbCar").innerHTML = carrito.map((x, i) => {
         const est = x.estado || "NORMAL";
