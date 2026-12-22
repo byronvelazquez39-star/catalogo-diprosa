@@ -2262,9 +2262,9 @@ const bQ2 = leerBruto(q("pQuincena2"));
         let suma = 0, vis = 0;
         tb.querySelectorAll("tr").forEach(tr => {
           const celdas = [...tr.querySelectorAll("td")];
-          const acc = (celdas[4]?.innerText || "").trim().toLowerCase();
-          const esPedido = acc === "pedido";
-          const texto = tr.innerText.toLowerCase();
+                const texto = tr.innerText.toLowerCase();
+      const esPedido = texto.includes("wa 15m") || texto.includes("wa-");
+
 
           let mostrar = true;
           if (esWa && !esFac) mostrar = esPedido;
