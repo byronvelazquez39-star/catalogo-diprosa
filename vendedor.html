@@ -2381,10 +2381,12 @@ const bQ2 = leerBruto(q("pQuincena2"));
       const c = cobrosList[idx];
       const abonado = (c.pagos || []).reduce((a, b) => a + (Number(b.monto) || 0), 0);
       const saldo = Math.max(0, +(c.total - abonado).toFixed(2));
-      if (saldo <= 0 || (c.pagos || []).length >= 4) return;
+            if (saldo <= 0) return;
 
       const numPago = (c.pagos || []).length + 1;
-      const entrada = prompt(`Pago #${numPago} de 4 para ${c.cliente} (Doc: ${c.doc})\nSaldo pendiente: Q${saldo.toFixed(2)}\n\nIngresa el monto del abono (Q):`, saldo.toFixed(2));
+      const etqExtra = numPago > 4 ? " (Abono Extra)" : " de 4";
+      const entrada = prompt(`Pago #${numPago}${etqExtra} para ${c.cliente} (Doc: ${c.doc})\nSaldo pendiente: Q${saldo.toFixed(2)}\n\nIngresa el monto del abono (Q):`, saldo.toFixed(2));
+
       if (entrada === null) return;
       const monto = parseFloat(entrada);
       if (isNaN(monto) || monto <= 0 || monto > saldo + 0.01) {
@@ -2477,7 +2479,9 @@ const bQ2 = leerBruto(q("pQuincena2"));
             ? `<span class="badge" style="background:rgba(248,113,113,.2);color:#F87171">🚨 VENCIDO (${c.venceTxt})</span>`
             : `<span class="badge" style="background:rgba(251,191,36,.18);color:#FBBF24">⏳ Vence: ${c.venceTxt} (${c.dias}d)</span>`);
 
-        const slots = [1, 2, 3, 4].map(n => {
+                const totalSlots = Math.max(4, pagos.length);
+        const slots = Array.from({ length: totalSlots }, (_, i) => i + 1).map(n => {
+
           const p = pagos[n - 1];
           return p
             ? `<div style="background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.35);border-radius:8px;padding:6px;text-align:center"><div style="font-size:.66rem;color:#4ADE80;font-weight:700">Pago ${n}</div><div style="font-size:.82rem;font-weight:800;color:#F8FAFC">Q${Number(p.monto).toFixed(2)}</div><div style="font-size:.62rem;color:#94A3B8">${p.fecha}</div></div>`
@@ -2500,7 +2504,8 @@ const bQ2 = leerBruto(q("pQuincena2"));
           </div>
           <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px">${slots}</div>
           <div style="display:flex;gap:8px">
-            ${sal > 0 && pagos.length < 4 ? '<button class="btn" style="padding:8px;font-size:.8rem" type="button" onclick="registrarAbonoCob(\'' + c.id + '\')">+ Registrar Pago #' + (pagos.length + 1) + '</button>' : ''}
+                        ${sal > 0 ? '<button class="btn" style="padding:8px;font-size:.8rem;' + (pagos.length >= 4 ? 'background:#EA580C;' : '') + '" type="button" onclick="registrarAbonoCob(\'' + c.id + '\')">+ Registrar Pago #' + (pagos.length + 1) + (pagos.length >= 4 ? ' (Extra)' : '') + '</button>' : ''}
+
             ${ES_CENTRAL ? '<button class="btn-sec" style="width:auto;padding:8px 12px;font-size:.78rem;color:#F87171" type="button" onclick="eliminarCobro(\'' + c.id + '\')">🗑️</button>' : ''}
           </div>
         </div>`;
