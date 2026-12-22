@@ -108,6 +108,7 @@
         <button class="nav-item" type="button" onclick="compartir15();document.getElementById('overlay').click()"><span>📲 Compartir Catálogo 15m</span><span>›</span></button>
         <button class="nav-item" type="button" onclick="verTab('cli');document.getElementById('overlay').click()"><span>👥 Clientes (Crear / Lista)</span><span>›</span></button>
                 <button id="navDes" class="nav-item" type="button" onclick="verTab('des');document.getElementById('overlay').click()"><span>🔍 Ver Descuentos / Préstamos</span><span>›</span></button>
+        <button id="navCob" class="nav-item" type="button" onclick="verTab('cob');document.getElementById('overlay').click()"><span>💳 Cobros / Abonos (4 Pagos)</span><span>›</span></button>
 
 
                         <div id="navGas" class="hide">
@@ -749,6 +750,154 @@
       </div>
     </section>
 
+    <section id="sCob" class="hide">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <button class="btn-sec" style="width:auto;padding:8px 14px;font-size:.82rem" type="button" onclick="verTab('ini')">← Inicio</button>
+        <div style="text-align:right">
+          <div style="font-size:.68rem;color:#94A3B8;font-weight:700;text-transform:uppercase">CRÉDITOS EN RUTA</div>
+          <strong style="color:#F97316;font-size:.95rem">💳 Cobros por Abonos (4 Pagos)</strong>
+        </div>
+      </div>
+
+      <div class="box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <strong style="font-size:.9rem;color:#F8FAFC">+ Registrar Nuevo Crédito</strong>
+          <span class="badge" style="background:rgba(56,189,248,.18);color:#38BDF8">Hasta 4 Abonos</span>
+        </div>
+
+        <div class="grid2" style="margin-bottom:10px">
+          <div>
+            <label>No. Documento / Envío *</label>
+            <input id="cobDoc" placeholder="Ej. 18185 o ENV-012" />
+          </div>
+          <div>
+            <label>Nombre del Cliente / Tienda *</label>
+            <input id="cobCli" placeholder="Ej. Tienda La Bendición" />
+          </div>
+        </div>
+
+        <div class="grid2" style="margin-bottom:10px">
+          <div>
+            <label>Departamento *</label>
+            <select id="cobDep">
+              <option value="Guatemala">Guatemala</option>
+              <option value="Sacatepéquez">Sacatepéquez</option>
+              <option value="Chimaltenango">Chimaltenango</option>
+              <option value="Escuintla">Escuintla</option>
+              <option value="Alta Verapaz">Alta Verapaz</option>
+              <option value="Baja Verapaz">Baja Verapaz</option>
+              <option value="Chiquimula">Chiquimula</option>
+              <option value="El Progreso">El Progreso</option>
+              <option value="Huehuetenango">Huehuetenango</option>
+              <option value="Izabal">Izabal</option>
+              <option value="Jalapa">Jalapa</option>
+              <option value="Jutiapa">Jutiapa</option>
+              <option value="Petén">Petén</option>
+              <option value="Quetzaltenango">Quetzaltenango</option>
+              <option value="Quiché">Quiché</option>
+              <option value="Retalhuleu">Retalhuleu</option>
+              <option value="San Marcos">San Marcos</option>
+              <option value="Santa Rosa">Santa Rosa</option>
+              <option value="Sololá">Sololá</option>
+              <option value="Suchitepéquez">Suchitepéquez</option>
+              <option value="Totonicapán">Totonicapán</option>
+              <option value="Zacapa">Zacapa</option>
+            </select>
+          </div>
+          <div>
+            <label>Lugar / Municipio o Aldea *</label>
+            <input id="cobLug" placeholder="Ej. San Juan Sacatepéquez" />
+          </div>
+        </div>
+
+        <div class="grid2" style="margin-bottom:10px">
+          <div>
+            <label>Total Dejado (Q) *</label>
+            <input id="cobTot" type="number" step="0.01" placeholder="0.00" />
+          </div>
+          <div>
+            <label>Plazo para Cancelar (Días) *</label>
+            <input id="cobDias" type="number" min="1" value="15" placeholder="Ej. 8, 15, 30" />
+          </div>
+        </div>
+
+        <div class="grid2" style="margin-bottom:12px">
+          <div>
+            <label>1er Abono Inicial (Opcional Q)</label>
+            <input id="cobAb1" type="number" step="0.01" placeholder="0.00" />
+          </div>
+          <div>
+            <label>Nota / Referencia</label>
+            <input id="cobNota" placeholder="Ej. Paga cada viernes" />
+          </div>
+        </div>
+
+        <button class="btn" type="button" onclick="guardarCobroNuevo()">💾 Guardar Crédito</button>
+        <div id="stCob" style="margin-top:8px;font-size:.8rem"></div>
+      </div>
+
+      <div class="kpis" style="grid-template-columns:repeat(3,1fr);margin-bottom:12px">
+        <div class="kpi" style="padding:12px 10px">
+          <small>Total Dejado</small>
+          <div id="kpiCobDej" style="font-size:1rem;color:#F8FAFC">Q0.00</div>
+        </div>
+        <div class="kpi" style="padding:12px 10px">
+          <small>Total Abonado</small>
+          <div id="kpiCobAbo" style="font-size:1rem;color:#4ADE80">Q0.00</div>
+        </div>
+        <div class="kpi" style="padding:12px 10px">
+          <small>Saldo Pendiente</small>
+          <div id="kpiCobSal" style="font-size:1rem;color:#F97316">Q0.00</div>
+        </div>
+      </div>
+
+      <div class="box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <strong style="font-size:.9rem">🔎 Filtros de Cobros</strong>
+          <button type="button" onclick="limpiarFiltrosCob()" style="background:none;border:none;color:#38BDF8;font-size:.78rem;font-weight:700;cursor:pointer">Limpiar filtros</button>
+        </div>
+
+        <div style="margin-bottom:8px">
+          <input id="fCobBusq" oninput="pintarCobros()" placeholder="🔍 Buscar por cliente o No. de documento..." />
+        </div>
+
+        <div class="grid2" style="margin-bottom:8px">
+          <div>
+            <select id="fCobDep" onchange="pintarCobros()">
+              <option value="">Todos los Departamentos</option>
+            </select>
+          </div>
+          <div>
+            <select id="fCobLug" onchange="pintarCobros()">
+              <option value="">Todos los Lugares</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid2" style="margin-bottom:12px">
+          <div>
+            <select id="fCobEst" onchange="pintarCobros()">
+              <option value="PENDIENTE">⏳ Con Saldo Pendiente</option>
+              <option value="VENCIDO">🚨 Plazo Vencido</option>
+              <option value="CANCELADO">✅ Cancelados (4/4)</option>
+              <option value="">📋 Todos los Estados</option>
+            </select>
+          </div>
+          <div>
+            <select id="fCobVend" onchange="pintarCobros()">
+              <option value="">Todos los Vendedores</option>
+              <option value="ESTUARDO">ESTUARDO</option>
+              <option value="JORGE">JORGE</option>
+              <option value="ELEAZAR">ELEAZAR</option>
+              <option value="CRISTIAN">CRISTIAN</option>
+              <option value="JOSE">JOSE</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="listaCobros"></div>
+      </div>
+    </section>
 
 
 
@@ -2171,6 +2320,190 @@ const bQ2 = leerBruto(q("pQuincena2"));
       });
     })();
     if (ES_CENTRAL) { if (q("navGas")) q("navGas").classList.remove("hide"); if (q("navCom")) q("navCom").classList.remove("hide"); }
+    // ================= MÓDULO COBROS Y CRÉDITOS (HASTA 4 PAGOS) =================
+    let cobrosList = JSON.parse(localStorage.getItem("factix_cobros") || "[]");
+
+    function guardarCobroNuevo() {
+      const doc = (q("cobDoc").value || "").trim().toUpperCase();
+      const cli = (q("cobCli").value || "").trim().toUpperCase();
+      const dep = q("cobDep").value || "Guatemala";
+      const lug = (q("cobLug").value || "").trim().toUpperCase();
+      const tot = parseFloat(q("cobTot").value) || 0;
+      const dias = parseInt(q("cobDias").value) || 15;
+      const ab1 = parseFloat(q("cobAb1").value) || 0;
+      const nota = (q("cobNota").value || "").trim();
+
+      if (!doc || !cli || !lug || tot <= 0) {
+        q("stCob").innerHTML = '<span style="color:#F87171">⚠️ Completa No. Documento, Cliente, Lugar y Total Dejado.</span>';
+        return;
+      }
+      if (ab1 > tot) {
+        q("stCob").innerHTML = '<span style="color:#F87171">⚠️ El 1er abono no puede ser mayor al total dejado.</span>';
+        return;
+      }
+
+      const hoy = new Date();
+      const vence = new Date(hoy.getTime() + dias * 86400000);
+      const fmtF = d => d.toLocaleDateString("es-GT", { day: "2-digit", month: "2-digit", year: "numeric" });
+      const pagos = [];
+      if (ab1 > 0) pagos.push({ num: 1, monto: ab1, fecha: fmtF(hoy) });
+
+      const nuevo = {
+        id: "COB-" + Date.now(),
+        fecha: fmtF(hoy),
+        venceISO: vence.toISOString().slice(0, 10),
+        venceTxt: fmtF(vence),
+        dias: dias,
+        doc: doc,
+        cliente: cli,
+        departamento: dep,
+        lugar: lug,
+        total: tot,
+        pagos: pagos,
+        nota: nota,
+        vendedor: VEND
+      };
+
+      cobrosList.unshift(nuevo);
+      localStorage.setItem("factix_cobros", JSON.stringify(cobrosList));
+      fetch(API, { method: "POST", body: JSON.stringify({ action: "guardar_cobro", data: nuevo }) }).catch(() => {});
+
+      ["cobDoc", "cobCli", "cobLug", "cobTot", "cobAb1", "cobNota"].forEach(id => { if (q(id)) q(id).value = ""; });
+      q("stCob").innerHTML = '<span style="color:#4ADE80">✅ Crédito guardado correctamente.</span>';
+      pintarCobros();
+    }
+
+    function registrarAbonoCob(id) {
+      const idx = cobrosList.findIndex(c => c.id === id);
+      if (idx < 0) return;
+      const c = cobrosList[idx];
+      const abonado = (c.pagos || []).reduce((a, b) => a + (Number(b.monto) || 0), 0);
+      const saldo = Math.max(0, +(c.total - abonado).toFixed(2));
+      if (saldo <= 0 || (c.pagos || []).length >= 4) return;
+
+      const numPago = (c.pagos || []).length + 1;
+      const entrada = prompt(`Pago #${numPago} de 4 para ${c.cliente} (Doc: ${c.doc})\nSaldo pendiente: Q${saldo.toFixed(2)}\n\nIngresa el monto del abono (Q):`, saldo.toFixed(2));
+      if (entrada === null) return;
+      const monto = parseFloat(entrada);
+      if (isNaN(monto) || monto <= 0 || monto > saldo + 0.01) {
+        alert("Monto inválido. Debe ser mayor a 0 y no superar el saldo pendiente (Q" + saldo.toFixed(2) + ").");
+        return;
+      }
+
+      const hoyTxt = new Date().toLocaleDateString("es-GT", { day: "2-digit", month: "2-digit", year: "numeric" });
+      c.pagos = c.pagos || [];
+      c.pagos.push({ num: numPago, monto: +monto.toFixed(2), fecha: hoyTxt });
+      localStorage.setItem("factix_cobros", JSON.stringify(cobrosList));
+      fetch(API, { method: "POST", body: JSON.stringify({ action: "guardar_cobro", data: c }) }).catch(() => {});
+      pintarCobros();
+    }
+
+    function eliminarCobro(id) {
+      if (!confirm("¿Eliminar este registro de cobro?")) return;
+      cobrosList = cobrosList.filter(c => c.id !== id);
+      localStorage.setItem("factix_cobros", JSON.stringify(cobrosList));
+      fetch(API, { method: "POST", body: JSON.stringify({ action: "eliminar_cobro", id: id }) }).catch(() => {});
+      pintarCobros();
+    }
+
+    function limpiarFiltrosCob() {
+      if (q("fCobBusq")) q("fCobBusq").value = "";
+      if (q("fCobDep")) q("fCobDep").value = "";
+      if (q("fCobLug")) q("fCobLug").value = "";
+      if (q("fCobEst")) q("fCobEst").value = "PENDIENTE";
+      if (q("fCobVend")) q("fCobVend").value = "";
+      pintarCobros();
+    }
+
+    function pintarCobros() {
+      if (!q("listaCobros")) return;
+      const selDep = q("fCobDep"), selLug = q("fCobLug");
+      const valDep = selDep ? selDep.value : "", valLug = selLug ? selLug.value : "";
+      const deps = [...new Set(cobrosList.map(c => c.departamento).filter(Boolean))].sort();
+      const lugs = [...new Set(cobrosList.filter(c => !valDep || c.departamento === valDep).map(c => c.lugar).filter(Boolean))].sort();
+      if (selDep) selDep.innerHTML = '<option value="">Todos los Departamentos</option>' + deps.map(d => `<option value="${d}" ${d === valDep ? "selected" : ""}>${d}</option>`).join("");
+      if (selLug) selLug.innerHTML = '<option value="">Todos los Lugares</option>' + lugs.map(l => `<option value="${l}" ${l === valLug ? "selected" : ""}>${l}</option>`).join("");
+
+      const busq = (q("fCobBusq") ? q("fCobBusq").value : "").trim().toUpperCase();
+      const est = q("fCobEst") ? q("fCobEst").value : "";
+      const fVen = q("fCobVend") ? q("fCobVend").value : "";
+      const hoyISO = new Date().toISOString().slice(0, 10);
+
+      let sumDej = 0, sumAbo = 0, sumSal = 0;
+      const vis = cobrosList.filter(c => {
+        if (!ES_CENTRAL && c.vendedor && c.vendedor !== VEND) return false;
+        if (fVen && c.vendedor !== fVen) return false;
+        if (valDep && c.departamento !== valDep) return false;
+        if (valLug && c.lugar !== valLug) return false;
+        if (busq && !String(c.cliente).includes(busq) && !String(c.doc).includes(busq)) return false;
+
+        const abo = (c.pagos || []).reduce((a, b) => a + (Number(b.monto) || 0), 0);
+        const sal = Math.max(0, +(c.total - abo).toFixed(2));
+        const vencido = sal > 0 && c.venceISO && c.venceISO < hoyISO;
+
+        if (est === "PENDIENTE" && sal <= 0) return false;
+        if (est === "VENCIDO" && !vencido) return false;
+        if (est === "CANCELADO" && sal > 0) return false;
+        return true;
+      });
+
+      vis.forEach(c => {
+        const abo = (c.pagos || []).reduce((a, b) => a + (Number(b.monto) || 0), 0);
+        const sal = Math.max(0, +(c.total - abo).toFixed(2));
+        sumDej += Number(c.total) || 0;
+        sumAbo += abo;
+        sumSal += sal;
+      });
+
+      if (q("kpiCobDej")) q("kpiCobDej").textContent = "Q" + sumDej.toFixed(2);
+      if (q("kpiCobAbo")) q("kpiCobAbo").textContent = "Q" + sumAbo.toFixed(2);
+      if (q("kpiCobSal")) q("kpiCobSal").textContent = "Q" + sumSal.toFixed(2);
+
+      if (!vis.length) {
+        q("listaCobros").innerHTML = '<div style="text-align:center;color:#94A3B8;padding:18px;font-size:.84rem">No hay créditos que coincidan con estos filtros.</div>';
+        return;
+      }
+
+      q("listaCobros").innerHTML = vis.map(c => {
+        const pagos = c.pagos || [];
+        const abo = pagos.reduce((a, b) => a + (Number(b.monto) || 0), 0);
+        const sal = Math.max(0, +(c.total - abo).toFixed(2));
+        const vencido = sal > 0 && c.venceISO && c.venceISO < hoyISO;
+        const badge = sal <= 0
+          ? '<span class="badge" style="background:rgba(74,222,128,.18);color:#4ADE80">✅ CANCELADO</span>'
+          : (vencido
+            ? `<span class="badge" style="background:rgba(248,113,113,.2);color:#F87171">🚨 VENCIDO (${c.venceTxt})</span>`
+            : `<span class="badge" style="background:rgba(251,191,36,.18);color:#FBBF24">⏳ Vence: ${c.venceTxt} (${c.dias}d)</span>`);
+
+        const slots = [1, 2, 3, 4].map(n => {
+          const p = pagos[n - 1];
+          return p
+            ? `<div style="background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.35);border-radius:8px;padding:6px;text-align:center"><div style="font-size:.66rem;color:#4ADE80;font-weight:700">Pago ${n}</div><div style="font-size:.82rem;font-weight:800;color:#F8FAFC">Q${Number(p.monto).toFixed(2)}</div><div style="font-size:.62rem;color:#94A3B8">${p.fecha}</div></div>`
+            : `<div style="background:rgba(15,23,42,.5);border:1px dashed #334155;border-radius:8px;padding:6px;text-align:center"><div style="font-size:.66rem;color:#64748B">Pago ${n}</div><div style="font-size:.78rem;color:#475569">---</div></div>`;
+        }).join("");
+
+        return `<div style="background:#0F172A;border:1px solid ${vencido ? '#EF4444' : '#1E293B'};border-radius:14px;padding:12px;margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px">
+            <div>
+              <div style="font-size:.72rem;color:#38BDF8;font-weight:800">DOC: ${c.doc} · ${c.departamento} · ${c.lugar}</div>
+              <strong style="font-size:.95rem;color:#F8FAFC">${c.cliente}</strong>
+              <div style="font-size:.72rem;color:#94A3B8">Dejado: ${c.fecha} · Vendedor: ${c.vendedor || VEND}${c.nota ? " · " + c.nota : ""}</div>
+            </div>
+            ${badge}
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#1E293B;padding:8px;border-radius:10px;margin-bottom:8px;text-align:center">
+            <div><div style="font-size:.66rem;color:#94A3B8">Dejado</div><strong style="font-size:.85rem">Q${Number(c.total).toFixed(2)}</strong></div>
+            <div><div style="font-size:.66rem;color:#94A3B8">Abonado</div><strong style="font-size:.85rem;color:#4ADE80">Q${abo.toFixed(2)}</strong></div>
+            <div><div style="font-size:.66rem;color:#94A3B8">Saldo</div><strong style="font-size:.88rem;color:#F97316">Q${sal.toFixed(2)}</strong></div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px">${slots}</div>
+          <div style="display:flex;gap:8px">
+            ${sal > 0 && pagos.length < 4 ? '<button class="btn" style="padding:8px;font-size:.8rem" type="button" onclick="registrarAbonoCob(\'' + c.id + '\')">+ Registrar Pago #' + (pagos.length + 1) + '</button>' : ''}
+            ${ES_CENTRAL ? '<button class="btn-sec" style="width:auto;padding:8px 12px;font-size:.78rem;color:#F87171" type="button" onclick="eliminarCobro(\'' + c.id + '\')">🗑️</button>' : ''}
+          </div>
+        </div>`;
+      }).join("");
+    }
 
   </script>
 </body>
