@@ -2263,7 +2263,8 @@ const bQ2 = leerBruto(q("pQuincena2"));
         tb.querySelectorAll("tr").forEach(tr => {
           const celdas = [...tr.querySelectorAll("td")];
                 const texto = tr.innerText.toLowerCase();
-            const esTicketDirecto = texto.includes("ticket");
+                  const esTicketDirecto = (celdas[3]?.innerText || "").toLowerCase().includes("ticket");
+
 
 
 
