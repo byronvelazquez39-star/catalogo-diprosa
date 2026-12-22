@@ -437,6 +437,57 @@
           <thead><tr style="background:#0B1320;color:#94A3B8"><th>Cód</th><th>Producto</th><th>Cant</th><th>P.U.</th><th>Subtotal</th><th></th></tr></thead>
           <tbody id="tbCar"></tbody>
         </table>
+          <div style="background:#0F172A;border:1px solid #334155;border-radius:12px;padding:10px;margin:10px 0">
+            <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;color:#38BDF8;font-weight:800;font-size:.82rem">
+              <input id="pedEsCred" type="checkbox" onchange="q('boxPedCred').classList.toggle('hide',!this.checked)" style="width:18px;height:18px" />
+              💳 Registrar este documento en Cobros (Crédito hasta 4 pagos)
+            </label>
+            <div id="boxPedCred" class="hide" style="margin-top:10px">
+              <div class="grid2" style="margin-bottom:8px">
+                <div>
+                  <label>Departamento *</label>
+                  <select id="pedDep">
+                    <option value="Guatemala">Guatemala</option>
+                    <option value="Sacatepéquez">Sacatepéquez</option>
+                    <option value="Chimaltenango">Chimaltenango</option>
+                    <option value="Escuintla">Escuintla</option>
+                    <option value="Alta Verapaz">Alta Verapaz</option>
+                    <option value="Baja Verapaz">Baja Verapaz</option>
+                    <option value="Chiquimula">Chiquimula</option>
+                    <option value="El Progreso">El Progreso</option>
+                    <option value="Huehuetenango">Huehuetenango</option>
+                    <option value="Izabal">Izabal</option>
+                    <option value="Jalapa">Jalapa</option>
+                    <option value="Jutiapa">Jutiapa</option>
+                    <option value="Petén">Petén</option>
+                    <option value="Quetzaltenango">Quetzaltenango</option>
+                    <option value="Quiché">Quiché</option>
+                    <option value="Retalhuleu">Retalhuleu</option>
+                    <option value="San Marcos">San Marcos</option>
+                    <option value="Santa Rosa">Santa Rosa</option>
+                    <option value="Sololá">Sololá</option>
+                    <option value="Suchitepéquez">Suchitepéquez</option>
+                    <option value="Totonicapán">Totonicapán</option>
+                    <option value="Zacapa">Zacapa</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Lugar / Municipio *</label>
+                  <input id="pedLug" placeholder="Ej. San Juan Sacatepéquez" />
+                </div>
+              </div>
+              <div class="grid2">
+                <div>
+                  <label>Plazo para Cancelar (Días)</label>
+                  <input id="pedDias" type="number" min="1" value="15" />
+                </div>
+                <div>
+                  <label>1er Abono Inicial (Opcional Q)</label>
+                  <input id="pedAb1" type="number" step="0.01" placeholder="0.00" />
+                </div>
+              </div>
+            </div>
+          </div>
 
         <div style="background:linear-gradient(135deg,#0F172A,#1E293B);border:1px solid #334155;border-radius:12px;padding:12px 14px;margin-top:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
           <div>
@@ -879,8 +930,9 @@
             <select id="fCobEst" onchange="pintarCobros()">
               <option value="PENDIENTE">⏳ Con Saldo Pendiente</option>
               <option value="VENCIDO">🚨 Plazo Vencido</option>
-              <option value="CANCELADO">✅ Cancelados (4/4)</option>
-              <option value="">📋 Todos los Estados</option>
+                            <option value="FALTANTE">🟡 Con Faltante</option>
+              <option value="DEVOLUCION">🔴 Con Devolución</option>
+
             </select>
           </div>
           <div>
@@ -897,6 +949,19 @@
 
         <div id="listaCobros"></div>
       </div>
+            <div id="modalDetCob" class="hide" style="position:fixed;inset:0;background:rgba(2,6,23,.88);z-index:9999;display:flex;align-items:center;justify-content:center;padding:14px">
+        <div style="background:#0F172A;border:1px solid #334155;border-radius:18px;max-width:460px;width:100%;max-height:86vh;overflow-y:auto;padding:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1E293B;padding-bottom:10px;margin-bottom:12px">
+            <div>
+              <div style="font-size:.7rem;color:#38BDF8;font-weight:800">COMPROBANTE DE ENTREGA Y DESCUENTOS</div>
+              <strong id="mCobTit" style="font-size:1rem;color:#F8FAFC">Detalle Documento</strong>
+            </div>
+            <button type="button" onclick="q('modalDetCob').classList.add('hide')" style="background:#1E293B;border:none;color:#F8FAFC;border-radius:8px;padding:6px 12px;font-weight:800;cursor:pointer">✕</button>
+          </div>
+          <div id="mCobBody"></div>
+        </div>
+      </div>
+
     </section>
 
 
@@ -2009,16 +2074,36 @@ const bQ2 = leerBruto(q("pQuincena2"));
       const pr = Number(prodActual.precio) || 0;
       carrito.push({ codigo: prodActual.codigo||"", producto: prodActual.nombre||"", cantidad: cant, precio: pr, subtotal: pr * cant });
       pintarCar();
-      prodActual = null; q("qProd").value = ""; q("selNom").value = ""; q("pUnit").value = "0.00"; q("cProd").value = "";
-      filtrar(); q("qProd").focus();
+          function cicloEstadoItem(i) {
+      if (!carrito[i]) return;
+      const ord = ["NORMAL", "FALTANTE", "DEVOLUCION"];
+      const act = carrito[i].estado || "NORMAL";
+      carrito[i].estado = ord[(ord.indexOf(act) + 1) % ord.length];
+      pintarCar();
     }
 
     function pintarCar() {
-            localStorage.setItem(K_VEND, JSON.stringify(carrito));
-
-      q("totPed").textContent = fmt(carrito.reduce((a,b) => a + b.subtotal, 0));
-
-        q("tbCar").innerHTML = carrito.map((x,i) => `<tr><td>${x.codigo}</td><td>${x.producto}</td><td>${x.cantidad}</td><td>${fmt(x.precio)}</td><td>${fmt(x.subtotal)}</td><td><button class="del" onclick="carrito.splice(${i},1);pintarCar()">X</button></td></tr>`).join("");
+      localStorage.setItem(K_CAR, JSON.stringify(carrito));
+      let totNeto = 0;
+      q("tbCar").innerHTML = carrito.map((x, i) => {
+        const est = x.estado || "NORMAL";
+        const sub = (Number(x.cant) || 0) * (Number(x.precio) || 0);
+        if (est === "NORMAL") totNeto += sub;
+        const colorTxt = est === "FALTANTE" ? "#FBBF24" : (est === "DEVOLUCION" ? "#F87171" : "#F8FAFC");
+        const bgRow = est === "FALTANTE" ? "rgba(251,191,36,.12)" : (est === "DEVOLUCION" ? "rgba(248,113,113,.12)" : "transparent");
+        const badgeEst = est === "FALTANTE"
+          ? `<button type="button" onclick="cicloEstadoItem(${i})" style="background:rgba(251,191,36,.22);border:1px solid #FBBF24;color:#FBBF24;border-radius:6px;padding:2px 6px;font-size:.66rem;font-weight:800;cursor:pointer">🟡 FALTANTE</button>`
+          : (est === "DEVOLUCION"
+            ? `<button type="button" onclick="cicloEstadoItem(${i})" style="background:rgba(248,113,113,.22);border:1px solid #F87171;color:#F87171;border-radius:6px;padding:2px 6px;font-size:.66rem;font-weight:800;cursor:pointer">🔴 DEVOLUCIÓN</button>`
+            : `<button type="button" onclick="cicloEstadoItem(${i})" style="background:#1E293B;border:1px solid #334155;color:#94A3B8;border-radius:6px;padding:2px 6px;font-size:.66rem;font-weight:700;cursor:pointer">✓ Normal</button>`);
+        return `<tr style="background:${bgRow};border-bottom:1px solid #1E293B">
+          <td style="padding:7px 4px;color:${colorTxt};font-weight:700">${x.nombre || x.prod}<div style="margin-top:3px">${badgeEst}</div></td>
+          <td style="padding:7px 4px;text-align:center;color:${colorTxt}">${x.cant}</td>
+          <td style="padding:7px 4px;text-align:right;color:${colorTxt};font-weight:700">${est === "NORMAL" ? "Q" + sub.toFixed(2) : "-Q" + sub.toFixed(2)}</td>
+          <td style="padding:7px 2px;text-align:center"><button type="button" onclick="carrito.splice(${i},1);pintarCar()" style="background:none;border:none;color:#F87171;font-weight:800;cursor:pointer">✕</button></td>
+        </tr>`;
+      }).join("");
+      q("totPed").textContent = "Q" + totNeto.toFixed(2);
     }
 
     async function postApi(body) {
@@ -2049,6 +2134,52 @@ const bQ2 = leerBruto(q("pQuincena2"));
         no_ticket: q("numPed").value.trim(), total: carrito.reduce((a,b)=>a+b.subtotal,0), lineas: carrito
       });
       window._editIdPed = "";
+            const esCred = q("pedEsCred") && q("pedEsCred").checked;
+      const tieneDescProd = carrito.some(x => x.estado === "FALTANTE" || x.estado === "DEVOLUCION");
+      if (esCred || tieneDescProd) {
+        const docNum = (q("numPed").value || ("DOC-" + Date.now())).trim().toUpperCase();
+        const cliNom = (q("nCli").value || "CLIENTE").trim().toUpperCase();
+        const depPed = q("pedDep") ? q("pedDep").value : "Guatemala";
+        const lugPed = (q("pedLug") && q("pedLug").value.trim() ? q("pedLug").value : (q("rCli") ? q("rCli").value : "RUTA")).trim().toUpperCase();
+        const diasPed = parseInt(q("pedDias") ? q("pedDias").value : "15") || 15;
+        const ab1Ped = parseFloat(q("pedAb1") ? q("pedAb1").value : "0") || 0;
+        const totBruto = carrito.reduce((a, x) => a + (Number(x.cant) || 0) * (Number(x.precio) || 0), 0);
+        const totNetoPed = carrito.filter(x => (x.estado || "NORMAL") === "NORMAL").reduce((a, x) => a + (Number(x.cant) || 0) * (Number(x.precio) || 0), 0);
+        const hoyD = new Date();
+        const venceD = new Date(hoyD.getTime() + diasPed * 86400000);
+        const fmtF = d => d.toLocaleDateString("es-GT", { day: "2-digit", month: "2-digit", year: "numeric" });
+        const pagosInit = esCred ? (ab1Ped > 0 ? [{ num: 1, monto: ab1Ped, fecha: fmtF(hoyD) }] : []) : [{ num: 1, monto: totNetoPed, fecha: fmtF(hoyD) }];
+        const nuevoCob = {
+          id: "COB-" + Date.now(),
+          fecha: fmtF(hoyD),
+          venceISO: venceD.toISOString().slice(0, 10),
+          venceTxt: fmtF(venceD),
+          dias: diasPed,
+          doc: docNum,
+          cliente: cliNom,
+          departamento: depPed,
+          lugar: lugPed,
+          total: totBruto,
+          items: carrito.map(x => ({
+            nombre: x.nombre || x.prod,
+            cant: Number(x.cant) || 1,
+            precio: Number(x.precio) || 0,
+            sub: (Number(x.cant) || 1) * (Number(x.precio) || 0),
+            estado: x.estado || "NORMAL"
+          })),
+          pagos: pagosInit,
+          nota: q("rCli") ? q("rCli").value.trim() : "",
+          vendedor: VEND
+        };
+        if (typeof cobrosList !== "undefined") {
+          cobrosList.unshift(nuevoCob);
+          localStorage.setItem("factix_cobros", JSON.stringify(cobrosList));
+        }
+        if (q("pedEsCred")) { q("pedEsCred").checked = false; if (q("boxPedCred")) q("boxPedCred").classList.add("hide"); }
+        if (q("pedLug")) q("pedLug").value = "";
+        if (q("pedAb1")) q("pedAb1").value = "";
+      }
+
       carrito = []; pintarCar(); q("stPed").innerHTML = `<span class="ok">Venta registrada a ${vendDestino} ✓</span>`;
       ["", "_tDocPed", "_nCli", "_nitPed", "_rCli", "_numPed"].forEach(s => localStorage.removeItem(K_VEND + s));
 
@@ -2505,11 +2636,63 @@ const bQ2 = leerBruto(q("pQuincena2"));
           <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px">${slots}</div>
           <div style="display:flex;gap:8px">
                         ${sal > 0 ? '<button class="btn" style="padding:8px;font-size:.8rem;' + (pagos.length >= 4 ? 'background:#EA580C;' : '') + '" type="button" onclick="registrarAbonoCob(\'' + c.id + '\')">+ Registrar Pago #' + (pagos.length + 1) + (pagos.length >= 4 ? ' (Extra)' : '') + '</button>' : ''}
+            <button class="btn-sec" style="width:auto;padding:8px 12px;font-size:.8rem;color:#38BDF8;border-color:#38BDF8" type="button" onclick="verDetalleCobro('${c.id}')">📄 Ver Documento</button>
 
             ${ES_CENTRAL ? '<button class="btn-sec" style="width:auto;padding:8px 12px;font-size:.78rem;color:#F87171" type="button" onclick="eliminarCobro(\'' + c.id + '\')">🗑️</button>' : ''}
           </div>
         </div>`;
       }).join("");
+    }
+    function verDetalleCobro(id) {
+      const c = cobrosList.find(x => x.id === id);
+      if (!c) return;
+      const items = Array.isArray(c.items) ? c.items : [];
+      const totDesc = items.filter(it => it.estado === "FALTANTE" || it.estado === "DEVOLUCION").reduce((a, b) => a + (Number(b.sub) || 0), 0);
+      const abo = (c.pagos || []).reduce((a, b) => a + (Number(b.monto) || 0), 0);
+      const sal = Math.max(0, +(c.total - totDesc - abo).toFixed(2));
+
+      let itemsHtml = "";
+      if (items.length) {
+        itemsHtml = items.map(it => {
+          const est = it.estado || "NORMAL";
+          const color = est === "FALTANTE" ? "#FBBF24" : (est === "DEVOLUCION" ? "#F87171" : "#F8FAFC");
+          const bg = est === "FALTANTE" ? "rgba(251,191,36,.12)" : (est === "DEVOLUCION" ? "rgba(248,113,113,.12)" : "transparent");
+          const tag = est === "FALTANTE" ? " · 🟡 FALTANTE (Descontado)" : (est === "DEVOLUCION" ? " · 🔴 DEVOLUCIÓN (Descontado)" : "");
+          return `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 8px;border-radius:8px;background:${bg};border-bottom:1px solid #1E293B;font-size:.82rem;color:${color}">
+            <div><strong>${it.cant}x</strong> ${it.nombre}<div style="font-size:.68rem;font-weight:800">${tag || "✓ Entregado"}</div></div>
+            <strong>${est === "NORMAL" ? "Q" + Number(it.sub).toFixed(2) : "-Q" + Number(it.sub).toFixed(2)}</strong>
+          </div>`;
+        }).join("");
+      } else {
+        itemsHtml = `<div style="font-size:.8rem;color:#94A3B8;padding:6px">Documento <strong>${c.doc}</strong> registrado directamente en cobros${c.nota ? " (" + c.nota + ")" : ""}.</div>`;
+      }
+
+      const pagosHtml = (c.pagos || []).length
+        ? c.pagos.map(p => `<div style="display:flex;justify-content:space-between;font-size:.8rem;color:#4ADE80;padding:4px 0"><span>✅ Pago #${p.num} (${p.fecha})</span><strong>-Q${Number(p.monto).toFixed(2)}</strong></div>`).join("")
+        : '<div style="font-size:.78rem;color:#64748B">Aún no se han registrado abonos.</div>';
+
+      q("mCobTit").textContent = `Doc: ${c.doc} · ${c.cliente}`;
+      q("mCobBody").innerHTML = `
+        <div style="font-size:.78rem;color:#94A3B8;margin-bottom:10px">📍 ${c.departamento} · ${c.lugar} · Dejado: ${c.fecha}</div>
+        <div style="background:#1E293B;border-radius:12px;padding:10px;margin-bottom:10px">
+          <div style="font-size:.75rem;font-weight:800;color:#F8FAFC;margin-bottom:6px">📦 DETALLE DE PRODUCTOS Y DESCUENTOS</div>
+          ${itemsHtml}
+        </div>
+        <div style="background:#1E293B;border-radius:12px;padding:10px;margin-bottom:12px">
+          <div style="font-size:.75rem;font-weight:800;color:#4ADE80;margin-bottom:6px">💵 ABONOS REALIZADOS</div>
+          ${pagosHtml}
+        </div>
+        <div style="background:#020617;border:1px solid #334155;border-radius:12px;padding:12px">
+          <div style="display:flex;justify-content:space-between;font-size:.78rem;color:#94A3B8;margin-bottom:4px"><span>Total Pedido Bruto:</span><span>Q${Number(c.total).toFixed(2)}</span></div>
+          ${totDesc > 0 ? `<div style="display:flex;justify-content:space-between;font-size:.78rem;color:#FBBF24;margin-bottom:4px"><span>Descuentos (Faltante / Dev.):</span><span>-Q${totDesc.toFixed(2)}</span></div>` : ""}
+          <div style="display:flex;justify-content:space-between;font-size:.78rem;color:#4ADE80;margin-bottom:6px"><span>Total Abonado:</span><span>-Q${abo.toFixed(2)}</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #1E293B;padding-top:6px">
+            <strong style="font-size:.92rem;color:#F8FAFC">SALDO PENDIENTE</strong>
+            <strong style="font-size:1.3rem;color:#F97316">Q${sal.toFixed(2)}</strong>
+          </div>
+        </div>
+      `;
+      q("modalDetCob").classList.remove("hide");
     }
 
   </script>
