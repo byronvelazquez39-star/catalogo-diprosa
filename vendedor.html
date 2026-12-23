@@ -1959,27 +1959,33 @@ const bQ2 = leerBruto(q("pQuincena2"));
         sub: +((Number(x.cant) || 1) * (Number(x.precio) || 0)).toFixed(2),
         estado: x.estado || "NORMAL"
       }));
-      const nuevoCob = {
+            const nuevoCob = {
         id: "COB-" + Date.now(),
         doc: _pilotoTick.num || "S/N",
         cliente: _pilotoTick.cli || "Cliente",
         vendedor: _pilotoTick.vend || _pilotoTick.vendedor || VEND,
         piloto: VEND,
-                dep: q("pilDep") ? q("pilDep").value : "Guatemala",
+        dep: q("pilDep") ? q("pilDep").value : "Guatemala",
         depto: q("pilDep") ? q("pilDep").value : "Guatemala",
+        departamento: q("pilDep") ? q("pilDep").value : "Guatemala",
         lugar: (q("pilLug") && q("pilLug").value.trim()) || "Sin especificar",
         fecha: fHoy,
+        fechaTxt: fHoy,
         vence: fVenc,
         venceTxt: fVenc,
-
+        venceStr: fVenc,
+        fechaVence: fVenc,
         venceISO: venc.toISOString().slice(0, 10),
         dias: dias,
+        plazo: dias,
         total: +totBruto.toFixed(2),
         neto: totNeto,
         descuento: +totDesc.toFixed(2),
         nota: totDesc > 0 ? `Liquidado por ${VEND} (Desc. Faltante/Dev: Q${totDesc.toFixed(2)})` : `Liquidado por ${VEND}`,
         items: itemsFmt,
-        pagos: ab1 > 0 ? [{ num: 1, monto: ab1, fecha: fHoy }] : []
+        pagos: ab1 > 0 ? [{ num: 1, monto: ab1, fecha: fHoy, fechaTxt: fHoy }] : []
+
+
       };
       if (typeof cobrosList !== "undefined" && Array.isArray(cobrosList)) {
         cobrosList.unshift(nuevoCob);
