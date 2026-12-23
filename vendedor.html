@@ -369,22 +369,7 @@
           <strong style="color:#F97316;font-size:.98rem">🧾 Nuevo Comprobante</strong>
         </div>
       </div>
-      <div class="box" style="padding:10px;border:1px solid #F97316;background:rgba(249,115,22,.08);margin-bottom:10px">
-        <div style="font-size:.76rem;font-weight:800;color:#FB923C;margin-bottom:6px">🚚 REPARTIDOR: BUSCAR TICKET IMPRESO</div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <select id="repBuscVend" style="flex:1;min-width:110px;padding:7px;border-radius:8px;background:#0F172A;color:#F8FAFC;border:1px solid #334155;font-size:.78rem">
-            <option value="">Todos los vendedores</option>
-            <option value="ESTUARDO">Estuardo</option>
-            <option value="JORGE">Jorge</option>
-            <option value="ELEAZAR">Eleazar</option>
-            <option value="CRISTIAN">Cristian</option>
-            <option value="JOSE">José</option>
-            <option value="WATZAAP">WhatsApp</option>
-          </select>
-          <input id="repBuscNum" placeholder="No. Ticket (ej. 18185)" onkeydown="if(event.key==='Enter'){event.preventDefault();buscarTicketRepartidor();}" style="flex:1;min-width:115px;padding:7px;border-radius:8px;background:#0F172A;color:#F8FAFC;border:1px solid #334155;font-size:.78rem">
-          <button type="button" onclick="buscarTicketRepartidor()" style="padding:7px 12px;border-radius:8px;background:#F97316;color:#FFF;border:none;font-weight:800;font-size:.78rem;cursor:pointer">🔍 Abrir</button>
-        </div>
-      </div>
+      
 
 
       <!-- Tarjeta Datos del Cliente y Documento -->
@@ -826,6 +811,24 @@
           <strong style="color:#F97316;font-size:.95rem">💳 Cobros por Abonos (4 Pagos)</strong>
         </div>
       </div>
+      <div class="box" style="padding:10px;border:1px solid #F97316;background:rgba(249,115,22,.08);margin-bottom:10px">
+        <div style="font-size:.78rem;font-weight:800;color:#FB923C;margin-bottom:6px">🚚 PILOTO / REPARTIDOR: BUSCAR TICKET IMPRESO</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <select id="repBuscVend" style="flex:1;min-width:110px;padding:7px;border-radius:8px;background:#0F172A;color:#F8FAFC;border:1px solid #334155;font-size:.78rem">
+            <option value="">Todos los vendedores</option>
+            <option value="ESTUARDO">Estuardo</option>
+            <option value="JORGE">Jorge</option>
+            <option value="ELEAZAR">Eleazar</option>
+            <option value="CRISTIAN">Cristian</option>
+            <option value="JOSE">José</option>
+            <option value="WATZAAP">WhatsApp</option>
+          </select>
+          <input id="repBuscNum" placeholder="No. Ticket (ej. 18185)" onkeydown="if(event.key==='Enter'){event.preventDefault();buscarTicketRepartidor();}" style="flex:1;min-width:115px;padding:7px;border-radius:8px;background:#0F172A;color:#F8FAFC;border:1px solid #334155;font-size:.78rem">
+          <button type="button" onclick="buscarTicketRepartidor()" style="padding:7px 12px;border-radius:8px;background:#F97316;color:#FFF;border:none;font-weight:800;font-size:.78rem;cursor:pointer">🔍 Abrir</button>
+        </div>
+        <div id="boxLiqPiloto" style="margin-top:8px"></div>
+      </div>
+
 
       <div class="box">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
@@ -1887,22 +1890,109 @@ const bQ2 = leerBruto(q("pQuincena2"));
         if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
       }, 250);
     }
+        let _pilotoItems = [], _pilotoTick = null;
     function buscarTicketRepartidor() {
       const vendSel = (q("repBuscVend") ? q("repBuscVend").value : "").trim().toLowerCase();
       const numSel = (q("repBuscNum") ? q("repBuscNum").value : "").trim().toLowerCase();
       if (!numSel) return alert("Escribe el número de ticket impreso (ej. 18185 o WA-022).");
-      const lista = repPedGroups || [];
-      const idx = lista.findIndex(g => {
-        const n = String(g.num || g.doc || g.no_ticket || "").toLowerCase();
-        const v = String(g.vendedor || "").toLowerCase();
-        const coincideNum = n === numSel || n.endsWith(numSel) || n.includes(numSel);
-        const coincideVend = !vendSel || v.includes(vendSel);
-        return coincideNum && coincideVend;
+      const g = (repPedGroups || []).find(x => {
+        const n = String(x.num || x.doc || x.no_ticket || "").toLowerCase();
+        const v = String(x.vendedor || "").toLowerCase();
+        return (n === numSel || n.endsWith(numSel) || n.includes(numSel)) && (!vendSel || v.includes(vendSel));
       });
-      if (idx === -1) return alert("No se encontró ese número de ticket" + (vendSel ? " para ese vendedor." : "."));
-      window._repVis = lista;
-      despacharPedACobros(idx);
+      if (!g) return alert("No se encontró ese ticket" + (vendSel ? " para ese vendedor." : "."));
+      _pilotoTick = g;
+      _pilotoItems = (g.items || []).map(it => {
+        if (typeof it === "string") {
+          const m = it.match(/^\s*(\d+(?:\.\d+)?)\s*x?\s*(.+?)(?:\s+Q\s*([\d.,]+))?\s*$/i);
+          const cant = m ? Number(m[1]) : 1, nom = m ? m[2].trim() : it.trim();
+          const sub = m && m[3] ? Number(m[3].replace(/,/g, "")) : 0;
+          const enc = prods.find(p => norm(p.nombre || p.prod) === norm(nom));
+          return { nombre: nom, cant: cant, precio: (cant && sub ? sub / cant : (enc ? Number(enc.precio || 0) : 0)), estado: "NORMAL" };
+        }
+        const cant = Number(it.cant || it.c || it.cantidad || it.qty || 1);
+        const nom = String(it.prod || it.nombre || it.d || it.desc || it.producto || "").trim();
+        const enc = prods.find(p => norm(p.nombre || p.prod) === norm(nom));
+        const sub = Number(it.sub || it.subtotal || it.total || 0);
+        return { nombre: nom, cant: cant, precio: Number(it.pu || it.precio || it.p || (cant && sub ? sub / cant : (enc ? Number(enc.precio || 0) : 0))), estado: "NORMAL" };
+      });
+      renderLiqPiloto();
     }
+    function renderLiqPiloto() {
+      const box = q("boxLiqPiloto");
+      if (!box || !_pilotoTick) return;
+      let bruto = 0, neto = 0;
+      const filas = _pilotoItems.map((x, idx) => {
+        const sub = (Number(x.cant) || 0) * (Number(x.precio) || 0);
+        bruto += sub;
+        if (x.estado === "NORMAL") neto += sub;
+        const bg = x.estado === "FALTANTE" ? "rgba(245,158,11,.15)" : (x.estado === "DEVOLUCION" ? "rgba(239,68,68,.15)" : "#0F172A");
+        return `<div style="padding:7px;margin-bottom:5px;border-radius:8px;background:${bg};border:1px solid #334155">
+          <div style="display:flex;justify-content:space-between;font-size:.76rem;color:#F8FAFC">
+            <span><strong>${x.cant}x</strong> ${esc(x.nombre)}</span>
+            <strong>Q${sub.toFixed(2)}</strong>
+          </div>
+          <div style="display:flex;gap:4px;margin-top:5px">
+            <button type="button" onclick="_pilotoItems[${idx}].estado='NORMAL';renderLiqPiloto()" style="padding:3px 7px;border-radius:6px;font-size:.66rem;font-weight:800;border:1px solid ${x.estado==='NORMAL'?'#22C55E':'#334155'};background:${x.estado==='NORMAL'?'#14532D':'#1E293B'};color:${x.estado==='NORMAL'?'#86EFAC':'#94A3B8'}">✓ Normal</button>
+            <button type="button" onclick="_pilotoItems[${idx}].estado='FALTANTE';renderLiqPiloto()" style="padding:3px 7px;border-radius:6px;font-size:.66rem;font-weight:800;border:1px solid ${x.estado==='FALTANTE'?'#F59E0B':'#334155'};background:${x.estado==='FALTANTE'?'#78350F':'#1E293B'};color:${x.estado==='FALTANTE'?'#FDE68A':'#94A3B8'}">🟡 Faltante</button>
+            <button type="button" onclick="_pilotoItems[${idx}].estado='DEVOLUCION';renderLiqPiloto()" style="padding:3px 7px;border-radius:6px;font-size:.66rem;font-weight:800;border:1px solid ${x.estado==='DEVOLUCION'?'#EF4444':'#334155'};background:${x.estado==='DEVOLUCION'?'#7F1D1D':'#1E293B'};color:${x.estado==='DEVOLUCION'?'#FCA5A5':'#94A3B8'}">🔴 Devolución</button>
+          </div>
+        </div>`;
+      }).join("");
+      box.innerHTML = `<div style="padding:9px;border-radius:10px;background:#131E32;border:1px solid #38BDF8">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <div style="font-size:.8rem;color:#F8FAFC"><strong>Doc #${esc(_pilotoTick.num || "")}</strong> · ${esc(_pilotoTick.cli || "")} <span style="color:#FB923C">(${esc(_pilotoTick.vendedor || "")})</span></div>
+          <button type="button" onclick="_pilotoTick=null;q('boxLiqPiloto').innerHTML=''" style="background:none;border:none;color:#94A3B8;font-weight:800">✕</button>
+        </div>
+        ${filas}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">
+          <input id="pilDep" value="Guatemala" placeholder="Departamento" style="padding:6px;border-radius:6px;background:#0F172A;color:#FFF;border:1px solid #334155;font-size:.75rem">
+          <input id="pilLug" value="${esc(_pilotoTick.ref || '')}" placeholder="Lugar / Aldea *" style="padding:6px;border-radius:6px;background:#0F172A;color:#FFF;border:1px solid #334155;font-size:.75rem">
+          <input id="pilDias" type="number" value="15" placeholder="Días plazo" style="padding:6px;border-radius:6px;background:#0F172A;color:#FFF;border:1px solid #334155;font-size:.75rem">
+          <input id="pilAb1" type="number" step="0.01" placeholder="1er Abono (Q)" style="padding:6px;border-radius:6px;background:#0F172A;color:#FFF;border:1px solid #334155;font-size:.75rem">
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+          <div style="font-size:.78rem;color:#94A3B8">Bruto: Q${bruto.toFixed(2)} · <strong style="color:#4ADE80;font-size:.92rem">Neto: Q${neto.toFixed(2)}</strong></div>
+          <button type="button" onclick="guardarLiqPiloto()" style="padding:8px 12px;border-radius:8px;background:#16A34A;color:#FFF;border:none;font-weight:800;font-size:.78rem;cursor:pointer">✓ Guardar en Cobros</button>
+        </div>
+      </div>`;
+    }
+    function guardarLiqPiloto() {
+      if (!_pilotoTick) return;
+      const totBruto = _pilotoItems.reduce((s, x) => s + ((Number(x.cant) || 0) * (Number(x.precio) || 0)), 0);
+      const totNeto = _pilotoItems.filter(x => x.estado === "NORMAL").reduce((s, x) => s + ((Number(x.cant) || 0) * (Number(x.precio) || 0)), 0);
+      const ab1 = parseFloat(q("pilAb1") ? q("pilAb1").value : "0") || 0;
+      const dias = parseInt(q("pilDias") ? q("pilDias").value : "15") || 15;
+      const hoy = new Date();
+      const venc = new Date(hoy.getTime() + dias * 86400000);
+      const fHoy = hoy.toLocaleDateString("es-GT");
+      const fVenc = venc.toLocaleDateString("es-GT");
+      const listaCob = JSON.parse(localStorage.getItem("factix_cobros_v1") || "[]");
+      listaCob.unshift({
+        id: "COB-" + Date.now(),
+        doc: _pilotoTick.num || "S/N",
+        cliente: _pilotoTick.cli || "Cliente",
+        vendedor: _pilotoTick.vendedor || VEND,
+        piloto: VEND,
+        dep: q("pilDep") ? q("pilDep").value : "Guatemala",
+        lugar: (q("pilLug") && q("pilLug").value.trim()) || "Sin lugar",
+        fecha: fHoy,
+        vence: fVenc,
+        dias: dias,
+        totalBruto: totBruto,
+        total: totNeto,
+        items: _pilotoItems,
+        pagos: ab1 > 0 ? [{ num: 1, monto: ab1, fecha: fHoy }] : []
+      });
+      localStorage.setItem("factix_cobros_v1", JSON.stringify(listaCob));
+      _pilotoTick = null;
+      _pilotoItems = [];
+      if (q("boxLiqPiloto")) q("boxLiqPiloto").innerHTML = "";
+      if (q("repBuscNum")) q("repBuscNum").value = "";
+      if (typeof pintarCobros === "function") pintarCobros();
+      alert("✓ Liquidación registrada en Cobros sin alterar ventas.");
+    }
+
 
   
   setInterval(cargarRepPed, 30000);
