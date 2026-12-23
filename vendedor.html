@@ -1727,6 +1727,7 @@ const bQ2 = leerBruto(q("pQuincena2"));
       const numWa = esWa ? "WA-" + String(totalWa - idxWa++).padStart(3, "0") : g.num;
       return { ...g, _esWa: esWa, _numVis: numWa };
     });
+      window._todosConCorr = conCorr;
 
     const list = conCorr.filter(g => {
       if (window._canalTick === "WA" && !g._esWa) return false;
