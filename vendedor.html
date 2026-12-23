@@ -439,7 +439,7 @@
           <thead><tr style="background:#0B1320;color:#94A3B8"><th>Cód</th><th>Producto</th><th>Cant</th><th>P.U.</th><th>Subtotal</th><th></th></tr></thead>
           <tbody id="tbCar"></tbody>
         </table>
-          <div style="background:#0F172A;border:1px solid #334155;border-radius:12px;padding:10px;margin:10px 0">
+          
             <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;color:#38BDF8;font-weight:800;font-size:.82rem">
               <input id="pedEsCred" type="checkbox" onchange="q('boxPedCred').classList.toggle('hide',!this.checked)" style="width:18px;height:18px" />
               💳 Registrar este documento en Cobros (Crédito hasta 4 pagos)
@@ -1904,10 +1904,11 @@ const bQ2 = leerBruto(q("pQuincena2"));
       const mapa = new Map();
       filas.forEach(r => {
         let v = String(r[2] || "").trim().toUpperCase();
-        if (v === "STUARDO") v = "ESTUARDO";
-        const num = String(r[12] || r[11] || "").trim().toUpperCase();
+                if (v === "STUARDO") v = "ESTUARDO";
+        const num = String(r[13] || r[12] || "").trim().toUpperCase();
         const cli = String(r[3] || "").trim();
-        const ref = String(r[5] || "").trim();
+        const ref = String(r[4] || "").trim();
+
         const key = `${v}|${num}|${cli}`;
         if (!mapa.has(key)) mapa.set(key, { vend: v, num: num, cli: cli, ref: ref, items: [] });
         mapa.get(key).items.push({ cant: Number(r[6]) || 1, prod: String(r[7] || ""), precio: Number(r[8]) || 0 });
