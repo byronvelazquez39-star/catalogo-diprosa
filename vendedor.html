@@ -1841,6 +1841,8 @@ const bQ2 = leerBruto(q("pQuincena2"));
         const pre = Number(it.pu || it.precio || it.p || it.price || (cant && sub ? sub / cant : (enc ? Number(enc.precio || 0) : 0)));
         return { codigo: enc ? String(enc.codigo || "") : String(it.codigo || ""), nombre: nombre, prod: nombre, cant: cant, precio: pre, estado: it.estado || "NORMAL" };
       });
+      const btnGuardar = document.querySelector('#sPed button[onclick*="enviarPed"]');
+      if (btnGuardar) btnGuardar.textContent = "✓ Registrar Cobro / Entrega";
 
 
       if (q("nCli")) q("nCli").value = g.cliente || "";
