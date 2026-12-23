@@ -1855,31 +1855,15 @@ const bQ2 = leerBruto(q("pQuincena2"));
         if (q("fRepIni") && !q("fRepIni").value) q("fRepIni").value = hace30.toISOString().slice(0, 10);
         if (q("fRepFin") && !q("fRepFin").value) q("fRepFin").value = hoy.toISOString().slice(0, 10);
         await cargarRepPed();
-      }
-      const filas = window._todosLosPedidosRaw || [];
-      const mapa = new Map();
-      filas.forEach(r => {
-        let v = String(r[2] || "").trim().toUpperCase();
-        if (v === "STUARDO") v = "ESTUARDO";
-        const num = String(r[14] || r[13] || r[12] || "").trim().toUpperCase();
-
-        const cli = String(r[3] || "").trim();
-        const ref = String(r[4] || "").trim();
-
-        const key = `${v}|${num}|${cli}`;
-        if (!mapa.has(key)) mapa.set(key, { vend: v, num: num, cli: cli, ref: ref, items: [] });
-        mapa.get(key).items.push({ cant: Number(r[6]) || 1, prod: String(r[7] || ""), precio: Number(r[8]) || 0 });
-      });
-      const lista = mapa.size ? [...mapa.values()] : (repPedGroups || []);
+            const lista = window._todosConCorr || repPedGroups || [];
       const g = lista.find(x => {
-        const n = String(x.num || x.doc || x.no_ticket || "").toUpperCase();
+        const n = String(x._numVis || x.num || x.doc || "").toUpperCase();
         const v = String(x.vend || x.vendedor || "").toUpperCase();
         return (n === numSel || n.endsWith(numSel) || n.includes(numSel)) && (!vendSel || v.includes(vendSel));
       });
+      if (!g) return alert("No se encontró ese ticket" + (vendSel ? " para " + vendSel + "." : "."));
+      _pilotoTick = { ...g, cli: g.cliente || g.cli || "", num: g._numVis || g.num || "" };
 
-
-        if (!g) return alert("No se encontró ese ticket" + (vendSel ? " para ese vendedor." : "."));
-      _pilotoTick = g;
       _pilotoItems = (g.items || []).map(it => {
         if (typeof it === "string") {
           const m = it.match(/^\s*(\d+(?:\.\d+)?)\s*x?\s*(.+?)(?:\s+Q\s*([\d.,]+))?\s*$/i);
