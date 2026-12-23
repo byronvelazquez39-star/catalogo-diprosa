@@ -2172,14 +2172,18 @@ const bQ2 = leerBruto(q("pQuincena2"));
       if (!mDir || mDir <= 0) return;
       carrito.push({ codigo: "CRED", nombre: "Saldo / Crédito directo", prod: "Saldo / Crédito directo", cant: 1, precio: mDir, estado: "NORMAL" });
     }
-    const vendDestino = ES_CENTRAL ? (q("pedVendAsig") ? q("pedVendAsig").value : VEND) : VEND;
-    await postApi({
-      accion: "guardar_pedido", id_pedido: window._editIdPed || "", vendedor: vendDestino,
-      tipo_doc: tipo, cliente: q("nCli").value.trim(), nit: nit,
-      referencia: q("rCli").value.trim(), items: carrito,
-      no_ticket: q("numPed").value.trim()
-    });
+        const vendDestino = ES_CENTRAL ? (q("pedVendAsig") ? q("pedVendAsig").value : VEND) : VEND;
+    const esDespachoRepartidor = !!window._editIdPed;
+    if (!esDespachoRepartidor) {
+      await postApi({
+        accion: "guardar_pedido", id_pedido: "", vendedor: vendDestino,
+        tipo_doc: tipo, cliente: q("nCli").value.trim(), nit: nit,
+        referencia: q("rCli").value.trim(), items: carrito,
+        no_ticket: q("numPed").value.trim()
+      });
+    }
     window._editIdPed = "";
+
     const esCred = esCredInit;
     const tieneDescProd = carrito.some(x => x.estado === "FALTANTE" || x.estado === "DEVOLUCION");
     if (esCred || tieneDescProd) {
