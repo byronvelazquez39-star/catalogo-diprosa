@@ -958,7 +958,9 @@
 
     const API = p0 + p1 + p2 + "/exec";
 
-    const VEND = (new URLSearchParams(location.search).get("v") || "VENDEDOR").toUpperCase().trim();
+    const VEND = (new URLSearchParams(location.search).get("v") || localStorage.getItem("diprosa_ultimo_vend") || "ESTUARDO").trim().toUpperCase();
+if (VEND && VEND !== "VENDEDOR") localStorage.setItem("diprosa_ultimo_vend", VEND);
+
     const ES_CENTRAL = (VEND === "ESTUARDO" || VEND === "STUARDO");
     let VEND_VISTA = ES_CENTRAL ? "ESTUARDO" : VEND;
 
