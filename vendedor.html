@@ -369,6 +369,23 @@
           <strong style="color:#F97316;font-size:.98rem">🧾 Nuevo Comprobante</strong>
         </div>
       </div>
+      <div class="box" style="padding:10px;border:1px solid #F97316;background:rgba(249,115,22,.08);margin-bottom:10px">
+        <div style="font-size:.76rem;font-weight:800;color:#FB923C;margin-bottom:6px">🚚 REPARTIDOR: BUSCAR TICKET IMPRESO</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <select id="repBuscVend" style="flex:1;min-width:110px;padding:7px;border-radius:8px;background:#0F172A;color:#F8FAFC;border:1px solid #334155;font-size:.78rem">
+            <option value="">Todos los vendedores</option>
+            <option value="ESTUARDO">Estuardo</option>
+            <option value="JORGE">Jorge</option>
+            <option value="ELEAZAR">Eleazar</option>
+            <option value="CRISTIAN">Cristian</option>
+            <option value="JOSE">José</option>
+            <option value="WATZAAP">WhatsApp</option>
+          </select>
+          <input id="repBuscNum" placeholder="No. Ticket (ej. 18185)" onkeydown="if(event.key==='Enter'){event.preventDefault();buscarTicketRepartidor();}" style="flex:1;min-width:115px;padding:7px;border-radius:8px;background:#0F172A;color:#F8FAFC;border:1px solid #334155;font-size:.78rem">
+          <button type="button" onclick="buscarTicketRepartidor()" style="padding:7px 12px;border-radius:8px;background:#F97316;color:#FFF;border:none;font-weight:800;font-size:.78rem;cursor:pointer">🔍 Abrir</button>
+        </div>
+      </div>
+
 
       <!-- Tarjeta Datos del Cliente y Documento -->
                   <div class="box" style="padding:14px">
@@ -1843,6 +1860,8 @@ const bQ2 = leerBruto(q("pQuincena2"));
       });
       const btnGuardar = document.querySelector('#sPed button[onclick*="enviarPed"]');
       if (btnGuardar) btnGuardar.textContent = "✓ Registrar Cobro / Entrega";
+      if (q("numPed")) q("numPed").value = g.num || g.doc || g.no_ticket || "";
+      if (q("pedVendAsig") && g.vendedor) q("pedVendAsig").value = g.vendedor;
 
 
       if (q("nCli")) q("nCli").value = g.cliente || "";
@@ -1867,6 +1886,22 @@ const bQ2 = leerBruto(q("pQuincena2"));
         const el = q("tbCar");
         if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
       }, 250);
+    }
+    function buscarTicketRepartidor() {
+      const vendSel = (q("repBuscVend") ? q("repBuscVend").value : "").trim().toLowerCase();
+      const numSel = (q("repBuscNum") ? q("repBuscNum").value : "").trim().toLowerCase();
+      if (!numSel) return alert("Escribe el número de ticket impreso (ej. 18185 o WA-022).");
+      const lista = repPedGroups || [];
+      const idx = lista.findIndex(g => {
+        const n = String(g.num || g.doc || g.no_ticket || "").toLowerCase();
+        const v = String(g.vendedor || "").toLowerCase();
+        const coincideNum = n === numSel || n.endsWith(numSel) || n.includes(numSel);
+        const coincideVend = !vendSel || v.includes(vendSel);
+        return coincideNum && coincideVend;
+      });
+      if (idx === -1) return alert("No se encontró ese número de ticket" + (vendSel ? " para ese vendedor." : "."));
+      window._repVis = lista;
+      despacharPedACobros(idx);
     }
 
   
