@@ -2064,7 +2064,7 @@ const bQ2 = leerBruto(q("pQuincena2"));
             const hit = prods.find(p => norm(p.nombre).includes(norm(nomOcr).slice(0, 14)));
             return { codigo: hit ? (hit.codigo || "") : "", producto: hit ? hit.nombre : nomOcr, cantidad: cant, precio: pr, subtotal: sub };
           });
-          pintarCar();
+          
           verTab("ped");
           q("stPed").innerHTML = `<span class="ok">✅ Factoa #${numVal} cargado completo (${carrito.length} producto/s). Verifica y toca Registrar Venta.</span>`;
         } else {
@@ -2164,26 +2164,33 @@ const bQ2 = leerBruto(q("pQuincena2"));
     async function enviarPed() {
       const tipo = q("tDocPed").value, nit = q("nitPed").value.trim();
       if (tipo === "FACTURA" && !nit) return alert("Ingresa el NIT para Factura.");
-      if (!q("nCli").value.trim() || !carrito.length) return alert("Ingresa el cliente y productos.");
-              const vendDestino = ES_CENTRAL ? q("vAsig").value : VEND;
+          const esCredInit = q("pedEsCred") && q("pedEsCred").checked;
+    if (!q("nCli").value.trim()) return alert("Ingresa el nombre del cliente.");
+    if (!carrito.length) {
+      if (!esCredInit) return alert("Agrega al menos un producto al pedido.");
+      const mDir = parseFloat(prompt("Monto total del crédito sin productos (Q):", "0") || "0");
+      if (!mDir || mDir <= 0) return;
+      carrito.push({ codigo: "CRED", nombre: "Saldo / Crédito directo", prod: "Saldo / Crédito directo", cant: 1, precio: mDir, estado: "NORMAL" });
+    }
+    const vendDestino = ES_CENTRAL ? (q("pedVendAsig") ? q("pedVendAsig").value : VEND) : VEND;
+    await postApi({
+      accion: "guardar_pedido", id_pedido: window._editIdPed || "", vendedor: vendDestino,
+      tipo_doc: tipo, cliente: q("nCli").value.trim(), nit: nit,
+      referencia: q("rCli").value.trim(), items: carrito,
+      no_ticket: q("numPed").value.trim()
+    });
+    window._editIdPed = "";
+    const esCred = esCredInit;
+    const tieneDescProd = carrito.some(x => x.estado === "FALTANTE" || x.estado === "DEVOLUCION");
+    if (esCred || tieneDescProd) {
+      const docNum = (q("numPed").value.trim() || "S/N");
+      const cliNom = (q("nCli").value.trim() || "Cliente");
+      const depPed = q("pedDep") ? q("pedDep").value : "";
+      const lugPed = (q("pedLug") && q("pedLug").value.trim()) || "Sin lugar";
+      const diasPed = parseInt(q("pedDias") ? q("pedDias").value : "15") || 15;
+      const ab1Ped = parseFloat(q("pedAb1") ? q("pedAb1").value : "0") || 0;
+      const totBruto = carrito.reduce((s, x) => s + ((Number(x.cant || x.cantidad) || 0) * (Number(x.precio) || 0)), 0);
 
-      await postApi({
-        accion: "guardar_pedido", id_pedido: window._editIdPed || "", vendedor: vendDestino, cliente: q("nCli").value.trim(),
-        referencia: q("rCli").value.trim(), tipo_doc: tipo, nit: tipo === "FACTURA" ? nit : "CF",
-        no_ticket: q("numPed").value.trim(), total: carrito.reduce((a,b)=>a+b.subtotal,0), lineas: carrito
-      });
-      window._editIdPed = "";
-            const esCred = q("pedEsCred") && q("pedEsCred").checked;
-      const tieneDescProd = carrito.some(x => x.estado === "FALTANTE" || x.estado === "DEVOLUCION");
-      if (esCred || tieneDescProd) {
-        const docNum = (q("numPed").value || ("DOC-" + Date.now())).trim().toUpperCase();
-        const cliNom = (q("nCli").value || "CLIENTE").trim().toUpperCase();
-        const depPed = q("pedDep") ? q("pedDep").value : "Guatemala";
-        const lugPed = (q("pedLug") && q("pedLug").value.trim() ? q("pedLug").value : (q("rCli") ? q("rCli").value : "RUTA")).trim().toUpperCase();
-        const diasPed = parseInt(q("pedDias") ? q("pedDias").value : "15") || 15;
-        const ab1Ped = parseFloat(q("pedAb1") ? q("pedAb1").value : "0") || 0;
-        const totBruto = carrito.reduce((a, x) => a + (Number(x.cant) || 0) * (Number(x.precio) || 0), 0);
-        const totNetoPed = carrito.filter(x => (x.estado || "NORMAL") === "NORMAL").reduce((a, x) => a + (Number(x.cant) || 0) * (Number(x.precio) || 0), 0);
         const hoyD = new Date();
         const venceD = new Date(hoyD.getTime() + diasPed * 86400000);
         const fmtF = d => d.toLocaleDateString("es-GT", { day: "2-digit", month: "2-digit", year: "numeric" });
