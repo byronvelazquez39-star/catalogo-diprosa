@@ -1942,42 +1942,61 @@ const bQ2 = leerBruto(q("pQuincena2"));
         </div>
       </div>`;
     }
-    function guardarLiqPiloto() {
+        function guardarLiqPiloto() {
       if (!_pilotoTick) return;
-      const totBruto = _pilotoItems.reduce((s, x) => s + ((Number(x.cant) || 0) * (Number(x.precio) || 0)), 0);
-      const totNeto = _pilotoItems.filter(x => x.estado === "NORMAL").reduce((s, x) => s + ((Number(x.cant) || 0) * (Number(x.precio) || 0)), 0);
+      const totBruto = _pilotoItems.reduce((s, x) => s + ((Number(x.cant) || 1) * (Number(x.precio) || 0)), 0);
+      const totDesc = _pilotoItems.filter(x => x.estado !== "NORMAL").reduce((s, x) => s + ((Number(x.cant) || 1) * (Number(x.precio) || 0)), 0);
+      const totNeto = Math.max(0, +(totBruto - totDesc).toFixed(2));
       const ab1 = parseFloat(q("pilAb1") ? q("pilAb1").value : "0") || 0;
       const dias = parseInt(q("pilDias") ? q("pilDias").value : "15") || 15;
       const hoy = new Date();
       const venc = new Date(hoy.getTime() + dias * 86400000);
       const fHoy = hoy.toLocaleDateString("es-GT");
       const fVenc = venc.toLocaleDateString("es-GT");
-      const listaCob = JSON.parse(localStorage.getItem("factix_cobros_v1") || "[]");
-      listaCob.unshift({
+      const itemsFmt = _pilotoItems.map(x => ({
+        cant: Number(x.cant) || 1,
+        nombre: x.nombre,
+        sub: +((Number(x.cant) || 1) * (Number(x.precio) || 0)).toFixed(2),
+        estado: x.estado || "NORMAL"
+      }));
+      const nuevoCob = {
         id: "COB-" + Date.now(),
         doc: _pilotoTick.num || "S/N",
         cliente: _pilotoTick.cli || "Cliente",
-                vendedor: _pilotoTick.vend || _pilotoTick.vendedor || VEND,
-
+        vendedor: _pilotoTick.vend || _pilotoTick.vendedor || VEND,
         piloto: VEND,
         dep: q("pilDep") ? q("pilDep").value : "Guatemala",
-        lugar: (q("pilLug") && q("pilLug").value.trim()) || "Sin lugar",
+        lugar: (q("pilLug") && q("pilLug").value.trim()) || "Sin especificar",
         fecha: fHoy,
         vence: fVenc,
+        venceISO: venc.toISOString().slice(0, 10),
         dias: dias,
-        totalBruto: totBruto,
-        total: totNeto,
-        items: _pilotoItems,
+        total: +totBruto.toFixed(2),
+        neto: totNeto,
+        descuento: +totDesc.toFixed(2),
+        nota: totDesc > 0 ? `Liquidado por ${VEND} (Desc. Faltante/Dev: Q${totDesc.toFixed(2)})` : `Liquidado por ${VEND}`,
+        items: itemsFmt,
         pagos: ab1 > 0 ? [{ num: 1, monto: ab1, fecha: fHoy }] : []
-      });
-      localStorage.setItem("factix_cobros_v1", JSON.stringify(listaCob));
+      };
+      if (typeof cobrosList !== "undefined" && Array.isArray(cobrosList)) {
+        cobrosList.unshift(nuevoCob);
+        localStorage.setItem("factix_cobros", JSON.stringify(cobrosList));
+      }
+      try {
+        fetch(API, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ accion: "guardar_cobro", action: "guardar_cobro", cobro: nuevoCob, ...nuevoCob })
+        });
+      } catch (e) {}
       _pilotoTick = null;
       _pilotoItems = [];
       if (q("boxLiqPiloto")) q("boxLiqPiloto").innerHTML = "";
       if (q("repBuscNum")) q("repBuscNum").value = "";
       if (typeof pintarCobros === "function") pintarCobros();
-      alert("✓ Liquidación registrada en Cobros sin alterar ventas.");
+      alert("✓ Liquidación registrada en Cobros (Neto: Q" + totNeto.toFixed(2) + ") sin alterar ventas.");
     }
+
 
 
   
