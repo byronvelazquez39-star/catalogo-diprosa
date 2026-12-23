@@ -1873,6 +1873,8 @@ const bQ2 = leerBruto(q("pQuincena2"));
         if (q("fRepIni") && !q("fRepIni").value) q("fRepIni").value = hace30.toISOString().slice(0, 10);
         if (q("fRepFin") && !q("fRepFin").value) q("fRepFin").value = hoy.toISOString().slice(0, 10);
         await cargarRepPed();
+                    }
+
             const lista = window._todosConCorr || repPedGroups || [];
       const g = lista.find(x => {
         const n = String(x._numVis || x.num || x.doc || "").toUpperCase();
