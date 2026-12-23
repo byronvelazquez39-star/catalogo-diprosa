@@ -1892,20 +1892,34 @@ const bQ2 = leerBruto(q("pQuincena2"));
     }
         let _pilotoItems = [], _pilotoTick = null;
         async function buscarTicketRepartidor() {
-      const vendSel = (q("repBuscVend") ? q("repBuscVend").value : "").trim().toLowerCase();
-      const numSel = (q("repBuscNum") ? q("repBuscNum").value : "").trim().toLowerCase();
+      const vendSel = (q("repBuscVend") ? q("repBuscVend").value : "").trim().toUpperCase();
+      const numSel = (q("repBuscNum") ? q("repBuscNum").value : "").trim().toUpperCase();
       if (!numSel) return alert("Escribe el número de ticket impreso (ej. 18185 o WA-022).");
-      if ((!repPedGroups || !repPedGroups.length) && typeof cargarRepPed === "function") {
-        await cargarRepPed();
-      }
-      const g = (repPedGroups || []).find(x => {
-
-        const n = String(x.num || x.doc || x.no_ticket || "").toLowerCase();
-                const v = String(x.vend || x.vendedor || x.usuario || "").toLowerCase();
-
+      let filas = [];
+      try {
+        const res = await fetch(`${API_URL}?accion=historial_ventas&t=${Date.now()}`);
+        const js = await res.json();
+        filas = Array.isArray(js) ? js : (js.datos || js.rows || js.ventas || []);
+      } catch (e) {}
+      const mapa = new Map();
+      filas.forEach(r => {
+        let v = String(r[1] || "").trim().toUpperCase();
+        if (v === "STUARDO") v = "ESTUARDO";
+        const num = String(r[12] || r[11] || "").trim().toUpperCase();
+        const cli = String(r[3] || "").trim();
+        const ref = String(r[5] || "").trim();
+        const key = `${v}|${num}|${cli}`;
+        if (!mapa.has(key)) mapa.set(key, { vend: v, num: num, cli: cli, ref: ref, items: [] });
+        mapa.get(key).items.push({ cant: Number(r[6]) || 1, prod: String(r[7] || ""), precio: Number(r[8]) || 0 });
+      });
+      const lista = mapa.size ? [...mapa.values()] : (repPedGroups || []);
+      const g = lista.find(x => {
+        const n = String(x.num || x.doc || x.no_ticket || "").toUpperCase();
+        const v = String(x.vend || x.vendedor || "").toUpperCase();
         return (n === numSel || n.endsWith(numSel) || n.includes(numSel)) && (!vendSel || v.includes(vendSel));
       });
-      if (!g) return alert("No se encontró ese ticket" + (vendSel ? " para ese vendedor." : "."));
+
+        if (!g) return alert("No se encontró ese ticket" + (vendSel ? " para ese vendedor." : "."));
       _pilotoTick = g;
       _pilotoItems = (g.items || []).map(it => {
         if (typeof it === "string") {
