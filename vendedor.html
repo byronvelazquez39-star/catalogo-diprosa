@@ -1647,20 +1647,36 @@ const bQ2 = leerBruto(q("pQuincena2"));
       } catch (e) { alert("Error generando enlace temporal."); }
     }
 
-        async function cargarTodo() {
-      if (q("stPed")) q("stPed").textContent = "Sincronizando con nube...";
-      try {
-        const rp = await fetch(API + "?modo=catalogo&rol=vendedor&ts=" + Date.now());
-        const dp = await rp.json();
-        if (Array.isArray(dp.productos)) { prods = dp.productos; filtrar(); }
         
-        
-                
-
-        if (typeof cargarRepPed === "function") cargarRepPed();
-        if (q("stPed")) q("stPed").innerHTML = `<span class="ok">Sincronizado (${prods.length} productos).</span>`;
-      } catch (e) { if (q("stPed")) q("stPed").innerHTML = `<span class="bad">Sin conexión.</span>`; }
+      async function cargarTodo() {
+  const cache = JSON.parse(localStorage.getItem("factix_prods_v1") || "[]");
+  if (cache.length) {
+    prods = cache;
+    if (typeof filtrarProd === "function") filtrarProd();
+  }
+  if (q("stPed")) q("stPed").textContent = "Sincronizando catálogo...";
+  try {
+    const rp = await fetch(API + "?modo=catalogo&rol=vendedor");
+    const dp = await rp.json();
+    const lista = Array.isArray(dp)
+      ? dp
+      : (dp.productos || dp.catalogo || dp.items || dp.data || []);
+    if (Array.isArray(lista) && lista.length) {
+      prods = lista;
+      localStorage.setItem("factix_prods_v1", JSON.stringify(prods));
+      if (typeof filtrarProd === "function") filtrarProd();
     }
+    if (typeof cargarRepPed === "function") cargarRepPed();
+    if (q("stPed")) {
+      q("stPed").innerHTML = prods.length
+        ? `<span class="ok">✅ Catálogo listo (${prods.length})</span>`
+        : `<span class="bad">⚠️ API respondió sin productos</span>`;
+    }
+  } catch (e) {
+    if (q("stPed")) q("stPed").innerHTML = `<span class="bad">❌ Error conectando catálogo</span>`;
+  }
+}
+
 
 
       let repPedGroups = [];
