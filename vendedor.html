@@ -1849,15 +1849,19 @@ const bQ2 = leerBruto(q("pQuincena2"));
       const vendSel = (q("repBuscVend") ? q("repBuscVend").value : "").trim().toUpperCase();
       const numSel = (q("repBuscNum") ? q("repBuscNum").value : "").trim().toUpperCase();
       if (!numSel) return alert("Escribe el número de ticket impreso (ej. 18185 o WA-022).");
-      if ((!window._todosLosPedidosRaw || !window._todosLosPedidosRaw.length) && typeof cargarRepPed === "function") {
+            if ((!window._todosLosPedidosRaw || !window._todosLosPedidosRaw.length) && typeof cargarRepPed === "function") {
+        const hoy = new Date(), hace30 = new Date(hoy.getTime() - 30 * 86400000);
+        if (q("fRepIni") && !q("fRepIni").value) q("fRepIni").value = hace30.toISOString().slice(0, 10);
+        if (q("fRepFin") && !q("fRepFin").value) q("fRepFin").value = hoy.toISOString().slice(0, 10);
         await cargarRepPed();
       }
       const filas = window._todosLosPedidosRaw || [];
       const mapa = new Map();
       filas.forEach(r => {
         let v = String(r[2] || "").trim().toUpperCase();
-                if (v === "STUARDO") v = "ESTUARDO";
-        const num = String(r[13] || r[12] || "").trim().toUpperCase();
+        if (v === "STUARDO") v = "ESTUARDO";
+        const num = String(r[14] || r[13] || r[12] || "").trim().toUpperCase();
+
         const cli = String(r[3] || "").trim();
         const ref = String(r[4] || "").trim();
 
