@@ -1901,6 +1901,8 @@ const bQ2 = leerBruto(q("pQuincena2"));
       renderLiqPiloto();
     }
     function renderLiqPiloto() {
+            const esc = s => String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
       const box = q("boxLiqPiloto");
       if (!box || !_pilotoTick) return;
       let bruto = 0, neto = 0;
