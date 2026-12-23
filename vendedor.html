@@ -1891,11 +1891,15 @@ const bQ2 = leerBruto(q("pQuincena2"));
       }, 250);
     }
         let _pilotoItems = [], _pilotoTick = null;
-    function buscarTicketRepartidor() {
+        async function buscarTicketRepartidor() {
       const vendSel = (q("repBuscVend") ? q("repBuscVend").value : "").trim().toLowerCase();
       const numSel = (q("repBuscNum") ? q("repBuscNum").value : "").trim().toLowerCase();
       if (!numSel) return alert("Escribe el número de ticket impreso (ej. 18185 o WA-022).");
+      if ((!repPedGroups || !repPedGroups.length) && typeof cargarRepPed === "function") {
+        await cargarRepPed();
+      }
       const g = (repPedGroups || []).find(x => {
+
         const n = String(x.num || x.doc || x.no_ticket || "").toLowerCase();
         const v = String(x.vendedor || "").toLowerCase();
         return (n === numSel || n.endsWith(numSel) || n.includes(numSel)) && (!vendSel || v.includes(vendSel));
