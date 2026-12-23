@@ -1901,7 +1901,8 @@ const bQ2 = leerBruto(q("pQuincena2"));
       const g = (repPedGroups || []).find(x => {
 
         const n = String(x.num || x.doc || x.no_ticket || "").toLowerCase();
-        const v = String(x.vendedor || "").toLowerCase();
+                const v = String(x.vend || x.vendedor || x.usuario || "").toLowerCase();
+
         return (n === numSel || n.endsWith(numSel) || n.includes(numSel)) && (!vendSel || v.includes(vendSel));
       });
       if (!g) return alert("No se encontró ese ticket" + (vendSel ? " para ese vendedor." : "."));
@@ -1976,7 +1977,8 @@ const bQ2 = leerBruto(q("pQuincena2"));
         id: "COB-" + Date.now(),
         doc: _pilotoTick.num || "S/N",
         cliente: _pilotoTick.cli || "Cliente",
-        vendedor: _pilotoTick.vendedor || VEND,
+                vendedor: _pilotoTick.vend || _pilotoTick.vendedor || VEND,
+
         piloto: VEND,
         dep: q("pilDep") ? q("pilDep").value : "Guatemala",
         lugar: (q("pilLug") && q("pilLug").value.trim()) || "Sin lugar",
