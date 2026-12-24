@@ -487,11 +487,14 @@
       if (!items.length) return alert("Agrega productos primero.");
       if (!cli) return alert("Escribe el nombre del cliente o tienda.");
       const ref = q("dir").value.trim() || "N/A";
-      const total = items.reduce((a, b) => a + b.cant * b.pr, 0);
-      const lineas = items.map(x => ({ codigo: x.cod, producto: x.nom, cantidad: x.cant, precio: x.pr, subtotal: x.cant * x.pr }));
+            const precioDe = x => Number(String(x.pr ?? x.precio ?? 0).replace(/[^0-9.]/g, "")) || 0;
+      const total = +items.reduce((a, b) => a + (Number(b.cant) || 1) * precioDe(b), 0).toFixed(2);
+      const lineas = items.map(x => { const cant = Number(x.cant) || 1, pr = precioDe(x); return { codigo: x.cod || x.codigo || "", producto: x.nom || x.nombre || "", cantidad: cant, precio: pr, subtotal: +(cant * pr).toFixed(2) }; });
       if (!ultimoPedidoId) ultimoPedidoId = `${V}_${Date.now()}`;
+      const numWa = "WA-" + String(Date.now()).slice(-5);
       guardarEnHistorial(ultimoPedidoId, cli, ref, total);
-      await fetch(API, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ accion: "guardar_pedido", id_pedido: ultimoPedidoId, vendedor: V, cliente: cli, referencia: ref, tipo_doc: "TICKET", nit: "CF", total, lineas }) });
+      await fetch(API, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ accion: "guardar_pedido", token: "DIPROSA_TICKETS_2026_9482", vendedor: V, cliente: cli, referencia: ref, total: total, tipo_doc: "WHATSAPP 15M", nit: "CF", no_ticket: numWa, lineas: lineas }) });
+
             if (T) {
         const detalleTxt = items.map(x => `• ${x.cant}x ${x.nom} (${fmt(x.cant * x.pr)})`).join("\n");
         const msgWa = `Hola *${V}*, te envío mi pedido desde el catálogo *FACTIX*:\n\n*Cliente:* ${cli}\n*Ref:* ${ref}\n\n${detalleTxt}\n\n*TOTAL: ${fmt(total)}*`;
