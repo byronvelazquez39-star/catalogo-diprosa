@@ -2834,10 +2834,11 @@ const bQ2 = leerBruto(q("pQuincena2"));
             : '<div style="background:rgba(15,23,42,.5);border:1px dashed #334155;border-radius:8px;padding:6px;text-align:center"><div style="font-size:.66rem;color:#64748B">Pago ' + n + '</div><div style="font-size:.78rem;color:#475569">---</div></div>';
         }).join("");
 
-        const btnPago = sal > 0 ? '<button class="btn" style="padding:8px;font-size:.8rem" type="button" onclick="registrarAbonoCob(\'' + c.id + '\')">+ Pago #' + (pagos.length + 1) + '</button>' : '';
-            const btnDoc = '<button class="btn-sec" style="width:auto;padding:8px 12px;font-size:.8rem;color:#38BDF8;border-color:rgba(56,189,248,.4)" type="button" onclick="verDetalleCobro(\'' + String(c.id).replace(/'/g, '') + '\')">📄 Ver Documento</button>';
+            const cid = String(c.id).replace(/"/g, "");
+    const btnPago = sal > 0 ? '<button class="btn" style="padding:8px;font-size:.8rem" type="button" onclick="registrarAbonoCob(\'' + cid + '\')">+ Pago #' + (pagos.length + 1) + '</button>' : '';
+    const btnDoc = '<button class="btn-sec" style="width:auto;padding:8px 12px;font-size:.8rem;color:#38BDF8;border-color:rgba(56,189,248,.4)" type="button" data-cid="' + cid + '" onclick="verDetalleCobro(this.getAttribute(\'data-cid\'))">📄 Ver Documento</button>';
+    const btnDel = ES_CENTRAL ? '<button class="btn-sec" style="width:auto;padding:8px 10px;font-size:.8rem;color:#F87171;border-color:rgba(248,113,113,.3)" type="button" onclick="eliminarCobro(\'' + cid + '\')">🗑️</button>' : '';
 
-        const btnDel = ES_CENTRAL ? '<button class="btn-sec" style="width:auto;padding:8px 12px;font-size:.78rem;color:#F87171" type="button" onclick="eliminarCobro(\'' + c.id + '\')">🗑️</button>' : '';
 
         return '<div style="background:#0F172A;border:1px solid ' + (vencido ? '#EF4444' : '#1E293B') + ';border-radius:14px;padding:12px;margin-bottom:10px">' +
           '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px">' +
