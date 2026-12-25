@@ -2858,7 +2858,8 @@ const bQ2 = leerBruto(q("pQuincena2"));
     }
 
         function verDetalleCobro(id) {
-      const c = cobrosList.find(x => x.id === id);
+        const c = cobrosList.find(x => String(x.id).trim() === String(id).trim());
+
       if (!c) return;
       const items = Array.isArray(c.items) ? c.items : [];
       const totDesc = items.filter(it => it.estado === "FALTANTE" || it.estado === "DEVOLUCION").reduce((a, b) => a + (Number(b.sub) || 0), 0);
@@ -2904,8 +2905,10 @@ const bQ2 = leerBruto(q("pQuincena2"));
             '<strong style="font-size:.92rem;color:#F8FAFC">SALDO PENDIENTE</strong>' +
             '<strong style="font-size:1.3rem;color:#F97316">Q' + sal.toFixed(2) + '</strong>' +
           '</div>' +
-        '</div>';
-      q("modalDetCob").classList.remove("hide");
+          const md = q("modalDetCob");
+  if (md) { md.classList.remove("hide"); md.style.display = "flex"; }
+
+      
     }
 
 
