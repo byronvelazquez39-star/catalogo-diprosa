@@ -2707,7 +2707,8 @@ const bQ2 = leerBruto(q("pQuincena2"));
 
       cobrosList.unshift(nuevo);
       localStorage.setItem("factix_cobros", JSON.stringify(cobrosList));
-      fetch(API, { method: "POST", body: JSON.stringify({ action: "guardar_cobro", data: nuevo }) }).catch(() => {});
+        postApi({ accion: "guardar_cobro", data: nuevo });
+
 
       ["cobDoc", "cobCli", "cobLug", "cobTot", "cobAb1", "cobNota"].forEach(id => { if (q(id)) q(id).value = ""; });
       q("stCob").innerHTML = '<span style="color:#4ADE80">✅ Crédito guardado correctamente.</span>';
@@ -2737,7 +2738,8 @@ const bQ2 = leerBruto(q("pQuincena2"));
       c.pagos = c.pagos || [];
       c.pagos.push({ num: numPago, monto: +monto.toFixed(2), fecha: hoyTxt });
       localStorage.setItem("factix_cobros", JSON.stringify(cobrosList));
-      fetch(API, { method: "POST", body: JSON.stringify({ action: "guardar_cobro", data: c }) }).catch(() => {});
+        postApi({ accion: "guardar_cobro", data: c });
+
       pintarCobros();
     }
 
@@ -2745,7 +2747,8 @@ const bQ2 = leerBruto(q("pQuincena2"));
       if (!confirm("¿Eliminar este registro de cobro?")) return;
       cobrosList = cobrosList.filter(c => c.id !== id);
       localStorage.setItem("factix_cobros", JSON.stringify(cobrosList));
-      fetch(API, { method: "POST", body: JSON.stringify({ action: "eliminar_cobro", id: id }) }).catch(() => {});
+        postApi({ accion: "eliminar_cobro", id: id });
+
       pintarCobros();
     }
 
