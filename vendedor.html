@@ -982,7 +982,7 @@
 
 
 
-    const API = p0 + p1 + p2 + "/exec";
+    const API = p0 + p1 + p2 ;
 
     const VEND = (new URLSearchParams(location.search).get("v") || localStorage.getItem("diprosa_ultimo_vend") || "ESTUARDO").trim().toUpperCase();
 if (VEND && VEND !== "VENDEDOR") localStorage.setItem("diprosa_ultimo_vend", VEND);
