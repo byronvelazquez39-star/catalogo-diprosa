@@ -957,7 +957,8 @@
             
         const p1 = "google.com/macros/s/";
 
-            const p2 = "AKfycbxfwMTZeqgsElLNsc1Ow-xYVdQ4nFy1fG78W_jZsni9cPXtY-Y8MHCdHoa4WCNiG16b";
+            const p2 = "AKfycbz1vzoBL1FPegzFm-Ap1iUyEN6x2uX4ORWgQmBFF-H52A6jFS_4maSrCtWybpyPwelf/exec";
+
 
 
 
@@ -1709,7 +1710,10 @@ const bQ2 = leerBruto(q("pQuincena2"));
       let repPedGroups = [];
   async function cargarRepPed() {
     try {
-      const urlRep = p0 + p1 + "AKfycbxIQZqrFemXGIMzk0MZQrDPAioCyY_yFKML1MicmjJAI4lafRO6h368x_uI3VMvZyXY/exec?modo=reporte&ts=" + Date.now();
+              const urlRep = API;
+
+
+
       const res = await fetch(urlRep);
       const d = await res.json();
       const raw = Array.isArray(d) ? d : (Object.values(d).find(v => Array.isArray(v)) || []);
