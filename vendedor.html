@@ -2326,9 +2326,15 @@ const bQ2 = leerBruto(q("pQuincena2"));
 
 
     async function postApi(body) {
-  const res = await fetch(API + "?payload=" + encodeURIComponent(JSON.stringify(body)));
+  const res = await fetch(API, {
+    method: "POST",
+    redirect: "follow",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(body)
+  });
   return await res.json();
 }
+
 
 
 
