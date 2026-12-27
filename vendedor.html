@@ -2325,8 +2325,9 @@ const bQ2 = leerBruto(q("pQuincena2"));
 
 
     async function postApi(body) {
-      await fetch(API, { method:"POST", mode:"no-cors", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body) });
-    }
+  await fetch(API, { method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(body) });
+}
+
 
     async function enviarTicket(e) {
       e.preventDefault();
