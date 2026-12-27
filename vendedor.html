@@ -2326,10 +2326,10 @@ const bQ2 = leerBruto(q("pQuincena2"));
 
 
     async function postApi(body) {
-  const fd = new URLSearchParams();
-  fd.append("payload", JSON.stringify(body));
-  await fetch(API, { method: "POST", mode: "no-cors", body: fd });
+  const res = await fetch(API + "?payload=" + encodeURIComponent(JSON.stringify(body)));
+  return await res.json();
 }
+
 
 
 
