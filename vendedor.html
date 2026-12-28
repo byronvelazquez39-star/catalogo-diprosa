@@ -1946,47 +1946,71 @@ const bQ2 = leerBruto(q("pQuincena2"));
       });
       renderLiqPiloto();
     }
+        function setPilotoEstado(idx, est) {
+      const it = _pilotoItems[idx];
+      if (!it) return;
+      it.estado = est;
+      const tot = Number(it.cant) || 1;
+      it.cantAfect = (est === "NORMAL") ? 0 : (it.cantAfect > 0 ? Math.min(it.cantAfect, tot) : tot);
+      renderLiqPiloto();
+    }
+    function chgPilotoCant(idx, delta) {
+      const it = _pilotoItems[idx];
+      if (!it) return;
+      const tot = Number(it.cant) || 1;
+      const nv = Math.max(1, Math.min(tot, (Number(it.cantAfect) || 1) + delta));
+      it.cantAfect = nv;
+      renderLiqPiloto();
+    }
     function renderLiqPiloto() {
-            const esc = s => String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-
+      const esc = s => String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
       const box = q("boxLiqPiloto");
       if (!box || !_pilotoTick) return;
       let bruto = 0, neto = 0;
       const filas = _pilotoItems.map((x, idx) => {
-        const sub = (Number(x.cant) || 0) * (Number(x.precio) || 0);
+        const cantTot = Number(x.cant) || 1;
+        const pu = Number(x.precio) || 0;
+        const sub = +(cantTot * pu).toFixed(2);
+        const est = x.estado || "NORMAL";
+        const cAf = est === "NORMAL" ? 0 : Math.max(1, Math.min(cantTot, Number(x.cantAfect) || cantTot));
+        const descLinea = +(cAf * pu).toFixed(2);
         bruto += sub;
-        if (x.estado === "NORMAL") neto += sub;
-        const bg = x.estado === "FALTANTE" ? "rgba(245,158,11,.15)" : (x.estado === "DEVOLUCION" ? "rgba(239,68,68,.15)" : "#0F172A");
-        return `<div style="padding:7px;margin-bottom:5px;border-radius:8px;background:${bg};border:1px solid #334155">
-          <div style="display:flex;justify-content:space-between;font-size:.76rem;color:#F8FAFC">
-            <span><strong>${x.cant}x</strong> ${esc(x.nombre)}</span>
-            <strong>Q${sub.toFixed(2)}</strong>
-          </div>
-          <div style="display:flex;gap:4px;margin-top:5px">
-            <button type="button" onclick="_pilotoItems[${idx}].estado='NORMAL';renderLiqPiloto()" style="padding:3px 7px;border-radius:6px;font-size:.66rem;font-weight:800;border:1px solid ${x.estado==='NORMAL'?'#22C55E':'#334155'};background:${x.estado==='NORMAL'?'#14532D':'#1E293B'};color:${x.estado==='NORMAL'?'#86EFAC':'#94A3B8'}">✓ Normal</button>
-            <button type="button" onclick="_pilotoItems[${idx}].estado='FALTANTE';renderLiqPiloto()" style="padding:3px 7px;border-radius:6px;font-size:.66rem;font-weight:800;border:1px solid ${x.estado==='FALTANTE'?'#F59E0B':'#334155'};background:${x.estado==='FALTANTE'?'#78350F':'#1E293B'};color:${x.estado==='FALTANTE'?'#FDE68A':'#94A3B8'}">🟡 Faltante</button>
-            <button type="button" onclick="_pilotoItems[${idx}].estado='DEVOLUCION';renderLiqPiloto()" style="padding:3px 7px;border-radius:6px;font-size:.66rem;font-weight:800;border:1px solid ${x.estado==='DEVOLUCION'?'#EF4444':'#334155'};background:${x.estado==='DEVOLUCION'?'#7F1D1D':'#1E293B'};color:${x.estado==='DEVOLUCION'?'#FCA5A5':'#94A3B8'}">🔴 Devolución</button>
-          </div>
-        </div>`;
+        neto += Math.max(0, sub - descLinea);
+        const bg = est === "FALTANTE" ? "rgba(245,158,11,.15)" : (est === "DEVOLUCION" ? "rgba(239,68,68,.15)" : "rgba(15,23,42,.65)");
+        const ctrlCant = (est !== "NORMAL" && cantTot > 1) ? (
+          '<div style="display:flex;align-items:center;gap:4px;margin-left:auto;background:#0F172A;border:1px solid #334155;border-radius:7px;padding:2px 6px;">' +
+          '<span style="font-size:.66rem;color:#94A3B8;">Cant:</span>' +
+          '<button type="button" onclick="chgPilotoCant(' + idx + ',-1)" style="background:#1E293B;color:#F8FAFC;border:none;border-radius:5px;width:22px;height:22px;font-weight:900;cursor:pointer;">-</button>' +
+          '<span style="font-size:.75rem;font-weight:900;color:#FBBF24;min-width:16px;text-align:center;">' + cAf + '</span>' +
+          '<button type="button" onclick="chgPilotoCant(' + idx + ',1)" style="background:#1E293B;color:#F8FAFC;border:none;border-radius:5px;width:22px;height:22px;font-weight:900;cursor:pointer;">+</button>' +
+          '<span style="font-size:.66rem;color:#94A3B8;">/' + cantTot + '</span></div>'
+        ) : "";
+        const txtDesc = descLinea > 0 ? (' <span style="color:#F87171;">(-Q' + descLinea.toFixed(2) + ')</span>') : "";
+        return '<div style="padding:7px;margin-bottom:5px;border-radius:8px;background:' + bg + ';border:1px solid #1E293B;">' +
+          '<div style="display:flex;justify-content:space-between;font-size:.76rem;color:#F8FAFC;">' +
+          '<span><strong>' + cantTot + 'x</strong> ' + esc(x.nombre) + '</span>' +
+          '<strong>Q' + sub.toFixed(2) + txtDesc + '</strong></div>' +
+          '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:5px;">' +
+          '<button type="button" onclick="setPilotoEstado(' + idx + ',\'NORMAL\')" style="flex:1;padding:5px;border-radius:6px;border:1px solid ' + (est==='NORMAL'?'#22C55E':'#334155') + ';background:' + (est==='NORMAL'?'rgba(34,197,94,.2)':'#0F172A') + ';color:#E2E8F0;font-size:.7rem;font-weight:800;">✓ Normal</button>' +
+          '<button type="button" onclick="setPilotoEstado(' + idx + ',\'FALTANTE\')" style="flex:1;padding:5px;border-radius:6px;border:1px solid ' + (est==='FALTANTE'?'#F59E0B':'#334155') + ';background:' + (est==='FALTANTE'?'rgba(245,158,11,.22)':'#0F172A') + ';color:#FDE68A;font-size:.7rem;font-weight:800;">🟡 Faltante</button>' +
+          '<button type="button" onclick="setPilotoEstado(' + idx + ',\'DEVOLUCION\')" style="flex:1;padding:5px;border-radius:6px;border:1px solid ' + (est==='DEVOLUCION'?'#EF4444':'#334155') + ';background:' + (est==='DEVOLUCION'?'rgba(239,68,68,.22)':'#0F172A') + ';color:#FECACA;font-size:.7rem;font-weight:800;">🔴 Devolución</button>' +
+          ctrlCant + '</div></div>';
       }).join("");
-      box.innerHTML = `<div style="padding:9px;border-radius:10px;background:#131E32;border:1px solid #38BDF8">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-          <div style="font-size:.8rem;color:#F8FAFC"><strong>Doc #${esc(_pilotoTick.num || "")}</strong> · ${esc(_pilotoTick.cli || "")} <span style="color:#FB923C">(${esc(_pilotoTick.vendedor || "")})</span></div>
-          <button type="button" onclick="_pilotoTick=null;q('boxLiqPiloto').innerHTML=''" style="background:none;border:none;color:#94A3B8;font-weight:800">✕</button>
-        </div>
-        ${filas}
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">
-          <input id="pilDep" value="Guatemala" placeholder="Departamento" style="padding:6px;border-radius:6px;background:#0F172A;color:#FFF;border:1px solid #334155;font-size:.75rem">
-          <input id="pilLug" value="${esc(_pilotoTick.ref || '')}" placeholder="Lugar / Aldea *" style="padding:6px;border-radius:6px;background:#0F172A;color:#FFF;border:1px solid #334155;font-size:.75rem">
-          <input id="pilDias" type="number" value="15" placeholder="Días plazo" style="padding:6px;border-radius:6px;background:#0F172A;color:#FFF;border:1px solid #334155;font-size:.75rem">
-          <input id="pilAb1" type="number" step="0.01" placeholder="1er Abono (Q)" style="padding:6px;border-radius:6px;background:#0F172A;color:#FFF;border:1px solid #334155;font-size:.75rem">
-        </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
-          <div style="font-size:.78rem;color:#94A3B8">Bruto: Q${bruto.toFixed(2)} · <strong style="color:#4ADE80;font-size:.92rem">Neto: Q${neto.toFixed(2)}</strong></div>
-          <button type="button" onclick="guardarLiqPiloto()" style="padding:8px 12px;border-radius:8px;background:#16A34A;color:#FFF;border:none;font-weight:800;font-size:.78rem;cursor:pointer">✓ Guardar en Cobros</button>
-        </div>
-      </div>`;
+      box.innerHTML = '<div style="padding:9px;border-radius:10px;background:#131E32;border:1px solid #3B82F6;margin-top:8px;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+        '<div style="font-size:.8rem;color:#F8FAFC;"><strong>Doc #' + esc(_pilotoTick.num || "") + '</strong></div>' +
+        '<button type="button" onclick="_pilotoTick=null;q(\'boxLiqPiloto\').innerHTML=\'\'" style="background:none;border:none;color:#94A3B8;font-size:.85rem;cursor:pointer;">✕</button></div>' +
+        filas +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;">' +
+        '<input id="pilDep" value="Guatemala" placeholder="Departamento" style="padding:6px;border-radius:6px;background:#0F172A;border:1px solid #334155;color:#F8FAFC;font-size:.74rem;">' +
+        '<input id="pilLug" value="' + esc(_pilotoTick.ref || "") + '" placeholder="Lugar / Aldea *" style="padding:6px;border-radius:6px;background:#0F172A;border:1px solid #334155;color:#F8FAFC;font-size:.74rem;">' +
+        '<input id="pilDias" type="number" value="15" placeholder="Días plazo" style="padding:6px;border-radius:6px;background:#0F172A;border:1px solid #334155;color:#F8FAFC;font-size:.74rem;">' +
+        '<input id="pilAb1" type="number" step="0.01" placeholder="1er Abono (Q)" style="padding:6px;border-radius:6px;background:#0F172A;border:1px solid #334155;color:#F8FAFC;font-size:.74rem;"></div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">' +
+        '<div style="font-size:.78rem;color:#94A3B8;">Bruto: Q' + bruto.toFixed(2) + ' · <strong style="color:#22C55E;">Neto: Q' + neto.toFixed(2) + '</strong></div>' +
+        '<button type="button" onclick="guardarLiqPiloto()" style="padding:8px 12px;border-radius:8px;border:none;background:#16A34A;color:#fff;font-weight:900;font-size:.76rem;cursor:pointer;">✓ Guardar en Cobros</button></div></div>';
     }
+
     function autocompletarCobroManual() {
   const num = (q("cobDoc")?.value || "").trim().toUpperCase();
   if (!num) return;
@@ -2003,33 +2027,39 @@ const bQ2 = leerBruto(q("pQuincena2"));
   }
 }
 
-        function guardarLiqPiloto() {
+            function guardarLiqPiloto() {
       if (!_pilotoTick) return;
-      const totBruto = _pilotoItems.reduce((s, x) => s + ((Number(x.cant) || 1) * (Number(x.precio) || 0)), 0);
-      const totDesc = _pilotoItems.filter(x => x.estado !== "NORMAL").reduce((s, x) => s + ((Number(x.cant) || 1) * (Number(x.precio) || 0)), 0);
+      let totBruto = 0, totDesc = 0;
+      const itemsFmt = _pilotoItems.map(x => {
+        const cantTot = Number(x.cant) || 1;
+        const pu = Number(x.precio) || 0;
+        const est = x.estado || "NORMAL";
+        const cAf = est === "NORMAL" ? 0 : Math.max(1, Math.min(cantTot, Number(x.cantAfect) || cantTot));
+        const subBruto = +(cantTot * pu).toFixed(2);
+        const montoDesc = +(cAf * pu).toFixed(2);
+        totBruto += subBruto;
+        totDesc += montoDesc;
+        return { cant: cantTot, cantAfect: cAf, precio: pu, nombre: x.nombre, sub: subBruto, desc: montoDesc, estado: est };
+      });
       const totNeto = Math.max(0, +(totBruto - totDesc).toFixed(2));
-      const ab1 = parseFloat(q("pilAb1") ? q("pilAb1").value : "0") || 0;
-      const dias = parseInt(q("pilDias") ? q("pilDias").value : "15") || 15;
+      const ab1 = parseFloat(q("pilAb1") ? q("pilAb1").value : 0) || 0;
+      const dias = parseInt(q("pilDias") ? q("pilDias").value : 15, 10) || 15;
       const hoy = new Date();
       const venc = new Date(hoy.getTime() + dias * 86400000);
       const fHoy = hoy.toLocaleDateString("es-GT");
       const fVenc = venc.toLocaleDateString("es-GT");
-      const itemsFmt = _pilotoItems.map(x => ({
-        cant: Number(x.cant) || 1,
-        nombre: x.nombre,
-        sub: +((Number(x.cant) || 1) * (Number(x.precio) || 0)).toFixed(2),
-        estado: x.estado || "NORMAL"
-      }));
-            const nuevoCob = {
-        id: "COB-" + Date.now(),
+      const idCob = "COB-" + Date.now();
+      const vendDoc = _pilotoTick.vend || _pilotoTick.vendedor || VEND;
+      const nuevoCob = {
+        id: idCob,
         doc: _pilotoTick.num || "S/N",
         cliente: _pilotoTick.cli || "Cliente",
-        vendedor: _pilotoTick.vend || _pilotoTick.vendedor || VEND,
+        vendedor: vendDoc,
         piloto: VEND,
         dep: q("pilDep") ? q("pilDep").value : "Guatemala",
         depto: q("pilDep") ? q("pilDep").value : "Guatemala",
         departamento: q("pilDep") ? q("pilDep").value : "Guatemala",
-        lugar: (q("pilLug") && q("pilLug").value.trim()) || "Sin especificar",
+        lugar: (q("pilLug") && q("pilLug").value.trim()) ? q("pilLug").value.trim() : (_pilotoTick.ref || "Guatemala"),
         fecha: fHoy,
         fechaTxt: fHoy,
         vence: fVenc,
@@ -2042,11 +2072,9 @@ const bQ2 = leerBruto(q("pQuincena2"));
         total: +totBruto.toFixed(2),
         neto: totNeto,
         descuento: +totDesc.toFixed(2),
-        nota: totDesc > 0 ? `Liquidado por ${VEND} (Desc. Faltante/Dev: Q${totDesc.toFixed(2)})` : `Liquidado por ${VEND}`,
+        nota: totDesc > 0 ? ("Liquidado por " + VEND + " (Desc. Q" + totDesc.toFixed(2) + ")") : ("Liquidado por " + VEND),
         items: itemsFmt,
-        pagos: ab1 > 0 ? [{ num: 1, monto: ab1, fecha: fHoy, fechaTxt: fHoy }] : []
-
-
+        pagos: ab1 > 0 ? new Array({ num: 1, monto: ab1, fecha: fHoy, nota: "1er abono en ruta" }) : new Array()
       };
       if (typeof cobrosList !== "undefined" && Array.isArray(cobrosList)) {
         cobrosList.unshift(nuevoCob);
@@ -2056,21 +2084,41 @@ const bQ2 = leerBruto(q("pQuincena2"));
         fetch(API, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ accion: "guardar_cobro", action: "guardar_cobro", cobro: nuevoCob, ...nuevoCob })
+          body: JSON.stringify({ accion: "guardar_cobro", cobro: nuevoCob })
         });
       } catch (e) {}
+      itemsFmt.filter(x => x.estado !== "NORMAL" && x.cantAfect > 0).forEach(x => {
+        try {
+          fetch(API, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              accion: "guardar_faltante",
+              registro: {
+                idCobro: idCob,
+                fecha: fHoy,
+                doc: _pilotoTick.num || "S/N",
+                cliente: _pilotoTick.cli || "Cliente",
+                vendedor: vendDoc,
+                piloto: VEND,
+                tipo: x.estado,
+                cantidad: x.cantAfect,
+                producto: x.nombre,
+                precio: x.precio,
+                monto: x.desc
+              }
+            })
+          });
+        } catch (e) {}
+      });
       _pilotoTick = null;
-      _pilotoItems = [];
+      _pilotoItems = new Array();
       if (q("boxLiqPiloto")) q("boxLiqPiloto").innerHTML = "";
       if (q("repBuscNum")) q("repBuscNum").value = "";
       if (typeof pintarCobros === "function") pintarCobros();
-      alert("✓ Liquidación registrada en Cobros (Neto: Q" + totNeto.toFixed(2) + ") sin alterar ventas.");
+      alert("✓ Liquidación registrada en Cobros (Neto: Q" + totNeto.toFixed(2) + (totDesc > 0 ? " · Rebaja enviada a Faltantes_Devoluciones: Q" + totDesc.toFixed(2) : "") + ")");
     }
 
-
-
-  
-  setInterval(cargarRepPed, 30000);
   cargarRepPed();
   let _waTotMes = 0, _dirTotMes = 0;
       function actualizarResumenCanales() {
