@@ -1937,13 +1937,12 @@ const bQ2 = leerBruto(q("pQuincena2"));
           const enc = prods.find(p => norm(p.nombre || p.prod) === norm(nom));
           return { nombre: nom, cant: cant, precio: (cant && sub ? sub / cant : (enc ? Number(enc.precio || 0) : 0)), estado: "NORMAL" };
         }
-        const cant = Number(it.cant || it.c || it.cantidad || it.qty || 1);
-                const nom = String(it.prod || it.nombre || it.desc || it.articulo || it.producto || it.texto || it.d || "Producto").trim();
+              const cant = Number(it.cant || it.c || it.cantidad || 1) || 1;
+      const nom = String(it.prod || it.nombre || it.producto || "");
+      const sub = Number(it.sub || it.subtotal || it.total || 0) || 0;
+      return { nombre: nom, cant: cant, precio: (cant > 0 && sub > 0) ? +(sub / cant).toFixed(2) : (Number(it.precio) || 0), estado: "NORMAL", cantAfect: 0 };
+    });
 
-        const enc = prods.find(p => norm(p.nombre || p.prod) === norm(nom));
-        const sub = Number(it.sub || it.subtotal || it.total || 0);
-        return { nombre: nom, cant: cant, precio: Number(it.pu || it.precio || it.p || (cant && sub ? sub / cant : (enc ? Number(enc.precio || 0) : 0))), estado: "NORMAL" };
-      });
       renderLiqPiloto();
     }
     function setPilotoEstado(idx, est) {
