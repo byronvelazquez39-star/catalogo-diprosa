@@ -1750,8 +1750,9 @@ const bQ2 = leerBruto(q("pQuincena2"));
       });
       repPedGroups = [...mapa.values()].reverse();
             const numsRep = repPedGroups.map(g => parseInt(String(g.num || "").replace(/\D/g, ""), 10)).filter(n => !isNaN(n) && n > 0 && n < 99999999);
-      const guardCorr = parseInt(localStorage.getItem(K_VEND + "_lastCorr") || "0", 10);
-      const sigReal = Math.max(numsRep.length ? (Math.max(...numsRep) + 1) : 1, guardCorr);
+                  const guardCorr = numsRep.length ? parseInt(localStorage.getItem(K_VEND + "_lastCorr") || "0", 10) : 1001;
+            const sigReal = numsRep.length ? Math.max(Math.max(...numsRep) + 1, guardCorr) : 1001;
+
       if (q("numPed") && (!q("numPed").value.trim() || Number(q("numPed").value) < sigReal)) q("numPed").value = sigReal;
 
       filtrarRepPed();
@@ -2188,8 +2189,9 @@ const bQ2 = leerBruto(q("pQuincena2"));
 
 
             const nums = list.map(t => parseInt(String(t.no_ticket || t.numero || "").replace(/\D/g, ""), 10)).filter(n => !isNaN(n) && n > 0 && n < 99999999);
-    const guardCorr = parseInt(localStorage.getItem(K_VEND + "_lastCorr") || "0", 10);
-    const sigCorr = Math.max(nums.length ? (Math.max(...nums) + 1) : 1, guardCorr);
+        const guardCorr = nums.length ? parseInt(localStorage.getItem(K_VEND + "_lastCorr") || "0", 10) : 1001;
+    const sigCorr = nums.length ? Math.max(Math.max(...nums) + 1, guardCorr) : 1001;
+
     if (q("numPed") && (!q("numPed").value.trim() || Number(q("numPed").value) < sigCorr)) q("numPed").value = sigCorr;
 
 
