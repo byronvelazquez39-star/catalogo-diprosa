@@ -1934,7 +1934,7 @@ const bQ2 = leerBruto(q("pQuincena2"));
           const m = it.match(/^\s*(\d+(?:\.\d+)?)\s*x?\s*(.+?)(?:\s+Q\s*([\d.,]+))?\s*$/i);
           const cant = m ? Number(m[1]) : 1, nom = m ? m[2].trim() : it.trim();
           const sub = m && m[3] ? Number(m[3].replace(/,/g, "")) : 0;
-          const enc = prods.find(p => norm(p.nombre || p.prod) === norm(nom));
+          
           return { nombre: nom, cant: cant, precio: (cant && sub ? sub / cant : (enc ? Number(enc.precio || 0) : 0)), estado: "NORMAL" };
         }
               const cant = Number(it.cant || it.c || it.cantidad || 1) || 1;
