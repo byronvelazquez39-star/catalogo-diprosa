@@ -795,7 +795,8 @@
         <div class="grid2" style="margin-bottom:10px">
           <div>
             <label>No. Documento / Envío *</label>
-            <input id="cobDoc" placeholder="Ej. 18185 o ENV-012" />
+                    <input id="cobDoc" oninput="autocompletarCobroManual()" placeholder="Ej. 1001 o ENV-012" />
+
           </div>
           <div>
             <label>Nombre del Cliente / Tienda *</label>
@@ -1986,6 +1987,22 @@ const bQ2 = leerBruto(q("pQuincena2"));
         </div>
       </div>`;
     }
+    function autocompletarCobroManual() {
+  const num = (q("cobDoc")?.value || "").trim().toUpperCase();
+  if (!num) return;
+  const g = (window.todosConCorr || repPedGroups || []).find(x => String(x.numVis || x.num || x.doc || "").toUpperCase() === num);
+  if (!g) return;
+  if (q("cobCli") && !q("cobCli").value.trim()) q("cobCli").value = g.cliente || "";
+  if (q("cobTot") && (!q("cobTot").value || Number(q("cobTot").value) === 0)) q("cobTot").value = Number(g.total || 0).toFixed(2);
+  const cliObj = (typeof clientesList !== "undefined" ? clientesList : []).find(c => norm(c.nombre) === norm(g.cliente));
+  if (cliObj) {
+    if (q("cobDep") && cliObj.departamento) q("cobDep").value = cliObj.departamento;
+    if (q("cobLug") && !q("cobLug").value.trim()) q("cobLug").value = [cliObj.municipio, cliObj.direccion].filter(Boolean).join(", ");
+  } else if (q("cobLug") && !q("cobLug").value.trim() && g.ref && g.ref !== "-") {
+    q("cobLug").value = g.ref;
+  }
+}
+
         function guardarLiqPiloto() {
       if (!_pilotoTick) return;
       const totBruto = _pilotoItems.reduce((s, x) => s + ((Number(x.cant) || 1) * (Number(x.precio) || 0)), 0);
