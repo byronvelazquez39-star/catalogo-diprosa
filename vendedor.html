@@ -1935,7 +1935,8 @@ const bQ2 = leerBruto(q("pQuincena2"));
           const cant = m ? Number(m[1]) : 1, nom = m ? m[2].trim() : it.trim();
           const sub = m && m[3] ? Number(m[3].replace(/,/g, "")) : 0;
           
-          return { nombre: nom, cant: cant, precio: (cant && sub ? sub / cant : (enc ? Number(enc.precio || 0) : 0)), estado: "NORMAL" };
+                    return { nombre: nom, cant: cant, precio: (cant > 0 && sub > 0) ? +(sub / cant).toFixed(2) : 0, estado: "NORMAL", cantAfect: 0 };
+
         }
               const cant = Number(it.cant || it.c || it.cantidad || 1) || 1;
       const nom = String(it.prod || it.nombre || it.producto || "");
