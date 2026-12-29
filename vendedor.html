@@ -1998,7 +1998,16 @@ const bQ2 = leerBruto(q("pQuincena2"));
       }).join("");
       box.innerHTML = '<div style="padding:9px;border-radius:10px;background:#131E32;border:1px solid #3B82F6;margin-top:8px;">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
-        '<div style="font-size:.8rem;color:#F8FAFC;"><strong>Doc #' + esc(_pilotoTick.num || "") + '</strong></div>' +
+                '<div style="font-size:.8rem;color:#F8FAFC;line-height:1.35;">' +
+        '<div><strong style="color:#60A5FA;">Doc #' + esc(_pilotoTick.num || "") + '</strong> · <strong style="color:#FBBF24;">' + esc(_pilotoTick.cli || _pilotoTick.cliente || "Sin cliente") + '</strong></div>' +
+        (_pilotoTick.ref || _pilotoTick.dir ? '<div style="font-size:.72rem;color:#CBD5E1;">📍 ' + esc(_pilotoTick.ref || _pilotoTick.dir || "") + '</div>' : '') +
+        '<div style="font-size:.7rem;color:#94A3B8;">' +
+        (_pilotoTick.tel ? '📞 ' + esc(_pilotoTick.tel) + ' · ' : '') +
+        '👤 ' + esc(_pilotoTick.vend || _pilotoTick.vendedor || VEND) +
+        (_pilotoTick.fecha ? ' · 🕒 ' + esc(_pilotoTick.fecha + (_pilotoTick.hora ? " " + _pilotoTick.hora : "")) : '') +
+        (_pilotoTick.pago ? ' · ' + esc(_pilotoTick.pago) : '') +
+        '</div></div>' +
+
         '<button type="button" onclick="_pilotoTick=null;q(\'boxLiqPiloto\').innerHTML=\'\'" style="background:none;border:none;color:#94A3B8;font-size:.85rem;cursor:pointer;">✕</button></div>' +
         filas +
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;">' +
