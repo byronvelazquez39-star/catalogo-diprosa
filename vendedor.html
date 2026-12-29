@@ -1976,7 +1976,9 @@ const bQ2 = leerBruto(q("pQuincena2"));
       const box = q("boxLiqPiloto");
       if (!box || !_pilotoTick) return;
       let bruto = 0, neto = 0;
-      const motivosDev = new Array("No tenía pisto", "Producto dañado", "No fue lo que pidió", "Ya tenía en existencia (Empresa)");
+                  const motivosDev = new Array("No tenía pisto", "Producto dañado", "No fue lo que pidió", "Tienda cerrada", "Cliente canceló pedido");
+
+
       const filas = _pilotoItems.map((x, idx) => {
         const cantTot = Number(x.cant) || 1;
         const pu = Number(x.precio) || 0;
@@ -2162,7 +2164,9 @@ const bQ2 = leerBruto(q("pQuincena2"));
       const vendSel = (typeof VEND_ACTUAL !== "undefined" ? VEND_ACTUAL : VEND).toUpperCase().trim();
       const devsVend = (_devolucionesList || new Array()).filter(dv => {
         if (String(dv.tipo || "").toUpperCase() !== "DEVOLUCION") return false;
-                if (String(dv.motivo || "").toLowerCase().indexOf("existencia") !== -1) return false;
+                        const motLow = String(dv.motivo || "").toLowerCase();
+        if (motLow.indexOf("cerrada") !== -1 || motLow.indexOf("cancel") !== -1 || motLow.indexOf("existencia") !== -1) return false;
+
 
         if (vendSel === "TODOS" || vendSel === "ALL") return true;
         return String(dv.vendedor || "").toUpperCase().trim() === vendSel;
