@@ -1946,12 +1946,21 @@ const bQ2 = leerBruto(q("pQuincena2"));
       });
       renderLiqPiloto();
     }
-        function setPilotoEstado(idx, est) {
+            function setPilotoEstado(idx, est) {
       const it = _pilotoItems[idx];
       if (!it) return;
       it.estado = est;
       const tot = Number(it.cant) || 1;
       it.cantAfect = (est === "NORMAL") ? 0 : (it.cantAfect > 0 ? Math.min(it.cantAfect, tot) : tot);
+      if (est === "NORMAL") it.motivo = "";
+      else if (est === "FALTANTE") it.motivo = "No había en bodega central";
+      else if (est === "DEVOLUCION" && !it.motivo) it.motivo = "No tenía pisto";
+      renderLiqPiloto();
+    }
+    function setPilotoMotivo(idx, mot) {
+      const it = _pilotoItems[idx];
+      if (!it) return;
+      it.motivo = mot;
       renderLiqPiloto();
     }
     function chgPilotoCant(idx, delta) {
@@ -1967,6 +1976,7 @@ const bQ2 = leerBruto(q("pQuincena2"));
       const box = q("boxLiqPiloto");
       if (!box || !_pilotoTick) return;
       let bruto = 0, neto = 0;
+      const motivosDev = new Array("No tenía pisto", "Producto dañado", "No fue lo que pidió", "Ya tenía en existencia (Empresa)");
       const filas = _pilotoItems.map((x, idx) => {
         const cantTot = Number(x.cant) || 1;
         const pu = Number(x.precio) || 0;
@@ -1985,6 +1995,17 @@ const bQ2 = leerBruto(q("pQuincena2"));
           '<button type="button" onclick="chgPilotoCant(' + idx + ',1)" style="background:#1E293B;color:#F8FAFC;border:none;border-radius:5px;width:22px;height:22px;font-weight:900;cursor:pointer;">+</button>' +
           '<span style="font-size:.66rem;color:#94A3B8;">/' + cantTot + '</span></div>'
         ) : "";
+        let boxMotivo = "";
+        if (est === "FALTANTE") {
+          boxMotivo = '<div style="margin-top:5px;padding:4px 7px;border-radius:6px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.35);font-size:.69rem;color:#FDE68A;">☑ Motivo: <strong>No había en bodega central</strong> (No afecta venta ni sueldo)</div>';
+        } else if (est === "DEVOLUCION") {
+          const motAct = x.motivo || "No tenía pisto";
+          const btns = motivosDev.map(m => {
+            const sel = motAct === m;
+            return '<button type="button" onclick="setPilotoMotivo(' + idx + ',\'' + m + '\')" style="padding:4px 7px;border-radius:6px;border:1px solid ' + (sel ? '#F87171' : '#334155') + ';background:' + (sel ? 'rgba(239,68,68,.28)' : '#0F172A') + ';color:' + (sel ? '#FEF2F2' : '#CBD5E1') + ';font-size:.68rem;font-weight:' + (sel ? '800' : '600') + ';cursor:pointer;">' + (sel ? '☑ ' : '☐ ') + esc(m) + '</button>';
+          }).join("");
+          boxMotivo = '<div style="margin-top:5px;padding:5px;border-radius:6px;background:rgba(15,23,42,.7);border:1px solid rgba(239,68,68,.35);"><div style="font-size:.66rem;color:#FCA5A5;margin-bottom:4px;font-weight:700;">Motivo de devolución:</div><div style="display:flex;flex-wrap:wrap;gap:4px;">' + btns + '</div></div>';
+        }
         const txtDesc = descLinea > 0 ? (' <span style="color:#F87171;">(-Q' + descLinea.toFixed(2) + ')</span>') : "";
         return '<div style="padding:7px;margin-bottom:5px;border-radius:8px;background:' + bg + ';border:1px solid #1E293B;">' +
           '<div style="display:flex;justify-content:space-between;font-size:.76rem;color:#F8FAFC;">' +
@@ -1994,8 +2015,9 @@ const bQ2 = leerBruto(q("pQuincena2"));
           '<button type="button" onclick="setPilotoEstado(' + idx + ',\'NORMAL\')" style="flex:1;padding:5px;border-radius:6px;border:1px solid ' + (est==='NORMAL'?'#22C55E':'#334155') + ';background:' + (est==='NORMAL'?'rgba(34,197,94,.2)':'#0F172A') + ';color:#E2E8F0;font-size:.7rem;font-weight:800;">✓ Normal</button>' +
           '<button type="button" onclick="setPilotoEstado(' + idx + ',\'FALTANTE\')" style="flex:1;padding:5px;border-radius:6px;border:1px solid ' + (est==='FALTANTE'?'#F59E0B':'#334155') + ';background:' + (est==='FALTANTE'?'rgba(245,158,11,.22)':'#0F172A') + ';color:#FDE68A;font-size:.7rem;font-weight:800;">🟡 Faltante</button>' +
           '<button type="button" onclick="setPilotoEstado(' + idx + ',\'DEVOLUCION\')" style="flex:1;padding:5px;border-radius:6px;border:1px solid ' + (est==='DEVOLUCION'?'#EF4444':'#334155') + ';background:' + (est==='DEVOLUCION'?'rgba(239,68,68,.22)':'#0F172A') + ';color:#FECACA;font-size:.7rem;font-weight:800;">🔴 Devolución</button>' +
-          ctrlCant + '</div></div>';
+          ctrlCant + '</div>' + boxMotivo + '</div>';
       }).join("");
+
       box.innerHTML = '<div style="padding:9px;border-radius:10px;background:#131E32;border:1px solid #3B82F6;margin-top:8px;">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
                 '<div style="font-size:.8rem;color:#F8FAFC;line-height:1.35;">' +
@@ -2048,7 +2070,9 @@ const bQ2 = leerBruto(q("pQuincena2"));
         const montoDesc = +(cAf * pu).toFixed(2);
         totBruto += subBruto;
         totDesc += montoDesc;
-        return { cant: cantTot, cantAfect: cAf, precio: pu, nombre: x.nombre, sub: subBruto, desc: montoDesc, estado: est };
+                const mot = est === "FALTANTE" ? "No había en bodega central" : (est === "DEVOLUCION" ? (x.motivo || "No tenía pisto") : "");
+        return { cant: cantTot, cantAfect: cAf, precio: pu, nombre: x.nombre, sub: subBruto, desc: montoDesc, estado: est, motivo: mot };
+
       });
       const totNeto = Math.max(0, +(totBruto - totDesc).toFixed(2));
       const ab1 = parseFloat(q("pilAb1") ? q("pilAb1").value : 0) || 0;
@@ -2111,6 +2135,8 @@ const bQ2 = leerBruto(q("pQuincena2"));
                 vendedor: vendDoc,
                 piloto: VEND,
                 tipo: x.estado,
+                                motivo: x.motivo || "",
+
                 cantidad: x.cantAfect,
                 producto: x.nombre,
                 precio: x.precio,
@@ -2136,6 +2162,8 @@ const bQ2 = leerBruto(q("pQuincena2"));
       const vendSel = (typeof VEND_ACTUAL !== "undefined" ? VEND_ACTUAL : VEND).toUpperCase().trim();
       const devsVend = (_devolucionesList || new Array()).filter(dv => {
         if (String(dv.tipo || "").toUpperCase() !== "DEVOLUCION") return false;
+                if (String(dv.motivo || "").toLowerCase().indexOf("existencia") !== -1) return false;
+
         if (vendSel === "TODOS" || vendSel === "ALL") return true;
         return String(dv.vendedor || "").toUpperCase().trim() === vendSel;
       });
