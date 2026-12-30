@@ -393,10 +393,18 @@
           <div id="alertaDupPos" style="display:none;margin-top:6px;padding:9px 11px;border-radius:9px;background:rgba(245,158,11,.15);border:1px solid #f59e0b;color:#fcd34d;font-size:.76rem;line-height:1.35"></div>
           <input type="hidden" id="codCliPos"><input type="hidden" id="gpsCliPos">
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-          <div><label>Ubicación / Aldea</label><input id="ubiCliPos" placeholder="Ej. Sajcavillá, San Juan"></div>
-          <div><label>Fecha Entrega *</label><input type="date" id="fEntPos"></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div><label>Dirección / Colonia (Auto GPS)</label><input id="ubiCliPos" placeholder="Detecta calle/colonia por GPS"></div>
+          <div><label>Seña / Color Fachada *</label><input id="senaCliPos" placeholder="Ej. Pared verde, frente a campo"></div>
         </div>
+        <div>
+          <label>Fecha y Día de Entrega * (+3 días)</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center">
+            <input type="date" id="fEntPos">
+            <div id="diaEntTxt" style="padding:9px 10px;border-radius:8px;background:rgba(56,189,248,.14);border:1px solid #0284c7;color:#7dd3fc;font-weight:800;font-size:.82rem;text-align:center">📅 Calculando...</div>
+          </div>
+        </div>
+
 
                     <div style="position:relative">
                       
@@ -3127,14 +3135,55 @@ const bQ2 = leerBruto(q("pQuincena2"));
     } catch(e) {}
   }
 
+    const DIAS_SEMANA = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+  const MESES_CORTOS = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+
+  window.actualizarEtiquetaDiaEntrega = function() {
+    const el = document.getElementById("fEntPos");
+    const box = document.getElementById("diaEntTxt");
+    if (!el || !box || !el.value) return;
+    const pts = el.value.split("-").map(Number);
+    if (pts.length !== 3) return;
+    const f = new Date(pts[0], pts[1] - 1, pts[2], 12, 0, 0);
+    const nomDia = DIAS_SEMANA[f.getDay()] || "";
+    const nomMes = MESES_CORTOS[f.getMonth()] || "";
+    box.textContent = "📅 " + nomDia + " " + String(pts[2]).padStart(2, "0") + " " + nomMes;
+  };
+
   function ponerFechaMananaPorDefecto() {
     const el = document.getElementById("fEntPos");
-    if (el && !el.value) {
-      const d = new Date();
-      d.setDate(d.getDate() + 1);
-      el.value = d.toISOString().slice(0, 10);
+    if (el) {
+      if (!el.value) {
+        const ahoraGt = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Guatemala" }));
+        ahoraGt.setDate(ahoraGt.getDate() + 3);
+        if (ahoraGt.getDay() === 0) ahoraGt.setDate(ahoraGt.getDate() + 1);
+        const y = ahoraGt.getFullYear();
+        const m = String(ahoraGt.getMonth() + 1).padStart(2, "0");
+        const d = String(ahoraGt.getDate()).padStart(2, "0");
+        el.value = y + "-" + m + "-" + d;
+      }
+      actualizarEtiquetaDiaEntrega();
+      el.addEventListener("change", actualizarEtiquetaDiaEntrega);
     }
   }
+
+  async function detectarDireccionMapa(lat, lng) {
+    try {
+      const urlMap = "https://" + "nominatim.openstreetmap" + ".org/reverse?format=jsonv2&lat=" + lat + "&lon=" + lng + "&accept-language=es";
+      const r = await fetch(urlMap);
+      const j = await r.json();
+      const a = j.address || {};
+      const partes = [
+        a.road || a.pedestrian || a.neighbourhood || a.suburb || "",
+        a.hamlet || a.village || a.town || a.city_district || "",
+        a.city || a.municipality || a.county || ""
+      ].filter((v, i, arr) => v && arr.indexOf(v) === i);
+      return partes.join(", ");
+    } catch(e) {
+      return "";
+    }
+  }
+
 
   function verificarPedidoDuplicado(codCli, nomCli) {
     const box = document.getElementById("alertaDupPos");
@@ -3230,9 +3279,13 @@ const bQ2 = leerBruto(q("pQuincena2"));
         }
         info.innerHTML = "✅ Tienda reconocida a " + Math.round(distMin) + "m: <strong>" + cod + " — " + nom + "</strong> (" + gpsStr + " · ±" + acc + "m)";
         verificarPedidoDuplicado(cod, nom);
-      } else {
-        info.innerHTML = "🆕 Punto nuevo capturado (" + gpsStr + " · precisión ±" + acc + "m). Registra la tienda:";
-        abrirModalNuevaTiendaGps(gpsStr);
+            } else {
+        info.innerHTML = "🛰️ Punto nuevo (" + gpsStr + "). Buscando calle y colonia...";
+        const dirAuto = await detectarDireccionMapa(lat, lng);
+        const inpUbi = document.getElementById("ubiCliPos");
+        if (inpUbi && dirAuto) inpUbi.value = dirAuto;
+        info.innerHTML = "🆕 Punto nuevo capturado (" + gpsStr + " · ±" + acc + "m)" + (dirAuto ? " — " + dirAuto : "") + ". Registra la tienda:";
+        abrirModalNuevaTiendaGps(gpsStr, dirAuto);
       }
     }, (err) => {
       btn.disabled = false;
@@ -3241,7 +3294,7 @@ const bQ2 = leerBruto(q("pQuincena2"));
     }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
   };
 
-  function abrirModalNuevaTiendaGps(gpsStr) {
+  function abrirModalNuevaTiendaGps(gpsStr, dirAuto) {
     let m = document.getElementById("modalTiendaGps");
     if (!m) {
       m = document.createElement("div");
@@ -3255,7 +3308,8 @@ const bQ2 = leerBruto(q("pQuincena2"));
         '<div id="gpsTagModal" style="font-size:.74rem;color:#38bdf8;margin-bottom:10px;background:#1e293b;padding:6px 10px;border-radius:8px"></div>' +
         '<div style="display:grid;gap:8px">' +
           '<div><label style="font-size:.75rem;color:#cbd5e1">Nombre de la Tienda / Cliente *</label><input id="mGpsNom" placeholder="Ej. Tienda La Bendición" style="width:100%;padding:9px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff"></div>' +
-          '<div><label style="font-size:.75rem;color:#cbd5e1">Sector / Aldea / Referencia *</label><input id="mGpsUbi" placeholder="Ej. Sajcavillá, San Juan Sacatepéquez" style="width:100%;padding:9px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff"></div>' +
+          '<div><label style="font-size:.75rem;color:#cbd5e1">Calle / Colonia / Aldea (Auto GPS)</label><input id="mGpsUbi" placeholder="Ej. Sajcavillá, San Juan Sacatepéquez" style="width:100%;padding:9px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff"></div>' +
+          '<div><label style="font-size:.75rem;color:#cbd5e1">Seña Visual / Color de Tienda / Frente a... *</label><input id="mGpsSena" placeholder="Ej. Pared verde, portón negro, frente a campo" style="width:100%;padding:9px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff"></div>' +
           '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
             '<div><label style="font-size:.75rem;color:#cbd5e1">Teléfono / WhatsApp</label><input id="mGpsTel" type="tel" placeholder="Ej. 5512-3456" style="width:100%;padding:9px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff"></div>' +
             '<div><label style="font-size:.75rem;color:#cbd5e1">NIT (o CF)</label><input id="mGpsNit" value="CF" style="width:100%;padding:9px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff"></div>' +
@@ -3264,9 +3318,10 @@ const bQ2 = leerBruto(q("pQuincena2"));
         '</div></div>';
       document.body.appendChild(m);
     }
-    document.getElementById("gpsTagModal").textContent = "📍 Coordenadas GPS capturadas: " + gpsStr;
+    document.getElementById("gpsTagModal").textContent = "📍 Coordenadas GPS: " + gpsStr;
     document.getElementById("mGpsNom").value = "";
-    document.getElementById("mGpsUbi").value = document.getElementById("ubiCliPos")?.value || "";
+    document.getElementById("mGpsUbi").value = dirAuto || document.getElementById("ubiCliPos")?.value || "";
+    document.getElementById("mGpsSena").value = "";
     document.getElementById("mGpsTel").value = "";
     document.getElementById("mGpsNit").value = "CF";
     m.style.display = "flex";
@@ -3275,10 +3330,12 @@ const bQ2 = leerBruto(q("pQuincena2"));
   window.guardarTiendaNuevaGps = async function() {
     const nom = document.getElementById("mGpsNom").value.trim();
     const ubi = document.getElementById("mGpsUbi").value.trim();
+    const sena = document.getElementById("mGpsSena").value.trim();
     const tel = document.getElementById("mGpsTel").value.trim();
     const nit = document.getElementById("mGpsNit").value.trim() || "CF";
     const gps = document.getElementById("gpsCliPos").value.trim();
-    if (!nom || !ubi) { alert("Escribe el nombre de la tienda y su sector/aldea."); return; }
+    const ubiFull = [ubi, sena ? ("Seña: " + sena) : ""].filter(Boolean).join(" | ");
+    if (!nom || (!ubi && !sena)) { alert("Escribe el nombre de la tienda y su dirección o seña visual."); return; }
 
     const btn = document.getElementById("btnGuardarGpsCli");
     btn.disabled = true;
@@ -3291,22 +3348,25 @@ const bQ2 = leerBruto(q("pQuincena2"));
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({
           accion: "guardar_cliente",
-          cliente: { nombre: nom, telefono: tel, ubicacion: ubi, gps: gps, nit: nit, vendedor: vendAct }
+          cliente: { nombre: nom, telefono: tel, ubicacion: ubiFull, gps: gps, nit: nit, vendedor: vendAct }
         })
       });
       const data = await res.json();
       const cod = data.codigo || ("CLI-" + String(_clientesGps.length + 1).padStart(3, "0"));
-      _clientesGps.push({ codigo: cod, nombre: nom, telefono: tel, ubicacion: ubi, gps: gps, nit: nit, vendedor: vendAct });
+      _clientesGps.push({ codigo: cod, nombre: nom, telefono: tel, ubicacion: ubiFull, gps: gps, nit: nit, vendedor: vendAct });
 
       document.getElementById("codCliPos").value = cod;
       const inpCli = document.getElementById("nCli");
       if (inpCli) inpCli.value = cod + " · " + nom;
       const inpUbi = document.getElementById("ubiCliPos");
       if (inpUbi) inpUbi.value = ubi;
+      const inpSena = document.getElementById("senaCliPos");
+      if (inpSena) inpSena.value = sena;
       const inpDir = document.getElementById("dirPed") || document.querySelector("#tab-pos input[placeholder*='Direc']");
-      if (inpDir) inpDir.value = ubi;
-      document.getElementById("infoGpsPos").innerHTML = "✅ Tienda creada: <strong>" + cod + " — " + nom + "</strong> (" + gps + ")";
+      if (inpDir) inpDir.value = ubiFull;
+      document.getElementById("infoGpsPos").innerHTML = "✅ Tienda creada: <strong>" + cod + " — " + nom + "</strong> (" + ubiFull + ")";
       document.getElementById("modalTiendaGps").style.display = "none";
+
     } catch(e) {
       alert("Error al guardar cliente: " + e.message);
     } finally {
@@ -3323,7 +3383,9 @@ const bQ2 = leerBruto(q("pQuincena2"));
         const obj = JSON.parse(opts.body);
         if (obj && (obj.accion === "guardar_pedido" || obj.accion === "guardar_ticket")) {
           obj.codigoCliente = document.getElementById("codCliPos")?.value || "";
-          obj.ubicacion = document.getElementById("ubiCliPos")?.value || "";
+                    const senaTxt = (document.getElementById("senaCliPos")?.value || "").trim();
+          obj.ubicacion = [document.getElementById("ubiCliPos")?.value || "", senaTxt ? ("Seña: " + senaTxt) : ""].filter(Boolean).join(" | ");
+
           obj.fechaEntrega = document.getElementById("fEntPos")?.value || "";
           obj.gps = document.getElementById("gpsCliPos")?.value || "";
           opts.body = JSON.stringify(obj);
