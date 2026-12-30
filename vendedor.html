@@ -3355,18 +3355,17 @@ const bQ2 = leerBruto(q("pQuincena2"));
       const cod = data.codigo || ("CLI-" + String(_clientesGps.length + 1).padStart(3, "0"));
       _clientesGps.push({ codigo: cod, nombre: nom, telefono: tel, ubicacion: ubiFull, gps: gps, nit: nit, vendedor: vendAct });
 
-      document.getElementById("codCliPos").value = cod;
+            document.getElementById("codCliPos").value = cod;
       const inpCli = document.getElementById("nCli");
       if (inpCli) inpCli.value = cod + " · " + nom;
       const inpUbi = document.getElementById("ubiCliPos");
       if (inpUbi) inpUbi.value = ubi;
       const inpSena = document.getElementById("senaCliPos");
       if (inpSena) inpSena.value = sena;
-      const inpDir = document.getElementById("dirPed") || document.querySelector("#tab-pos input[placeholder*='Direc']");
+      const inpDir = document.getElementById("rCli");
       if (inpDir) inpDir.value = ubiFull;
       document.getElementById("infoGpsPos").innerHTML = "✅ Tienda creada: <strong>" + cod + " — " + nom + "</strong> (" + ubiFull + ")";
       document.getElementById("modalTiendaGps").style.display = "none";
-
     } catch(e) {
       alert("Error al guardar cliente: " + e.message);
     } finally {
@@ -3375,25 +3374,42 @@ const bQ2 = leerBruto(q("pQuincena2"));
     }
   };
 
+  window.limpiarCamposGpsPos = function() {
+    ["codCliPos", "gpsCliPos", "ubiCliPos", "senaCliPos"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = "";
+    });
+    const info = document.getElementById("infoGpsPos");
+    if (info) { info.style.display = "none"; info.innerHTML = ""; }
+    const al = document.getElementById("alertaDupPos");
+    if (al) { al.style.display = "none"; al.innerHTML = ""; }
+    ponerFechaMananaPorDefecto();
+  };
+
   const _origFetch = window.fetch;
   window.fetch = async function(url, opts) {
+    let esGuardadoPedido = false;
     try {
-            if (typeof url === "string" && url.includes("script.google" + ".com") && opts && opts.body) {
-
+      if (typeof url === "string" && url.includes("script.google" + ".com") && opts && opts.body) {
         const obj = JSON.parse(opts.body);
         if (obj && (obj.accion === "guardar_pedido" || obj.accion === "guardar_ticket")) {
+          esGuardadoPedido = true;
+          const senaTxt = (document.getElementById("senaCliPos")?.value || "").trim();
           obj.codigoCliente = document.getElementById("codCliPos")?.value || "";
-                    const senaTxt = (document.getElementById("senaCliPos")?.value || "").trim();
           obj.ubicacion = [document.getElementById("ubiCliPos")?.value || "", senaTxt ? ("Seña: " + senaTxt) : ""].filter(Boolean).join(" | ");
-
           obj.fechaEntrega = document.getElementById("fEntPos")?.value || "";
           obj.gps = document.getElementById("gpsCliPos")?.value || "";
           opts.body = JSON.stringify(obj);
         }
       }
     } catch(e) {}
-    return _origFetch.apply(this, arguments);
+    const resp = await _origFetch.apply(this, arguments);
+    if (esGuardadoPedido) {
+      setTimeout(() => { limpiarCamposGpsPos(); sincronizarCatalogosGps(); }, 400);
+    }
+    return resp;
   };
+
 
   window.descargarRutaUnificadaExcel = async function() {
     await sincronizarCatalogosGps();
@@ -3505,6 +3521,9 @@ const bQ2 = leerBruto(q("pQuincena2"));
     ponerFechaMananaPorDefecto();
     sincronizarCatalogosGps();
     inyectarBotonRutaCentral();
+        const btnLimp = Array.from(document.querySelectorAll("button")).find(b => (b.textContent || "").trim() === "Limpiar");
+    if (btnLimp) btnLimp.addEventListener("click", limpiarCamposGpsPos);
+
     const inpCli = document.getElementById("nCli");
     if (inpCli) inpCli.addEventListener("blur", () => verificarPedidoDuplicado(document.getElementById("codCliPos")?.value, inpCli.value));
     const inpFec = document.getElementById("fEntPos");
