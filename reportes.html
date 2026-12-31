@@ -379,9 +379,18 @@
       const filasBodega = Object.entries(bodega).sort((a, b) => a[0].localeCompare(b[0])).map(([prod, cant]) => ({
         "Producto": prod, "Total Unidades / Cajas a Cargar": cant
       }));
+            const wsR = XLSX.utils.json_to_sheet(filasRuta);
+      filasRuta.forEach((r, idx) => {
+        if (r["Link Google Maps"]) {
+          const celda = XLSX.utils.encode_cell({ r: idx + 1, c: 9 });
+          wsR[celda] = { t: "s", v: "📍 Abrir Mapa", l: { Target: r["Link Google Maps"] } };
+        }
+      });
+      wsR["!cols"] = [{wch:8},{wch:10},{wch:22},{wch:34},{wch:14},{wch:16},{wch:35},{wch:16},{wch:22},{wch:16}];
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(filasRuta), "Ruta Pilotos y GPS");
+      XLSX.utils.book_append_sheet(wb, wsR, "Ruta Pilotos y GPS");
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(filasBodega), "Carga Bodega");
+
       XLSX.writeFile(wb, `Ruta_Unificada_DIPROSA_${q("fIni").value}_a_${q("fFin").value}.xlsx`);
     }
 
