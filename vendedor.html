@@ -3773,7 +3773,8 @@ const bQ2 = leerBruto(q("pQuincena2"));
     try {
       const r = await fetch(`${API_F}?modo=reporte&ts=${Date.now()}`);
       const d = await r.json();
-      const rows = d.pedidos || d.rows || [];
+            const rows = d.pedidos || d.rows || [];
+
       const map = {};
       rows.forEach((rw, idx) => {
         if (idx === 0 && String(rw[0]).toLowerCase().includes("fecha")) return;
