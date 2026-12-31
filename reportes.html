@@ -396,40 +396,75 @@
         const kProd = (x.codigo ? `[${x.codigo}] ` : "") + x.producto;
         bodega[kProd] = (bodega[kProd] || 0) + (Number(x.cantidad) || 0);
       });
-      const filasRuta = Object.values(tiendas).map((t, i) => ({
-        "Parada": i + 1,
-        "Día y Fecha Entrega": t.diaEnt,
-        "Vendedor": [...t.vends].join(" + "),
-        "Código": t.cod,
-        "Nombre de la Tienda": t.cli,
-        "Referencia (Ticket)": t.refTicket,
-        "Ubicación GPS / Fachada": t.ubiSena,
-        "Ticket y Hora Emisión": `${[...t.tickets].join(", ")} · ${t.emision}`,
-        "Comprobante": [...t.docs].join(" / "),
-        "Pedido Detallado": t.items.join("\n"),
-        "Total Cobrar (Q)": Number(t.tot.toFixed(2)),
-        "Link Google Maps": t.gps ? ("https://" + "maps.google" + ".com/?q=" + t.gps.replace(/\s+/g, "")) : "Sin GPS"
-      }));
+            const filasRuta = Object.values(tiendas).map((t, i) => {
+        const payload = encodeURIComponent(JSON.stringify({
+          tk: [...t.tickets].join(", "), vend: [...t.vends].join(" + "), em: t.emision,
+          ent: t.diaEnt, cli: t.cli, cod: t.cod, ref: t.refTicket, ubi: t.ubiSena,
+          doc: [...t.docs].join(" / "), tot: t.tot.toFixed(2), its: t.items
+        }));
+        const urlTicket = `${location.origin}${location.pathname}?verRuta=${payload}`;
+        return {
+          "Parada": i + 1,
+          "Entrega": t.diaEnt,
+          "Vendedor": [...t.vends].join(" + "),
+          "Código": t.cod,
+          "Tienda": t.cli,
+          "Referencia": t.refTicket,
+          "Emisión": `${[...t.tickets].join(", ")} · ${t.emision}`,
+          "Detalle": `🧾 Ver Ticket (${t.items.length})`,
+          "Total (Q)": Number(t.tot.toFixed(2)),
+          "Mapa": t.gps ? "📍 Abrir Mapa" : "Sin GPS",
+          "_uTk": urlTicket,
+          "_uMp": t.gps ? ("https://" + "maps.google" + ".com/?q=" + t.gps.replace(/\s+/g, "")) : ""
+        };
+      });
       const filasBodega = Object.entries(bodega).sort((a, b) => a[0].localeCompare(b[0])).map(([prod, cant]) => ({
-        "Producto": prod, "Total Unidades / Cajas a Cargar": cant
+        "Producto": prod, "Total a Cargar": cant
       }));
-      const wsR = XLSX.utils.json_to_sheet(filasRuta);
+      const wsR = XLSX.utils.json_to_sheet(filasRuta.map(({ _uTk, _uMp, ...r }) => r));
       filasRuta.forEach((r, idx) => {
-        const cPed = XLSX.utils.encode_cell({ r: idx + 1, c: 9 });
-        if (wsR[cPed]) wsR[cPed].s = { alignment: { wrapText: true, vertical: "top" } };
-        if (r["Link Google Maps"] && r["Link Google Maps"].startsWith("http")) {
-          const celda = XLSX.utils.encode_cell({ r: idx + 1, c: 11 });
-          wsR[celda] = { t: "s", v: "📍 Abrir Mapa", l: { Target: r["Link Google Maps"] } };
+        const cTk = XLSX.utils.encode_cell({ r: idx + 1, c: 7 });
+        wsR[cTk] = { t: "s", v: r["Detalle"], l: { Target: r._uTk } };
+        if (r._uMp) {
+          const cMp = XLSX.utils.encode_cell({ r: idx + 1, c: 9 });
+          wsR[cMp] = { t: "s", v: "📍 Abrir Mapa", l: { Target: r._uMp } };
         }
       });
-      wsR["!cols"] = [{wch:8},{wch:22},{wch:15},{wch:10},{wch:22},{wch:30},{wch:32},{wch:25},{wch:18},{wch:50},{wch:16},{wch:16}];
+      wsR["!cols"] = [{wch:7},{wch:20},{wch:13},{wch:9},{wch:20},{wch:26},{wch:22},{wch:17},{wch:12},{wch:14}];
       const wsB = XLSX.utils.json_to_sheet(filasBodega);
-      wsB["!cols"] = [{wch:45},{wch:28}];
+      wsB["!cols"] = [{wch:42},{wch:16}];
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, wsR, "Ruta Pilotos y GPS");
       XLSX.utils.book_append_sheet(wb, wsB, "Carga Bodega");
       XLSX.writeFile(wb, `Ruta_Unificada_DIPROSA_${q("fIni").value}_a_${q("fFin").value}.xlsx`);
     }
+    (function(){
+      const p = new URLSearchParams(location.search).get("verRuta");
+      if (!p) return;
+      try {
+        const d = JSON.parse(decodeURIComponent(p));
+        document.body.innerHTML = `<div style="max-width:480px;margin:18px auto;background:#fff;color:#0f172a;border-radius:16px;padding:18px;font-family:sans-serif;box-shadow:0 10px 25px rgba(0,0,0,.35)">
+          <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #e2e8f0;padding-bottom:10px;margin-bottom:10px">
+            <strong style="font-size:1.15rem">TICKET ${d.tk}</strong>
+            <span style="background:#dcfce7;color:#166534;padding:4px 9px;border-radius:8px;font-weight:800;font-size:.78rem">🚚 ${d.ent}</span>
+          </div>
+          <div style="font-size:.86rem;line-height:1.5;margin-bottom:12px">
+            <div><strong>Vendedor:</strong> ${d.vend} | <strong>Emisión:</strong> ${d.em}</div>
+            <div><strong>Tienda:</strong> [${d.cod}] ${d.cli} | <strong>Doc:</strong> ${d.doc}</div>
+            <div><strong>Referencia:</strong> ${d.ref}</div>
+            ${d.ubi ? `<div><strong>Ubicación / Seña:</strong> ${d.ubi}</div>` : ""}
+          </div>
+          <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px;font-size:.86rem;line-height:1.6">
+            ${d.its.map(x => `<div style="border-bottom:1px dashed #cbd5e1;padding:4px 0">${x}</div>`).join("")}
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:10px;border-top:2px solid #0f172a;font-size:1.1rem">
+            <strong>TOTAL A COBRAR:</strong>
+            <strong style="color:#16a34a;font-size:1.25rem">Q${d.tot}</strong>
+          </div>
+        </div>`;
+      } catch(e){}
+    })();
+
 
 
   </script>
