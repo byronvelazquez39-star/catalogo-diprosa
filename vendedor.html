@@ -371,12 +371,19 @@
       
 
 <style>
-  #sPed input, #sPed select { border-radius:12px !important; transition:all .2s; }
-  #sPed #qPos, #sPed #bCli, #sPed #senaFachada, #sPed #fEntPos { background:#0F2137 !important; border:1.5px solid #38BDF8 !important; box-shadow:0 0 11px rgba(56,189,248,.22); color:#fff !important; }
-  #sPed #artSel, #sPed #tDocPed, #sPed #nitCli { background:#2C1408 !important; border:1.5px solid #FB923C !important; box-shadow:0 0 11px rgba(251,146,60,.22); color:#fff !important; }
-  #sPed #refCli, #sPed #pUnit, #sPed #numPed { background:#0D2822 !important; border:1.5px solid #10B981 !important; box-shadow:0 0 11px rgba(16,185,129,.22); color:#fff !important; }
-  #sPed input:focus, #sPed select:focus { transform:scale(1.01); box-shadow:0 0 16px rgba(56,189,248,.45) !important; }
+  #sPed .grid { grid-template-columns: 1fr !important; gap: 10px !important; }
+  #sPed input, #sPed select { border-radius:12px !important; width:100% !important; box-sizing:border-box !important; }
+  #sPed input[placeholder*="código"], #sPed #pUnit, #sPed #tDocPed, #sPed #nitCli {
+    background:#2C1408 !important; border:1.5px solid #FB923C !important; box-shadow:0 0 11px rgba(251,146,60,.25) !important; color:#fff !important;
+  }
+  #sPed input[placeholder*="Zona"], #sPed input[placeholder*="Pared"], #sPed #numPed {
+    background:#0D2822 !important; border:1.5px solid #10B981 !important; box-shadow:0 0 11px rgba(16,185,129,.25) !important; color:#fff !important;
+  }
+  #sPed input[placeholder*="Buscar clien"], #sPed input[placeholder*="artículo"], #sPed #fEntPos {
+    background:#0F2137 !important; border:1.5px solid #38BDF8 !important; box-shadow:0 0 11px rgba(56,189,248,.25) !important; color:#fff !important;
+  }
 </style>
+
 
       <!-- Tarjeta Datos del Cliente y Documento -->
                   <div class="box" style="padding:14px">
