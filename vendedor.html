@@ -372,7 +372,7 @@
 
 <style>
     #sPed #tbCar button:not(:last-child), #sPed #tbCar .row-est { display:none !important; }
-  #sPed div:has(> input[placeholder*="artículo"]), #sPed div:has(> div > input[placeholder*="artículo"]) { display:none !important; }
+  
 
   #sPed .grid { grid-template-columns: 1fr !important; gap: 10px !important; }
   #sPed input, #sPed select { border-radius:12px !important; width:100% !important; box-sizing:border-box !important; }
@@ -397,20 +397,23 @@
           <span style="color:#38BDF8;font-size:.72rem">Obligatorio *</span>
         </div>
         <div class="grid" style="margin-bottom:0">
-          <div id="boxAsig" class="hide"><label>Asignar Vendedor</label><select id="vAsig"><option value="ESTUARDO">ESTUARDO</option><option value="JORGE">JORGE</option><option value="ELEAZAR">ELEAZAR</option><option value="CRISTIAN">CRISTIAN</option><option value="JOSE">JOSE</option></select></div>
-          <div><label>Comprobante</label><select id="tDocPed" onchange="toggleNit()"><option value="TICKET">Ticket (CF)</option><option value="FACTURA">Factura con NIT</option></select></div>
-          <div id="boxNit" class="hide"><label>NIT Cliente *</label><input id="nitPed" placeholder="Ej. 1234567-8" /></div>
-          <div><label>No. Correlativo</label><input id="numPed" placeholder="Ej. 18090" style="font-weight:800;color:#38BDF8" /></div>
                   <div>
-          <button type="button" id="btnGpsPos" onclick="detectarTiendaGPS()" style="width:100%;padding:11px;border-radius:10px;border:none;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-weight:800;font-size:.86rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 3px 10px rgba(16,185,129,.25)">📍 Detectar Tienda Aquí (GPS)</button>
-          <div id="infoGpsPos" style="font-size:.73rem;color:#38bdf8;margin-top:5px;font-weight:700;display:none"></div>
-          <div id="alertaDupPos" style="display:none;margin-top:6px;padding:9px 11px;border-radius:9px;background:rgba(245,158,11,.15);border:1px solid #f59e0b;color:#fcd34d;font-size:.76rem;line-height:1.35"></div>
+          <button type="button" id="btnGpsPos" onclick="detectarTiendaGPS()" style="width:100%;padding:13px;border-radius:12px;background:linear-gradient(135deg,#059669,#10B981);color:#fff;font-weight:800;font-size:.95rem;border:1.5px solid #34D399;box-shadow:0 0 14px rgba(16,185,129,.35)">📍 Detectar Tienda Aquí (GPS)</button>
+          <div id="infoGpsPos" style="font-size:.75rem;color:#38BDF8;margin-top:6px;font-weight:700"></div>
+          <div id="alertaDupPos" style="display:none;margin-top:8px;padding:10px 12px;border-radius:12px;background:#0F2137;border:1.5px solid #38BDF8"></div>
           <input type="hidden" id="codCliPos"><input type="hidden" id="gpsCliPos">
         </div>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-          <div><label>Dirección / Colonia (Auto GPS)</label><input id="ubiCliPos" placeholder="Detecta calle/colonia por GPS"></div>
-          <div><label>Seña / Color Fachada *</label><input id="senaCliPos" placeholder="Ej. Pared verde, frente a campo"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div><label>Dirección / Colonia (Auto GPS)</label><input id="ubiCliPos" placeholder="Detecta calle/colonia por GPS" readonly style="background:#0F172A;color:#94A3B8"></div>
+          <div><label>Seña / Color Fachada *</label><input id="senaCliPos" placeholder="Ej. Pared verde, frente a iglesia"></div>
         </div>
+        <div id="boxAsig" class="hide"><label>Asignar Vendedor</label><select id="vAsig"><option value="ESTUARDO">ESTUARDO</option><option value="JORGE">JORGE</option><option value="LUIS">LUIS</option></select></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div><label>Comprobante</label><select id="tDocPed" onchange="toggleNit()"><option value="TICKET">Ticket (CF)</option><option value="FACTURA">Factura con NIT</option></select></div>
+          <div><label>No. Correlativo</label><input id="numPed" placeholder="Ej. 18090" style="font-weight:700;color:#10B981"></div>
+        </div>
+        <div id="boxNit" class="hide"><label>NIT Cliente *</label><input id="nitPed" placeholder="Ej. 1234567-8"></div>
+
         <div>
           <label>Fecha y Día de Entrega * (+3 días)</label>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center">
