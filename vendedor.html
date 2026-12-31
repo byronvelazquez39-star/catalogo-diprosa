@@ -3257,39 +3257,67 @@ const bQ2 = leerBruto(q("pQuincena2"));
       const gpsStr = lat + "," + lng;
       document.getElementById("gpsCliPos").value = gpsStr;
 
-      let mejor = null;
-      let distMin = 999999;
+            let cercanas = [];
       _clientesGps.forEach(c => {
         const pt = parseGps(c.gps || c.GPS || "");
         if (!pt) return;
         const d = haversineMetros(lat, lng, pt.lat, pt.lng);
-        if (d < distMin) { distMin = d; mejor = c; }
+        if (d <= 12) cercanas.push({ cli: c, dist: d });
       });
+      cercanas.sort((a, b) => a.dist - b.dist);
 
       btn.disabled = false;
       btn.textContent = "📍 Detectar Tienda Aquí (GPS)";
 
-      if (mejor && distMin <= 25) {
-        const cod = mejor.codigo || mejor.Codigo || "";
-        const nom = mejor.nombre || mejor.Nombre || "";
-        const ubi = mejor.ubicacion || mejor.Ubicacion || "";
-        const nit = mejor.nit || mejor.NIT || "CF";
+      window.seleccionarTiendaGps = function(codSel) {
+        const encontrado = _clientesGps.find(x => (x.codigo || x.Codigo || "") === codSel);
+        if (!encontrado) return;
+        const cod = encontrado.codigo || encontrado.Codigo || "";
+        const nom = encontrado.nombre || encontrado.Nombre || "";
+        const ubi = encontrado.ubicacion || encontrado.Ubicacion || "";
+        const nit = encontrado.nit || encontrado.NIT || "CF";
+        const partesUbi = ubi.split("|");
+        const dirSolo = (partesUbi[0] || "").trim();
+        const senaSolo = (partesUbi[1] || "").replace(/^Seña:\s*/i, "").trim();
+
         document.getElementById("codCliPos").value = cod;
         const inpCli = document.getElementById("nCli");
         if (inpCli) inpCli.value = cod ? (cod + " · " + nom) : nom;
         const inpUbi = document.getElementById("ubiCliPos");
-        if (inpUbi) inpUbi.value = ubi.split("|")[0].trim();
+        if (inpUbi) inpUbi.value = dirSolo;
+        const inpSena = document.getElementById("senaCliPos");
+        if (inpSena) inpSena.value = senaSolo;
         const inpDir = document.getElementById("rCli") || document.getElementById("dirPed");
-        if (inpDir && !inpDir.value) inpDir.value = ubi;
+        if (inpDir) inpDir.value = ubi;
         const inpNit = document.getElementById("nitPed");
         if (inpNit && nit && nit !== "CF") {
           inpNit.value = nit;
           const selDoc = document.getElementById("tDocPed");
           if (selDoc) { selDoc.value = "FACTURA"; selDoc.dispatchEvent(new Event("change")); }
         }
-        info.innerHTML = "✅ Tienda reconocida a " + Math.round(distMin) + "m: <strong>" + cod + " — " + nom + "</strong> (" + gpsStr + " · ±" + acc + "m)" +
-          ' <button type="button" onclick="forzarNuevaTiendaGps()" style="margin-top:6px;display:inline-block;padding:5px 10px;border-radius:8px;border:1px solid #f59e0b;background:rgba(245,158,11,.15);color:#fbbf24;font-weight:700;font-size:.75rem;cursor:pointer">➕ Es otra tienda (Nueva)</button>';
+        info.innerHTML = "✅ Seleccionada: <strong>" + cod + " — " + nom + "</strong>" +
+          (senaSolo ? ("<br><span style='color:#fde047;font-weight:700'>🏠 " + senaSolo + "</span>") : "") +
+          '<br><button type="button" onclick="forzarNuevaTiendaGps()" style="margin-top:6px;padding:5px 10px;border-radius:8px;border:1px solid #f59e0b;background:rgba(245,158,11,.15);color:#fbbf24;font-weight:700;font-size:.75rem;cursor:pointer">➕ Es otra tienda (Nueva)</button>';
         verificarPedidoDuplicado(cod, nom);
+      };
+
+      if (cercanas.length === 1) {
+        seleccionarTiendaGps(cercanas[0].cli.codigo || cercanas[0].cli.Codigo || "");
+      } else if (cercanas.length > 1) {
+        let htmlOpts = "<div style='font-weight:800;color:#fde047;margin-bottom:6px'>👀 Hay " + cercanas.length + " tiendas pegadas aquí. Elige por su fachada:</div>";
+        cercanas.forEach(item => {
+          const c = item.cli;
+          const cod = c.codigo || c.Codigo || "";
+          const nom = c.nombre || c.Nombre || "";
+          const ubi = c.ubicacion || c.Ubicacion || "";
+          const senaTxt = (ubi.split("|")[1] || ubi).replace(/^Seña:\s*/i, "").trim();
+          htmlOpts += '<button type="button" onclick="seleccionarTiendaGps(\'' + cod.replace(/'/g, "") + '\')" style="display:block;width:100%;text-align:left;margin-bottom:6px;padding:8px 10px;border-radius:9px;border:1px solid #38bdf8;background:#0f172a;color:#fff;cursor:pointer">' +
+            '<div style="color:#fde047;font-weight:800;font-size:.82rem">🏠 ' + (senaTxt || "Sin seña registrada") + '</div>' +
+            '<div style="color:#cbd5e1;font-size:.74rem">' + cod + ' · ' + nom + ' (' + Math.round(item.dist) + 'm)</div>' +
+          '</button>';
+        });
+        htmlOpts += '<button type="button" onclick="forzarNuevaTiendaGps()" style="display:block;width:100%;padding:7px 10px;border-radius:9px;border:1px solid #f59e0b;background:rgba(245,158,11,.15);color:#fbbf24;font-weight:800;font-size:.78rem;cursor:pointer">➕ No coincide ninguna (Tienda nueva aquí)</button>';
+        info.innerHTML = htmlOpts;
       } else {
         info.innerHTML = "🛰️ Punto nuevo (" + gpsStr + "). Buscando calle y colonia...";
         const dirAuto = await detectarDireccionMapa(lat, lng);
@@ -3299,6 +3327,7 @@ const bQ2 = leerBruto(q("pQuincena2"));
         abrirModalNuevaTiendaGps(gpsStr, dirAuto);
       }
     };
+
 
     window.forzarNuevaTiendaGps = async function() {
       const gpsStr = document.getElementById("gpsCliPos")?.value || "";
