@@ -3792,8 +3792,8 @@ const bQ2 = leerBruto(q("pQuincena2"));
         map[tk].items.push({ codP, cant, prod, pu, sub });
         map[tk].total += sub;
       });
-      const vAct = (typeof VEND !== "undefined" && VEND) ? VEND.toUpperCase() : "";
-      _listaFactoa = Object.values(map).filter(x => !vAct || vAct === "ESTUARDO" || x.vend === vAct).reverse();
+            _listaFactoa = Object.values(map).reverse();
+
       window._renderFactoa();
     } catch (e) {}
   }
