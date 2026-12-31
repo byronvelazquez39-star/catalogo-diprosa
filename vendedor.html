@@ -105,7 +105,7 @@
     <div class="nav-group">Operación en Ruta</div>
                     <button class="nav-item" type="button" onclick="verTab('ped');document.getElementById('overlay').click()"><span>📊 Avance y Punto de Venta</span><span>›</span></button>
         <button class="nav-item" type="button" onclick="verTab('tick');document.getElementById('overlay').click()"><span>🧾 Historial de Tickets</span><span>›</span></button>
-        <button class="nav-item" type="button" onclick="compartir15();document.getElementById('overlay').click()"><span>📲 Compartir Catálogo 15m</span><span>›</span></button>
+        
         <button class="nav-item" type="button" onclick="verTab('cli');document.getElementById('overlay').click()"><span>👥 Clientes (Crear / Lista)</span><span>›</span></button>
                 <button id="navDes" class="nav-item" type="button" onclick="verTab('des');document.getElementById('overlay').click()"><span>🔍 Ver Descuentos / Préstamos</span><span>›</span></button>
         <button id="navCob" class="nav-item" type="button" onclick="verTab('cob');document.getElementById('overlay').click()"><span>💳 Cobros / Abonos (4 Pagos)</span><span>›</span></button>
@@ -222,7 +222,8 @@
       <div style="background:linear-gradient(135deg,#F97316,#EA580C);border-radius:16px;padding:18px;color:#fff;margin-bottom:12px;box-shadow:0 8px 20px rgba(249,115,22,.25)">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
           <span style="font-size:.82rem;font-weight:600;opacity:.92">Vendido este mes (Consolidado)</span>
-          <select id="fCanalMes" onchange="actualizarResumenCanales()" style="background:rgba(11,19,32,.35);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:4px 10px;font-size:.75rem;width:auto">
+                <select id="fCanalMes" style="display:none">
+
             <option value="ALL" style="color:#000">Consolidado</option>
             <option value="WA" style="color:#000">WhatsApp 15m</option>
             <option value="DIR" style="color:#000">Venta Directa</option>
@@ -231,8 +232,7 @@
         <div id="kVenta" style="font-size:2rem;font-weight:900;letter-spacing:-0.5px;margin-bottom:6px">Q0.00</div>
         <div id="kpiCanalDetalle" style="font-size:.8rem;font-weight:600;opacity:.95">↗ Cargando avance hacia meta Q81,000.00...</div>
         <div style="display:flex;gap:12px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.2);font-size:.74rem">
-          <span>💬 WA 15m: <strong id="kpiWaMes">Q0.00</strong></span>
-                    <span>🤝 Ruta: <strong id="kpiDirMes">Q0.00</strong></span>
+          
           <span>Déficit: <strong id="kDef" style="color:#fff">Q81,000.00</strong></span>
         </div>
       </div>
@@ -336,15 +336,13 @@
       </div>
 
 
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px">
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">
+
         <button class="sec" type="button" onclick="verTab('tick')" style="padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.78rem">
           <span style="font-size:1.2rem">🧾</span>
           <span>Tickets</span>
         </button>
-        <button class="wa" type="button" onclick="compartir15()" style="padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.78rem">
-          <span style="font-size:1.2rem">📲</span>
-          <span>Catálogo 15m</span>
-        </button>
+        
         <button class="sec" type="button" onclick="location.href='reportes.html'" style="padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.78rem">
           <span style="font-size:1.2rem">📊</span>
           <span>Reportes</span>
