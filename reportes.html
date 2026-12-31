@@ -85,6 +85,8 @@
 
         <div><button class="pri" style="width:100%" onclick="cargar()">🔄 Actualizar</button></div>
         <div><button class="xls" style="width:100%" onclick="bajarExcel()">📥 Descargar Excel</button></div>
+                <div><button type="button" onclick="bajarRutaUnificada()" style="width:100%;background:linear-gradient(135deg,#0284c7,#0369a1);color:#fff">🚚 Ruta Unificada (Piloto + Bodega)</button></div>
+
       </div>
     </div>
     <div class="kpis">
@@ -108,7 +110,8 @@
   <script>
     const p0 = "https://script.";
     const p1 = "google" + ".com/macros/s/";
-    const p2 = "AKfycbzyFtmQNokagUxvcc-ouIwNHhp1NyBBh1rQ5dt7VdZuqsd2ZKEpQcIGF1R3vsOVSNWR";
+        const p2 = "AKfycbxIEpkiAj2Ofl9VULf9TiHmmxkHC3NVIXdSOtsPb742Ze2ScZH4eR-FupHyeIcxvwSa";
+
 
     const API = p0 + p1 + p2 + "/exec";
     const METAS = ["CRISTIAN", "ELEAZAR", "ESTUARDO", "JORGE", "JOSE"];
@@ -164,6 +167,8 @@
             producto: String(r[7] || ""), precio: Number(r[8]) || 0, subtotal: Number(r[9]) || 0,
             totalPed: Number(r[10]) || 0, tipoDoc: String(r[11] || "TICKET").toUpperCase(),
             nit: String(r[12] || "CF"), noTicket: (ntk && ntk !== cod) ? ntk : ""
+                      , codCli: String(r[14] || "").trim(), ubiSena: String(r[15] || "").trim(), fecEnt: String(r[16] || "").trim(), gps: String(r[17] || "").trim()
+
           };
         });
 
@@ -352,6 +357,34 @@
       XLSX.utils.book_append_sheet(wb, ws, "Reportes DIPROSA");
       XLSX.writeFile(wb, `Reporte_DIPROSA_${q("fVend").value||"TODOS"}_${q("fIni").value}.xlsx`);
     }
+        function bajarRutaUnificada() {
+      if (!filtradas.length) { alert("No hay pedidos en el filtro seleccionado."); return; }
+      const tiendas = {}, bodega = {};
+      filtradas.forEach(x => {
+        const llave = x.codCli || (x.cliente + "|" + x.referencia).toUpperCase();
+        if (!tiendas[llave]) tiendas[llave] = { cod: x.codCli || "S/C", cli: x.cliente, dir: x.ubiSena || x.referencia, fecEnt: x.fecEnt || x.fecha, gps: x.gps, vends: new Set(), items: [], tot: 0 };
+        tiendas[llave].vends.add(x.vendedor);
+        tiendas[llave].items.push(`${x.cantidad}x ${x.producto}`);
+        tiendas[llave].tot += x.subtotal;
+        if (!tiendas[llave].gps && x.gps) tiendas[llave].gps = x.gps;
+        const kProd = (x.codigo ? `[${x.codigo}] ` : "") + x.producto;
+        bodega[kProd] = (bodega[kProd] || 0) + (Number(x.cantidad) || 0);
+      });
+      const filasRuta = Object.values(tiendas).map((t, i) => ({
+        "Parada": i + 1, "Código": t.cod, "Tienda / Cliente": t.cli, "Dirección y Seña Fachada": t.dir,
+        "Fecha Entrega": t.fecEnt, "Vendedor(es)": [...t.vends].join(" + "),
+        "Pedido Consolidado": t.items.join(" | "), "Total Cobrar (Q)": Number(t.tot.toFixed(2)),
+        "GPS": t.gps, "Link Google Maps": t.gps ? ("https://" + "maps.google" + ".com/?q=" + t.gps.replace(/\s+/g, "")) : ""
+      }));
+      const filasBodega = Object.entries(bodega).sort((a, b) => a[0].localeCompare(b[0])).map(([prod, cant]) => ({
+        "Producto": prod, "Total Unidades / Cajas a Cargar": cant
+      }));
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(filasRuta), "Ruta Pilotos y GPS");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(filasBodega), "Carga Bodega");
+      XLSX.writeFile(wb, `Ruta_Unificada_DIPROSA_${q("fIni").value}_a_${q("fFin").value}.xlsx`);
+    }
+
   </script>
 </body>
 </html>
