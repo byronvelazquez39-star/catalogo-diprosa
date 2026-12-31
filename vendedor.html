@@ -3310,7 +3310,8 @@ const bQ2 = leerBruto(q("pQuincena2"));
           const nom = c.nombre || c.Nombre || "";
           const ubi = c.ubicacion || c.Ubicacion || "";
           const senaTxt = (ubi.split("|")[1] || ubi).replace(/^Seña:\s*/i, "").trim();
-          htmlOpts += '<button type="button" onclick="seleccionarTiendaGps(\'' + cod.replace(/'/g, "") + '\')" style="display:block;width:100%;text-align:left;margin-bottom:6px;padding:8px 10px;border-radius:9px;border:1px solid #38bdf8;background:#0f172a;color:#fff;cursor:pointer">' +
+                htmlOpts += '<button type="button" data-cod="' + cod + '" onclick="seleccionarTiendaGps(this.dataset.cod)" style="display:block;width:100%;text-align:left;background:#1e293b;color:#fff;border:1px solid #f59e0b;border-radius:8px;padding:8px 10px;margin-top:6px;cursor:pointer;">' +
+
             '<div style="color:#fde047;font-weight:800;font-size:.82rem">🏠 ' + (senaTxt || "Sin seña registrada") + '</div>' +
             '<div style="color:#cbd5e1;font-size:.74rem">' + cod + ' · ' + nom + ' (' + Math.round(item.dist) + 'm)</div>' +
           '</button>';
