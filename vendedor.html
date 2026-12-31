@@ -3727,6 +3727,189 @@ const bQ2 = leerBruto(q("pQuincena2"));
   else _iniciarPosExtra();
 
 })();
+          /* === VISOR ESTILO FACTOA (LISTADO + TIQUETE 80MM / CARTA + COMPARTIR PNG) === */
+(function(){
+  const API_F = "https://" + "script.google" + ".com/macros/s/AKfycbxIEpkiAj2Ofl9VULf9TiHmmxkHC3NVIXdSOtsPb742Ze2ScZH4eR-FupHyeIcxvwSa/exec";
+  if (!window.html2canvas) {
+    const sc = document.createElement("script");
+    sc.src = "https://" + "cdn.jsd" + "elivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js";
+    document.head.appendChild(sc);
+  }
+  let _listaFactoa = [], _filtroF = "ALL", _selF = null, _modoVistaF = "TICKET";
+
+  function numALetrasQ(n) {
+    const ent = Math.floor(Number(n) || 0);
+    const cts = Math.round(((Number(n) || 0) - ent) * 100);
+    return `SON: ${ent.toLocaleString("es-GT")} QUETZALES CON ${String(cts).padStart(2, "0")}/100`;
+  }
+
+  async function cargarTicketsFactoa() {
+    const sec = document.getElementById("sTick");
+    if (!sec) return;
+    if (!document.getElementById("uiFactoaWrap")) {
+      sec.innerHTML = `
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+          <button type="button" onclick="verTab('ini')" style="background:none;border:none;color:#fff;font-size:1.3rem;padding:4px 8px">←</button>
+          <strong style="font-size:1.1rem;color:#F8FAFC">Listado de Tiquetes</strong>
+        </div>
+        <div style="position:relative;margin-bottom:10px">
+          <input id="qFactoa" placeholder="🔍 # Doc / Receptor / Fecha" oninput="window._renderFactoa()" style="background:#131E30;border:1px solid #334155;border-radius:12px;padding:11px 34px 11px 12px;color:#fff;font-size:.88rem">
+          <button type="button" onclick="document.getElementById('qFactoa').value='';window._renderFactoa()" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:#94A3B8;font-size:1rem">✕</button>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:14px">
+          <button type="button" class="fPill on" onclick="window._setFiltroF('ALL',this)" style="padding:7px 14px;border-radius:20px;border:1px solid #38BDF8;background:#1E293B;color:#fff;font-size:.8rem">≡ Todos ▾</button>
+          <button type="button" class="fPill" onclick="window._setFiltroF('TICKET',this)" style="padding:7px 14px;border-radius:20px;border:1px solid #334155;background:#0F172A;color:#94A3B8;font-size:.8rem">🧾 Tiquetes</button>
+          <button type="button" class="fPill" onclick="window._setFiltroF('FACTURA',this)" style="padding:7px 14px;border-radius:20px;border:1px solid #334155;background:#0F172A;color:#94A3B8;font-size:.8rem">📄 Facturas</button>
+        </div>
+        <div id="uiFactoaWrap" style="display:flex;flex-direction:column;gap:10px;padding-bottom:30px">
+          <div style="color:#94A3B8;text-align:center;padding:20px">Cargando comprobantes...</div>
+        </div>
+        <div id="bsFactoaBg" onclick="if(event.target===this)this.style.display='none'" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:200;align-items:flex-end">
+          <div id="bsFactoaCard" style="width:100%;max-width:520px;margin:0 auto;background:#131E30;border-top-left-radius:22px;border-top-right-radius:22px;padding:20px 18px 26px;border-top:1px solid #334155;color:#fff"></div>
+        </div>
+        <div id="visFactoaModal" style="display:none;position:fixed;inset:0;background:#0B1320;z-index:250;overflow-y:auto"></div>
+      `;
+    }
+    try {
+      const r = await fetch(`${API_F}?modo=reporte&ts=${Date.now()}`);
+      const d = await r.json();
+      const rows = d.pedidos || d.rows || [];
+      const map = {};
+      rows.forEach((rw, idx) => {
+        if (idx === 0 && String(rw[0]).toLowerCase().includes("fecha")) return;
+        const fec = String(rw[0] || "").trim(), hora = String(rw[1] || "").trim();
+        const vend = String(rw[2] || "").trim().toUpperCase(), cli = String(rw[3] || "").trim();
+        const ref = String(rw[4] || "").trim(), codP = String(rw[5] || "").trim();
+        const cant = Number(rw[6]) || 1, prod = String(rw[7] || "").trim();
+        const pu = Number(rw[8]) || 0, sub = Number(rw[9]) || (cant * pu);
+        const doc = String(rw[11] || "TICKET").trim().toUpperCase();
+        const nit = String(rw[12] || "CF").trim();
+        const tk = String(rw[13] || "").trim() || `${fec}_${cli}`;
+        const codC = String(rw[14] || "").trim(), ubiS = String(rw[15] || "").trim();
+        if (!map[tk]) map[tk] = { tk, fec, hora, vend, cli, ref, doc, nit, codC, ubiS, items: [], total: 0 };
+        map[tk].items.push({ codP, cant, prod, pu, sub });
+        map[tk].total += sub;
+      });
+      const vAct = (typeof VEND !== "undefined" && VEND) ? VEND.toUpperCase() : "";
+      _listaFactoa = Object.values(map).filter(x => !vAct || vAct === "ESTUARDO" || x.vend === vAct).reverse();
+      window._renderFactoa();
+    } catch (e) {}
+  }
+
+  window._setFiltroF = function(f, btn) {
+    _filtroF = f;
+    document.querySelectorAll(".fPill").forEach(b => { b.style.borderColor = "#334155"; b.style.color = "#94A3B8"; });
+    if (btn) { btn.style.borderColor = "#38BDF8"; btn.style.color = "#fff"; }
+    window._renderFactoa();
+  };
+
+  window._renderFactoa = function() {
+    const wrap = document.getElementById("uiFactoaWrap");
+    if (!wrap) return;
+    const qTxt = (document.getElementById("qFactoa")?.value || "").toLowerCase().trim();
+    const filtrados = _listaFactoa.filter(t => {
+      if (_filtroF !== "ALL" && !t.doc.includes(_filtroF)) return false;
+      if (qTxt && !`${t.tk} ${t.cli} ${t.fec} ${t.vend} ${t.nit}`.toLowerCase().includes(qTxt)) return false;
+      return true;
+    });
+    if (!filtrados.length) { wrap.innerHTML = `<div style="color:#94A3B8;text-align:center;padding:24px">Sin comprobantes encontrados</div>`; return; }
+    const dHoy = new Date(), hoyStr = `${String(dHoy.getDate()).padStart(2,"0")}/${String(dHoy.getMonth()+1).padStart(2,"0")}/${dHoy.getFullYear()}`;
+    let html = "", ultGrp = "";
+    filtrados.forEach(t => {
+      const grp = (t.fec === hoyStr) ? "Hoy" : t.fec;
+      if (grp !== ultGrp) { html += `<div style="font-size:.82rem;font-weight:700;color:#94A3B8;margin:6px 2px 2px">${grp}</div>`; ultGrp = grp; }
+      const colorBorde = t.doc.includes("FACTURA") ? "#38BDF8" : "#F97316";
+      const labelDoc = t.doc.includes("FACTURA") ? "Factura" : "Tiquete";
+      html += `
+        <div onclick="window._abrirSheetFactoa('${t.tk}')" style="background:#131E30;border:1px solid #1E293B;border-left:4px solid ${colorBorde};border-radius:14px;padding:14px 15px;cursor:pointer">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <strong style="font-size:.94rem;color:#F8FAFC;text-transform:uppercase">${t.cli}</strong>
+            <strong style="font-size:.96rem;color:#fff;white-space:nowrap">Q. ${t.total.toFixed(2)}</strong>
+          </div>
+          <div style="font-size:.78rem;color:#94A3B8;margin-top:5px">${labelDoc} # ${t.tk} · <span style="color:#CBD5E1">${t.vend}</span></div>
+        </div>`;
+    });
+    wrap.innerHTML = html;
+  };
+
+  window._abrirSheetFactoa = function(tkId) {
+    _selF = _listaFactoa.find(x => String(x.tk) === String(tkId));
+    if (!_selF) return;
+    const isFac = _selF.doc.includes("FACTURA");
+    const box = document.getElementById("bsFactoaCard");
+    box.innerHTML = `
+      <div style="width:40px;height:4px;background:#475569;border-radius:4px;margin:0 auto 14px"></div>
+      <div style="font-size:1.15rem;font-weight:900">${isFac ? "Factura" : "Tiquete"} # ${_selF.tk}</div>
+      <div style="font-size:.86rem;color:#CBD5E1;margin:4px 0 12px;text-transform:uppercase">${_selF.cli} ${isFac ? `· NIT: ${_selF.nit}` : ""}</div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px">
+        <span style="font-size:1.65rem;font-weight:900;color:#fff">Q. ${_selF.total.toFixed(2)}</span>
+        <span style="font-size:.85rem;color:#94A3B8">${_selF.fec}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px">
+        <button type="button" onclick="window._abrirVisorFactoa('TICKET')" style="background:#1E293B;border:1px solid #334155;border-radius:14px;padding:12px 4px;color:#fff;display:flex;flex-direction:column;align-items:center;gap:6px">
+          <span style="font-size:1.25rem">🧾</span><span style="font-size:.74rem">Ver</span>
+        </button>
+        <button type="button" onclick="window._enviarWaFactoa()" style="background:#14362B;border:1px solid #16A34A;border-radius:14px;padding:12px 4px;color:#4ADE80;display:flex;flex-direction:column;align-items:center;gap:6px">
+          <span style="font-size:1.25rem">💬</span><span style="font-size:.74rem">WhatsApp</span>
+        </button>
+        <button type="button" onclick="window._abrirVisorFactoa('CARTA')" style="background:#3B1D26;border:1px solid #EF4444;border-radius:14px;padding:12px 4px;color:#FCA5A5;display:flex;flex-direction:column;align-items:center;gap:6px">
+          <span style="font-size:1.25rem">📄</span><span style="font-size:.74rem">PDF / Carta</span>
+        </button>
+        <button type="button" onclick="window._enviarCorreoFactoa()" style="background:#3B2818;border:1px solid #F97316;border-radius:14px;padding:12px 4px;color:#FDBA74;display:flex;flex-direction:column;align-items:center;gap:6px">
+          <span style="font-size:1.25rem">✉️</span><span style="font-size:.74rem">Correo</span>
+        </button>
+      </div>
+      <button type="button" onclick="window._reutilizarFactoa()" style="width:100%;background:#1E293B;border:1px solid #334155;border-radius:12px;padding:12px;color:#E2E8F0;display:flex;align-items:center;gap:10px;font-size:.88rem">
+        <span>🔄</span><span>Reutilizar ${isFac ? "Factura" : "Tiquete"} en POS</span>
+      </button>
+    `;
+    document.getElementById("bsFactoaBg").style.display = "flex";
+  };
+
+  window._abrirVisorFactoa = function(modo) {
+    _modoVistaF = modo || "TICKET";
+    document.getElementById("bsFactoaBg").style.display = "none";
+    const m = document.getElementById("visFactoaModal");
+    const numPad = String(_selF.tk).padStart(7, "0");
+    const isFac = _selF.doc.includes("FACTURA");
+    const titDoc = isFac ? "FACTURA ELECTRÓNICA" : "TIQUETE";
+    const filasItemsT = _selF.items.map(it => `<div style="margin-bottom:6px;border-bottom:1px dashed #cbd5e1;padding-bottom:4px"><div style="display:flex;justify-content:space-between;font-weight:700"><span style="max-width:74%">${it.prod}</span><span>${it.sub.toFixed(2)}</span></div><div style="font-size:11px;color:#334155">${it.cant}.00 x Q ${it.pu.toFixed(2)} | IVA 0.00</div></div>`).join("");
+    const filasItemsC = _selF.items.map((it, i) => `<tr><td style="border:1px solid #94a3b8;padding:4px">${i+1}</td><td style="border:1px solid #94a3b8;padding:4px;text-align:center">${it.cant}</td><td style="border:1px solid #94a3b8;padding:4px">${it.prod}</td><td style="border:1px solid #94a3b8;padding:4px;text-align:center">B</td><td style="border:1px solid #94a3b8;padding:4px;text-align:right">Q ${it.pu.toFixed(2)}</td><td style="border:1px solid #94a3b8;padding:4px;text-align:right">Q ${it.sub.toFixed(2)}</td></tr>`).join("");
+    const cuerpoTicket = `<div id="docCapturaFactoa" style="max-width:360px;margin:14px auto;background:#fff;color:#000;padding:18px 14px;font-family:Arial,sans-serif;font-size:12px;line-height:1.35"><div style="text-align:center;font-weight:900;font-size:14px">DISTRIBUIDORA DIPROSITRIX</div><div style="text-align:center;font-weight:700">DIPROSA Distribuidora de Productos</div><div style="text-align:center">NIT: 11220181-4</div><div style="text-align:center;font-size:11px">SECTOR 1 0-68 COMUNIDAD DE ZET PROYECTO LOS ENCINOS, SAN JUAN SACATEPEQUEZ, GUATEMALA</div><div style="text-align:center">Tel: 4569 5192 Correo: byronvelazquez39@gmail.com</div><div style="text-align:center;font-size:11px;margin-bottom:8px">Cod. Establecimiento: 1</div><div style="border-top:1px solid #000;border-bottom:1px solid #000;padding:6px 0;text-align:center;margin-bottom:8px"><div style="font-weight:900;font-size:14px">${titDoc}</div><div style="font-weight:900;font-size:14px"># ${numPad}</div><div style="font-size:11px">Pequeño Contribuyente</div></div><div><strong>Fecha Emisión:</strong> ${_selF.fec} ${_selF.hora}</div><div><strong>Vendedor:</strong> ${_selF.vend} | <strong>Pago:</strong> Contado</div><div style="border-top:1px solid #000;margin:6px 0;padding-top:6px"><div><strong>Receptor:</strong> ${_selF.cli}</div><div><strong>NIT:</strong> ${_selF.nit || "CF"}</div><div><strong>Dirección:</strong> ${_selF.ubiS || _selF.ref || "."}</div></div><div style="display:flex;justify-content:space-between;font-weight:900;border-top:1px solid #000;border-bottom:1px solid #000;padding:4px 0;margin:6px 0"><span>Detalle</span><span>Total</span></div>${filasItemsT}<div style="display:flex;justify-content:space-between;font-weight:900;font-size:15px;border-top:1px solid #000;padding-top:6px;margin-top:6px"><span>Total a Pagar:</span><span>Q ${_selF.total.toFixed(2)}</span></div><div style="margin-top:6px;font-size:11px"><strong>Detalle:</strong> ${_selF.ref || ""}</div><div style="margin-top:4px;font-size:10px">${numALetrasQ(_selF.total)}</div><div style="text-align:center;font-size:10px;margin-top:10px;border-top:1px dashed #64748b;padding-top:6px">Datos Certificador: MEGAPRINT NIT: 50510231<br>Representación Impresa por FACTIX · DIPROSA</div></div>`;
+    const cuerpoCarta = `<div id="docCapturaFactoa" style="max-width:680px;margin:14px auto;background:#fff;color:#000;padding:18px;font-family:Arial,sans-serif;font-size:11px"><div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f172a;padding-bottom:10px;margin-bottom:10px"><div><div style="font-size:18px;font-weight:900;color:#e11d48">DIPROSA</div><div style="font-size:10px;color:#475569">DISTRIBUIDORA DE PRODUCTOS</div></div><div style="text-align:right"><div style="font-weight:900;font-size:13px">${titDoc} # ${numPad}</div><div>Fecha de Emisión: ${_selF.fec} ${_selF.hora}</div><div>Pequeño Contribuyente · Moneda: Quetzal</div></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;border:1px solid #94a3b8;padding:8px;margin-bottom:10px;font-size:10.5px"><div><strong>Emisor: DISTRIBUIDORA DIPROSITRIX</strong><br>NIT: 11220181-4 · Tel: 4569 5192<br>SECTOR 1 0-68 COMUNIDAD DE ZET PROYECTO LOS ENCINOS, SAN JUAN SACATEPEQUEZ, GUATEMALA</div><div><strong>Receptor: ${_selF.cli}</strong><br>NIT: ${_selF.nit || "CF"} · Vendedor: ${_selF.vend}<br>Dirección: ${_selF.ubiS || _selF.ref || "."}</div></div><table style="width:100%;border-collapse:collapse;font-size:10.5px;margin-bottom:10px"><thead><tr style="background:#0f172a;color:#fff"><th style="padding:5px">#</th><th style="padding:5px">Cant</th><th style="padding:5px;text-align:left">Detalle</th><th style="padding:5px">B/S</th><th style="padding:5px;text-align:right">P.Unit</th><th style="padding:5px;text-align:right">Total</th></tr></thead><tbody>${filasItemsC}</tbody></table><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div style="font-size:10px"><strong>Detalles:</strong> ${_selF.ref || ""}<br>${numALetrasQ(_selF.total)}<br>Datos Certificador: MEGAPRINT NIT: 50510231</div><table style="border-collapse:collapse;min-width:190px;font-size:11px"><tr><td style="border:1px solid #94a3b8;padding:4px"><strong>Total Venta:</strong></td><td style="border:1px solid #94a3b8;padding:4px;text-align:right">Q ${_selF.total.toFixed(2)}</td></tr><tr style="background:#f1f5f9"><td style="border:1px solid #94a3b8;padding:4px"><strong>Total a Pagar:</strong></td><td style="border:1px solid #94a3b8;padding:4px;text-align:right"><strong>Q ${_selF.total.toFixed(2)}</strong></td></tr></table></div></div>`;
+    m.innerHTML = `<div style="position:sticky;top:0;background:#131E30;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155;z-index:10"><div style="display:flex;align-items:center;gap:10px"><button type="button" onclick="document.getElementById('visFactoaModal').style.display='none'" style="background:none;border:none;color:#fff;font-size:1.3rem">←</button><strong style="color:#fff">Tiquete # ${numPad}</strong></div><div style="display:flex;gap:6px"><button type="button" onclick="window._abrirVisorFactoa('TICKET')" style="padding:6px 10px;border-radius:8px;font-size:.75rem;background:${_modoVistaF==="TICKET"?"#F97316":"#1E293B"};color:#fff">🧾 80mm</button><button type="button" onclick="window._abrirVisorFactoa('CARTA')" style="padding:6px 10px;border-radius:8px;font-size:.75rem;background:${_modoVistaF==="CARTA"?"#F97316":"#1E293B"};color:#fff">📄 Carta</button></div></div><div style="padding:8px 10px 90px">${_modoVistaF === "CARTA" ? cuerpoCarta : cuerpoTicket}</div><button type="button" id="btnSharePngF" onclick="window._compartirImagenFactoa()" style="position:fixed;right:18px;bottom:22px;width:58px;height:58px;border-radius:50%;background:#F97316;color:#fff;border:none;box-shadow:0 6px 18px rgba(249,115,22,.45);font-size:1.4rem;display:flex;align-items:center;justify-content:center;z-index:260">📤</button>`;
+    m.style.display = "block";
+  };
+  window._compartirImagenFactoa = async function() {
+    const el = document.getElementById("docCapturaFactoa"), btn = document.getElementById("btnSharePngF");
+    if (!el || !window.html2canvas) { alert("Preparando imagen, intenta en 2 segundos."); return; }
+    btn.textContent = "⏳";
+    try {
+      const canvas = await html2canvas(el, { scale: 2, backgroundColor: "#ffffff" });
+      canvas.toBlob(async (blob) => {
+        const file = new File([blob], `Comprobante_${_selF.tk}_DIPROSA.png`, { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: `Comprobante #${_selF.tk}`, text: `Comprobante DIPROSA - ${_selF.cli}` });
+        else { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); }
+        btn.textContent = "📤";
+      }, "image/png");
+    } catch (e) { btn.textContent = "📤"; }
+  };
+  window._textoComprobanteF = function() {
+    const det = _selF.items.map(i => `• ${i.cant}x ${i.prod} = Q${i.sub.toFixed(2)}`).join("\n");
+    return `*DISTRIBUIDORA DIPROSITRIX / DIPROSA*\n${_selF.doc} #${_selF.tk}\nCliente: ${_selF.cli} (NIT: ${_selF.nit})\nFecha: ${_selF.fec} ${_selF.hora}\n\n${det}\n\n*TOTAL: Q${_selF.total.toFixed(2)}*`;
+  };
+  window._enviarWaFactoa = function() { window.open("https://" + "wa.me/?text=" + encodeURIComponent(window._textoComprobanteF()), "_blank"); };
+  window._enviarCorreoFactoa = function() { location.href = `mailto:?subject=${encodeURIComponent("Comprobante DIPROSA #" + _selF.tk)}&body=${encodeURIComponent(window._textoComprobanteF())}`; };
+  window._reutilizarFactoa = function() {
+    document.getElementById("bsFactoaBg").style.display = "none";
+    if (typeof verTab === "function") verTab("ped");
+    const nCli = document.getElementById("nCli"); if (nCli) nCli.value = _selF.cli;
+    alert(`Cliente "${_selF.cli}" cargado. Agrega los productos en el POS.`);
+  };
+  const _origVerTab = window.verTab;
+  window.verTab = function(t) { if (typeof _origVerTab === "function") _origVerTab(t); if (t === "tick") cargarTicketsFactoa(); };
+})();
+
 </script>
 
 </body>
