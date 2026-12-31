@@ -3581,26 +3581,13 @@ const bQ2 = leerBruto(q("pQuincena2"));
     a.click();
   };
 
-  function inyectarBotonRutaCentral() {
-    if (document.getElementById("btnRutaUnifExcel")) return;
-    const todosBtns = Array.from(document.querySelectorAll("button"));
-    const refBtn = todosBtns.find(b => /Excel|Descargar|Reporte/i.test(b.textContent || ""));
-    if (refBtn && refBtn.parentElement) {
-      const b = document.createElement("button");
-      b.id = "btnRutaUnifExcel";
-      b.type = "button";
-      b.onclick = descargarRutaUnificadaExcel;
-      b.style.cssText = "width:100%;margin-top:8px;padding:12px;border-radius:10px;border:none;background:linear-gradient(135deg,#0284c7,#0369a1);color:#fff;font-weight:800;font-size:.86rem;cursor:pointer";
-      b.textContent = "🚚 Descargar Excel Ruta Unificada (Piloto + Bodega)";
-      refBtn.parentElement.appendChild(b);
-    }
-  }
+  
 
     const _iniciarPosExtra = () => {
 
     ponerFechaMananaPorDefecto();
     sincronizarCatalogosGps();
-    inyectarBotonRutaCentral();
+    
         const btnLimp = Array.from(document.querySelectorAll("button")).find(b => (b.textContent || "").trim() === "Limpiar");
     if (btnLimp) btnLimp.addEventListener("click", limpiarCamposGpsPos);
     window.renderizarClientesNube = function() {
