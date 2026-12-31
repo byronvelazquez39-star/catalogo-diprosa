@@ -1081,7 +1081,8 @@ if (VEND && VEND !== "VENDEDOR") localStorage.setItem("diprosa_ultimo_vend", VEN
       
                 if (ES_CENTRAL) {
       q("bCen").classList.remove("hide");
-      q("navCen").classList.remove("hide");
+            if (q("navCen")) q("navCen").classList.remove("hide");
+
       q("bRep").classList.remove("hide");
       q("boxAsig").classList.remove("hide");
       if (q("panelCentralEquipo")) q("panelCentralEquipo").classList.remove("hide");
