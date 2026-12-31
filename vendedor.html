@@ -3242,7 +3242,15 @@ const bQ2 = leerBruto(q("pQuincena2"));
 
     if (!_clientesGps.length) await sincronizarCatalogosGps();
 
-    navigator.geolocation.getCurrentPosition(async (pos) => {
+        let mejorPos = null;
+    let watchId = null;
+    let resuelto = false;
+
+    const procesarLecturaGps = async (pos) => {
+      if (resuelto) return;
+      resuelto = true;
+      if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+
       const lat = Number(pos.coords.latitude.toFixed(6));
       const lng = Number(pos.coords.longitude.toFixed(6));
       const acc = Math.round(pos.coords.accuracy || 0);
@@ -3261,7 +3269,7 @@ const bQ2 = leerBruto(q("pQuincena2"));
       btn.disabled = false;
       btn.textContent = "📍 Detectar Tienda Aquí (GPS)";
 
-      if (mejor && distMin <= 45) {
+      if (mejor && distMin <= 25) {
         const cod = mejor.codigo || mejor.Codigo || "";
         const nom = mejor.nombre || mejor.Nombre || "";
         const ubi = mejor.ubicacion || mejor.Ubicacion || "";
@@ -3270,8 +3278,8 @@ const bQ2 = leerBruto(q("pQuincena2"));
         const inpCli = document.getElementById("nCli");
         if (inpCli) inpCli.value = cod ? (cod + " · " + nom) : nom;
         const inpUbi = document.getElementById("ubiCliPos");
-        if (inpUbi) inpUbi.value = ubi;
-        const inpDir = document.getElementById("dirPed") || document.querySelector("#tab-pos input[placeholder*='Direc']");
+        if (inpUbi) inpUbi.value = ubi.split("|")[0].trim();
+        const inpDir = document.getElementById("rCli") || document.getElementById("dirPed");
         if (inpDir && !inpDir.value) inpDir.value = ubi;
         const inpNit = document.getElementById("nitPed");
         if (inpNit && nit && nit !== "CF") {
@@ -3279,9 +3287,10 @@ const bQ2 = leerBruto(q("pQuincena2"));
           const selDoc = document.getElementById("tDocPed");
           if (selDoc) { selDoc.value = "FACTURA"; selDoc.dispatchEvent(new Event("change")); }
         }
-        info.innerHTML = "✅ Tienda reconocida a " + Math.round(distMin) + "m: <strong>" + cod + " — " + nom + "</strong> (" + gpsStr + " · ±" + acc + "m)";
+        info.innerHTML = "✅ Tienda reconocida a " + Math.round(distMin) + "m: <strong>" + cod + " — " + nom + "</strong> (" + gpsStr + " · ±" + acc + "m)" +
+          ' <button type="button" onclick="forzarNuevaTiendaGps()" style="margin-top:6px;display:inline-block;padding:5px 10px;border-radius:8px;border:1px solid #f59e0b;background:rgba(245,158,11,.15);color:#fbbf24;font-weight:700;font-size:.75rem;cursor:pointer">➕ Es otra tienda (Nueva)</button>';
         verificarPedidoDuplicado(cod, nom);
-            } else {
+      } else {
         info.innerHTML = "🛰️ Punto nuevo (" + gpsStr + "). Buscando calle y colonia...";
         const dirAuto = await detectarDireccionMapa(lat, lng);
         const inpUbi = document.getElementById("ubiCliPos");
@@ -3289,11 +3298,50 @@ const bQ2 = leerBruto(q("pQuincena2"));
         info.innerHTML = "🆕 Punto nuevo capturado (" + gpsStr + " · ±" + acc + "m)" + (dirAuto ? " — " + dirAuto : "") + ". Registra la tienda:";
         abrirModalNuevaTiendaGps(gpsStr, dirAuto);
       }
+    };
+
+    window.forzarNuevaTiendaGps = async function() {
+      const gpsStr = document.getElementById("gpsCliPos")?.value || "";
+      if (!gpsStr) return;
+      const [lat, lng] = gpsStr.split(",").map(Number);
+      info.innerHTML = "🛰️ Buscando calle y colonia para tienda nueva...";
+      const dirAuto = await detectarDireccionMapa(lat, lng);
+      abrirModalNuevaTiendaGps(gpsStr, dirAuto);
+    };
+
+    const timerGps = setTimeout(() => {
+      if (!resuelto) {
+        if (mejorPos) procesarLecturaGps(mejorPos);
+        else {
+          resuelto = true;
+          if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+          btn.disabled = false;
+          btn.textContent = "📍 Detectar Tienda Aquí (GPS)";
+          info.innerHTML = "⚠️ Señal GPS débil. Sal un paso afuera de la tienda y vuelve a tocar el botón.";
+        }
+      }
+    }, 4500);
+
+    watchId = navigator.geolocation.watchPosition((pos) => {
+      const edadMs = Date.now() - (pos.timestamp || Date.now());
+      if (edadMs > 15000) return;
+      if (!mejorPos || (pos.coords.accuracy || 999) < (mejorPos.coords.accuracy || 999)) {
+        mejorPos = pos;
+      }
+      if ((pos.coords.accuracy || 999) <= 30) {
+        clearTimeout(timerGps);
+        procesarLecturaGps(pos);
+      }
     }, (err) => {
-      btn.disabled = false;
-      btn.textContent = "📍 Detectar Tienda Aquí (GPS)";
-      info.innerHTML = "⚠️ No se pudo leer GPS (" + err.message + "). Verifica que Ubicación esté encendida y permitida en Chrome.";
-    }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
+      if (!resuelto && !mejorPos) {
+        resuelto = true;
+        clearTimeout(timerGps);
+        btn.disabled = false;
+        btn.textContent = "📍 Detectar Tienda Aquí (GPS)";
+        info.innerHTML = "⚠️ No se pudo leer GPS (" + err.message + "). Verifica que Ubicación esté encendida.";
+      }
+    }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
+
   };
 
   function abrirModalNuevaTiendaGps(gpsStr, dirAuto) {
