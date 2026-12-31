@@ -422,7 +422,8 @@
             <label>Tienda / Cliente * (Buscar o escribir)</label>
             <div style="display:flex;gap:6px">
               <input id="nCli" placeholder="🔍 Buscar cliente o escribir nombre..." oninput="sugerirClientesPos()" onfocus="sugerirClientesPos()" autocomplete="off" />
-              <button type="button" class="pri" onclick="verTab('cli')" title="Crear Cliente Nuevo" style="padding:0 12px;font-size:1rem">+👤</button>
+                        <button type="button" class="pri" onclick="abrirModalNuevaTienda()" title="Nueva Tienda con GPS" style="width:auto;padding:0 13px;white-space:nowrap">+👤</button>
+
             </div>
             <div id="dropCliPos" class="hide" style="position:absolute;left:0;right:0;top:100%;z-index:50;background:#0F172A;border:1px solid #F97316;border-radius:10px;max-height:170px;overflow-y:auto;margin-top:4px;box-shadow:0 10px 25px rgba(0,0,0,.6)"></div>
           </div>
