@@ -3332,6 +3332,8 @@ const bQ2 = leerBruto(q("pQuincena2"));
     window.forzarNuevaTiendaGps = async function() {
       const gpsStr = document.getElementById("gpsCliPos")?.value || "";
       if (!gpsStr) return;
+            ["codCliPos", "senaCliPos", "nCli", "rCli"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+
       const [lat, lng] = gpsStr.split(",").map(Number);
       info.innerHTML = "🛰️ Buscando calle y colonia para tienda nueva...";
       const dirAuto = await detectarDireccionMapa(lat, lng);
@@ -3658,7 +3660,8 @@ const bQ2 = leerBruto(q("pQuincena2"));
       if (inpNit && c.nit && c.nit.toUpperCase() !== "CF") {
         inpNit.value = c.nit;
         const selDoc = document.getElementById("tDocPed");
-        if (selDoc) { selDoc.value = "FACTURA"; selDoc.dispatchEvent(new Event("change")); }
+        if       ["codCliPos", "senaCliPos", "nCli", "rCli"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+ { selDoc.value = "FACTURA"; selDoc.dispatchEvent(new Event("change")); }
       }
     };
 
