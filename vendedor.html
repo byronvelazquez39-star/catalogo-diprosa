@@ -3780,10 +3780,15 @@ const bQ2 = leerBruto(q("pQuincena2"));
 
 
       const map = {};
-      rows.forEach((rw, idx) => {
-        if (idx === 0 && String(rw[0]).toLowerCase().includes("fecha")) return;
-        const fec = String(rw[0] || "").trim(), hora = String(rw[1] || "").trim();
+            rows.forEach((rw, idx) => {
+
+              if (idx === 0 && String(rw[0]).toLowerCase().includes("fecha")) return;
+        let fec = String(rw[0] || "").trim(), hora = String(rw[1] || "").trim();
+        if (fec.includes("T")) { const dt = new Date(fec); if (!isNaN(dt)) fec = dt.toLocaleDateString("es-GT", { timeZone: "America/Guatemala", day: "2-digit", month: "2-digit", year: "numeric" }); }
+        if (hora.includes("T")) { const dh = new Date(hora); if (!isNaN(dh)) hora = dh.toLocaleTimeString("es-GT", { timeZone: "America/Guatemala", hour: "2-digit", minute: "2-digit", hour12: false }); }
         const vend = String(rw[2] || "").trim().toUpperCase(), cli = String(rw[3] || "").trim();
+
+        
         const ref = String(rw[4] || "").trim(), codP = String(rw[5] || "").trim();
         const cant = Number(rw[6]) || 1, prod = String(rw[7] || "").trim();
         const pu = Number(rw[8]) || 0, sub = Number(rw[9]) || (cant * pu);
