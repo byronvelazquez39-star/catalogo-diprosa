@@ -2534,7 +2534,8 @@ const bQ2 = leerBruto(q("pQuincena2"));
       await postApi({
         accion: "guardar_pedido", id_pedido: "", vendedor: vendDestino,
         tipo_doc: tipo, cliente: q("nCli").value.trim(), nit: nit,
-        referencia: q("rCli").value.trim(), items: carrito,
+                referencia: ((q("ubiCliPos") && q("ubiCliPos").value.trim()) || (q("rCli") && q("rCli").value.trim()) || ""), items: carrito,
+
         no_ticket: q("numPed").value.trim()
       });
     }
