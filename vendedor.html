@@ -3573,6 +3573,117 @@ const bQ2 = leerBruto(q("pQuincena2"));
     inyectarBotonRutaCentral();
         const btnLimp = Array.from(document.querySelectorAll("button")).find(b => (b.textContent || "").trim() === "Limpiar");
     if (btnLimp) btnLimp.addEventListener("click", limpiarCamposGpsPos);
+    window.renderizarClientesNube = function() {
+      const box = document.getElementById("listaClientes");
+      if (!box) return;
+      const q = (document.getElementById("qCli")?.value || "").toLowerCase().trim();
+      const lista = (_clientesGps || []).filter(c => {
+        if (!q) return true;
+        const txt = [c.codigo, c.nombre, c.telefono, c.ubicacion, c.nit, c.vendedor].join(" ").toLowerCase();
+        return txt.includes(q);
+      });
+      const tit = box.parentElement?.querySelector("strong");
+      if (tit) tit.textContent = "📒 Listado de Clientes (" + lista.length + ")";
+      if (!lista.length) {
+        box.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:12px;font-size:.82rem">No se encontraron clientes en la nube</div>';
+        return;
+      }
+      box.innerHTML = lista.slice().reverse().map(c => {
+        const cod = c.codigo || "";
+        const nom = c.nombre || "Sin nombre";
+        const tel = c.telefono || "";
+        const ubi = c.ubicacion || "";
+        const nit = c.nit || "CF";
+        const gps = c.gps || "";
+        const urlMap = "https://" + "www.google" + ".com/maps?q=" + encodeURIComponent(gps);
+        const mapBtn = gps ? ('<a href="' + urlMap + '" target="_blank" style="padding:5px 8px;border-radius:7px;background:rgba(56,189,248,.15);border:1px solid #0284c7;color:#7dd3fc;font-size:.72rem;font-weight:700;text-decoration:none">📍 Mapa</a>') : "";
+        return '<div style="background:#1e293b;border:1px solid #334155;border-radius:10px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:8px">' +
+          '<div style="min-width:0">' +
+            '<div style="font-weight:800;color:#f8fafc;font-size:.85rem">' + (cod ? ('<span style="color:#38bdf8">' + cod + '</span> · ') : '') + nom + '</div>' +
+            '<div style="font-size:.74rem;color:#94a3b8;margin-top:2px">' + (ubi || "Sin dirección") + '</div>' +
+            '<div style="font-size:.71rem;color:#cbd5e1;margin-top:2px">NIT: <strong>' + nit + '</strong>' + (tel ? (' · Tel: ' + tel) : '') + '</div>' +
+          '</div>' +
+          '<div style="display:flex;flex-direction:column;gap:5px;flex-shrink:0">' +
+            '<button type="button" onclick="facturarClienteNube(\'' + cod.replace(/'/g, "") + '\')" style="padding:6px 10px;border-radius:8px;border:none;background:#f97316;color:#fff;font-weight:800;font-size:.74rem;cursor:pointer">🛒 Facturar</button>' +
+            mapBtn +
+          '</div>' +
+        '</div>';
+      }).join("");
+    };
+
+    window.facturarClienteNube = function(cod) {
+      const c = (_clientesGps || []).find(x => (x.codigo || "") === cod);
+      if (!c) return;
+      if (typeof verTab === "function") verTab("pos");
+      const inpCod = document.getElementById("codCliPos");
+      if (inpCod) inpCod.value = c.codigo || "";
+      const inpGps = document.getElementById("gpsCliPos");
+      if (inpGps) inpGps.value = c.gps || "";
+      const inpCli = document.getElementById("nCli");
+      if (inpCli) inpCli.value = (c.codigo ? (c.codigo + " · ") : "") + (c.nombre || "");
+      const inpUbi = document.getElementById("ubiCliPos");
+      if (inpUbi) inpUbi.value = (c.ubicacion || "").split("|")[0].trim();
+      const inpDir = document.getElementById("rCli");
+      if (inpDir) inpDir.value = c.ubicacion || "";
+      const inpNit = document.getElementById("nitPed");
+      if (inpNit && c.nit && c.nit.toUpperCase() !== "CF") {
+        inpNit.value = c.nit;
+        const selDoc = document.getElementById("tDocPed");
+        if (selDoc) { selDoc.value = "FACTURA"; selDoc.dispatchEvent(new Event("change")); }
+      }
+    };
+
+    const inpBusqCli = document.getElementById("qCli");
+    if (inpBusqCli) {
+      inpBusqCli.removeAttribute("oninput");
+      inpBusqCli.addEventListener("input", renderizarClientesNube);
+    }
+
+    const btnGuardarCliForm = document.querySelector("#sCli button.pri");
+    if (btnGuardarCliForm) {
+      btnGuardarCliForm.removeAttribute("onclick");
+      btnGuardarCliForm.addEventListener("click", async function() {
+        const nom = (document.querySelector("#sCli input[placeholder*='Bendici']")?.value || "").trim();
+        const tipoId = document.getElementById("cliTipoId")?.value || "CF";
+        const numId = (document.querySelector("#boxCliNumId input")?.value || "").trim();
+        const nitFinal = tipoId === "CF" ? "CF" : (numId || "CF");
+        const tel = (document.querySelector("#sCli input[placeholder*='5512']")?.value || "").trim();
+        const depto = document.getElementById("cliDepto")?.value || "Guatemala";
+        const muni = document.getElementById("cliMuni")?.value || "San Juan Sacatepéquez";
+        const dirTxt = (document.querySelector("#sCli input[placeholder*='aldea']")?.value || "").trim();
+        if (!nom || !dirTxt) { alert("Completa el Nombre Comercial y la Dirección / Aldea."); return; }
+
+        const ubiFull = dirTxt + ", " + muni + ", " + depto;
+        const vendAct = (typeof VEND !== "undefined" && VEND) ? VEND : "ESTUARDO";
+        btnGuardarCliForm.disabled = true;
+        btnGuardarCliForm.textContent = "Guardando en Google Sheets...";
+        try {
+          const res = await fetch(NUEVA_API, {
+            method: "POST",
+            redirect: "follow",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              accion: "guardar_cliente",
+              cliente: { nombre: nom, telefono: tel, ubicacion: ubiFull, gps: "", nit: nitFinal, vendedor: vendAct }
+            })
+          });
+          const data = await res.json();
+          const cod = data.codigo || ("CLI-" + String((_clientesGps || []).length + 1).padStart(3, "0"));
+          _clientesGps.push({ codigo: cod, nombre: nom, telefono: tel, ubicacion: ubiFull, gps: "", nit: nitFinal, vendedor: vendAct });
+          renderizarClientesNube();
+          document.querySelectorAll("#sCli input").forEach(i => i.value = "");
+          facturarClienteNube(cod);
+        } catch(e) {
+          alert("Error al guardar cliente: " + e.message);
+        } finally {
+          btnGuardarCliForm.disabled = false;
+          btnGuardarCliForm.textContent = "💾 Guardar Cliente y Facturar";
+        }
+      });
+    }
+
+    setTimeout(renderizarClientesNube, 1800);
+    setInterval(renderizarClientesNube, 8000);
 
     const inpCli = document.getElementById("nCli");
     if (inpCli) inpCli.addEventListener("blur", () => verificarPedidoDuplicado(document.getElementById("codCliPos")?.value, inpCli.value));
