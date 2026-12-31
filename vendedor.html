@@ -3598,7 +3598,8 @@ const bQ2 = leerBruto(q("pQuincena2"));
     }
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
+    const _iniciarPosExtra = () => {
+
     ponerFechaMananaPorDefecto();
     sincronizarCatalogosGps();
     inyectarBotonRutaCentral();
@@ -3659,9 +3660,9 @@ const bQ2 = leerBruto(q("pQuincena2"));
       const inpNit = document.getElementById("nitPed");
       if (inpNit && c.nit && c.nit.toUpperCase() !== "CF") {
         inpNit.value = c.nit;
-        const selDoc = document.getElementById("tDocPed");
-        if       ["codCliPos", "senaCliPos", "nCli", "rCli"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
- { selDoc.value = "FACTURA"; selDoc.dispatchEvent(new Event("change")); }
+                    const selDoc = document.getElementById("tDocPed");
+      if (selDoc) { selDoc.value = "FACTURA"; selDoc.dispatchEvent(new Event("change")); }
+
       }
     };
 
