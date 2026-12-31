@@ -3908,8 +3908,9 @@ const bQ2 = leerBruto(q("pQuincena2"));
     const det = _selF.items.map(i => `• ${i.cant}x ${i.prod} = Q${i.sub.toFixed(2)}`).join("\n");
     return `*DISTRIBUIDORA DIPROSITRIX / DIPROSA*\n${_selF.doc} #${_selF.tk}\nCliente: ${_selF.cli} (NIT: ${_selF.nit})\nFecha: ${_selF.fec} ${_selF.hora}\n\n${det}\n\n*TOTAL: Q${_selF.total.toFixed(2)}*`;
   };
-  window._enviarWaFactoa = function() { window.open("https://" + "wa.me/?text=" + encodeURIComponent(window._textoComprobanteF()), "_blank"); };
-  window._enviarCorreoFactoa = function() { location.href = `mailto:?subject=${encodeURIComponent("Comprobante DIPROSA #" + _selF.tk)}&body=${encodeURIComponent(window._textoComprobanteF())}`; };
+    window._enviarWaFactoa = function() { window._abrirVisorFactoa("TICKET"); setTimeout(() => window._compartirImagenFactoa(), 450); };
+  window._enviarCorreoFactoa = function() { window._abrirVisorFactoa("CARTA"); setTimeout(() => window._compartirImagenFactoa(), 450); };
+
   window._reutilizarFactoa = function() {
     document.getElementById("bsFactoaBg").style.display = "none";
     if (typeof verTab === "function") verTab("ped");
