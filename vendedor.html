@@ -3771,7 +3771,8 @@ const bQ2 = leerBruto(q("pQuincena2"));
       `;
     }
     try {
-            const r = await fetch(`${API_F}?ts=${Date.now()}`);
+                  const r = await fetch(`${API_F}?accion=reporte&ts=${Date.now()}`);
+
       const d = await r.json();
       const rows = Array.isArray(d) ? d : (d.datos || d.pedidos || d.rows || []);
 
