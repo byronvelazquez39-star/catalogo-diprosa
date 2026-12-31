@@ -403,10 +403,8 @@
           <div id="alertaDupPos" style="display:none;margin-top:8px;padding:10px 12px;border-radius:12px;background:#0F2137;border:1.5px solid #38BDF8"></div>
           <input type="hidden" id="codCliPos"><input type="hidden" id="gpsCliPos">
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-          <div><label>Dirección / Colonia (Auto GPS)</label><input id="ubiCliPos" placeholder="Detecta calle/colonia por GPS" readonly style="background:#0F172A;color:#94A3B8"></div>
-          <div><label>Seña / Color Fachada *</label><input id="senaCliPos" placeholder="Ej. Pared verde, frente a iglesia"></div>
-        </div>
+              <div><label>Dirección / Fachada *</label><input id="ubiCliPos" placeholder="Detecta por GPS o escribe dirección y fachada..."><input type="hidden" id="senaCliPos"></div>
+
         <div id="boxAsig" class="hide"><label>Asignar Vendedor</label><select id="vAsig"><option value="ESTUARDO">ESTUARDO</option><option value="JORGE">JORGE</option><option value="LUIS">LUIS</option></select></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
           <div><label>Comprobante</label><select id="tDocPed" onchange="toggleNit()"><option value="TICKET">Ticket (CF)</option><option value="FACTURA">Factura con NIT</option></select></div>
@@ -434,7 +432,8 @@
             <div id="dropCliPos" class="hide" style="position:absolute;left:0;right:0;top:100%;z-index:50;background:#0F172A;border:1px solid #F97316;border-radius:10px;max-height:170px;overflow-y:auto;margin-top:4px;box-shadow:0 10px 25px rgba(0,0,0,.6)"></div>
           </div>
 
-          <div><label>Dirección / Referencia</label><input id="rCli" placeholder="Zona, aldea o seña de entrega" /></div>
+                  <div style="display:none"><input id="refCli"></div>
+
         </div>
       </div>
                   
