@@ -3986,17 +3986,19 @@ const bQ2 = leerBruto(q("pQuincena2"));
   window._gpsManualClick = false;
   document.addEventListener("pointerdown", e => { if (e.target.closest("#btnGpsPos")) window._gpsManualClick = true; }, true);
     navigator.geolocation.getCurrentPosition = (ok, err, opts) => { if (!window._gpsManualClick) return; _origGetPos(ok, err, Object.assign({}, opts, { enableHighAccuracy: true, maximumAge: 0, timeout: 12000 })); };
-        setInterval(() => {
+          setInterval(() => {
     const f = document.getElementById("fEnt"), t = document.getElementById("fEntTxt");
     if (f && !f._nuevo) {
-      const n = document.createElement("input"); n.type = "date"; n.id = "fEnt"; n.className = f.className; n.style.cssText = f.style.cssText + ";pointer-events:auto!important;opacity:1!important;position:relative!important;z-index:50!important;"; n.value = f.value || new Date(Date.now() + 3*86400000).toISOString().slice(0,10); n._nuevo = true;
+      const hoy = new Date().toISOString().slice(0,10), guardada = localStorage.getItem("fEnt_dia") === hoy ? localStorage.getItem("fEnt_val") : "";
+      const n = document.createElement("input"); n.type = "date"; n.id = "fEnt"; n.className = f.className; n.style.cssText = f.style.cssText + ";pointer-events:auto!important;opacity:1!important;position:relative!important;z-index:50!important;"; n.value = guardada || f.value || new Date(Date.now() + 3*86400000).toISOString().slice(0,10); n._nuevo = true;
       const abrirCal = (e) => { e.stopPropagation(); try { n.showPicker(); } catch(_) { n.focus(); n.click(); } };
       n.addEventListener("click", abrirCal);
-      n.onchange = () => { if (t && n.value) t.innerHTML = "📅 " + new Date(n.value + "T12:00:00").toLocaleDateString("es-GT", { weekday:"long", day:"2-digit", month:"short" }); };
+      n.onchange = () => { if (n.value) { localStorage.setItem("fEnt_dia", hoy); localStorage.setItem("fEnt_val", n.value); if (t) t.innerHTML = "📅 " + new Date(n.value + "T12:00:00").toLocaleDateString("es-GT", { weekday:"long", day:"2-digit", month:"short" }); } };
       f.replaceWith(n); n.onchange();
       if (t) { t.style.cssText += ";cursor:pointer!important;pointer-events:auto!important;position:relative!important;z-index:50!important;"; t.addEventListener("click", abrirCal); }
     }
   }, 400);
+
 
 
 
