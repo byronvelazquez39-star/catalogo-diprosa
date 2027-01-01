@@ -3970,7 +3970,9 @@ const bQ2 = leerBruto(q("pQuincena2"));
   }, 250);
   setInterval(() => {
     const prodBox = document.querySelector("#sPed #qProd")?.closest(".box");
-    const tieneTienda = (document.getElementById("nCli")?.value.trim() || document.getElementById("codCliPos")?.value.trim());
+            const tieneTienda = (document.getElementById("nCli")?.value.trim() || document.getElementById("codCliPos")?.value.trim() || document.getElementById("gpsCliPos")?.value.trim() || document.getElementById("sPed")?.innerText.includes("Seleccionada:"));
+
+
     if (prodBox) { prodBox.style.opacity = tieneTienda ? "1" : "0.35"; prodBox.style.pointerEvents = tieneTienda ? "auto" : "none"; }
   }, 250);
 
