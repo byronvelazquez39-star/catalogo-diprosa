@@ -372,6 +372,8 @@
 
 <style>
         #sPed tbody td button:not(:last-child), #sPed tbody button[onclick*="Est"], #sPed tbody button[onclick*="est"] { display:none !important; }
+  #sPed select[id*="Asig"] { background:#0D2822 !important; border:1.5px solid #10B981 !important; box-shadow:0 0 12px rgba(16,185,129,.35) !important; color:#fff !important; font-weight:700 !important; }
+  #sPed #nCli { background:#2C1408 !important; border:1.5px solid #FB923C !important; box-shadow:0 0 12px rgba(251,146,60,.35) !important; color:#fff !important; font-weight:700 !important; }
 
 
   
@@ -3938,6 +3940,13 @@ const bQ2 = leerBruto(q("pQuincena2"));
   const _origVerTab = window.verTab;
   window.verTab = function(t) { if (typeof _origVerTab === "function") _origVerTab(t); if (t === "tick") cargarTicketsFactoa(); };
 })();
+  setInterval(() => {
+    const inp = document.getElementById("nCli");
+    if (inp && /^CLI-\d+\s*[·—-]\s*/i.test(inp.value)) {
+      const m = inp.value.match(/^(CLI-\d+)\s*[·—-]\s*(.*)$/i);
+      if (m) { if (document.getElementById("codCliPos") && !document.getElementById("codCliPos").value) document.getElementById("codCliPos").value = m[1].toUpperCase(); inp.value = m[2].trim(); }
+    }
+  }, 250);
 
 </script>
 
