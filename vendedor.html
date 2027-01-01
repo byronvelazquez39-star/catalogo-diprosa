@@ -3979,7 +3979,8 @@ const bQ2 = leerBruto(q("pQuincena2"));
     const prodBox = document.querySelector("#sPed #qProd")?.closest(".box");
     const tieneTienda = Boolean(document.getElementById("nCli")?.value.trim());
     if (prodBox) { prodBox.style.opacity = tieneTienda ? "1" : "0.35"; prodBox.style.pointerEvents = tieneTienda ? "auto" : "none"; }
-  
+    }, 250);
+
   const _origGetPos = navigator.geolocation.getCurrentPosition.bind(navigator.geolocation);
   window._gpsManualClick = false;
   document.addEventListener("pointerdown", e => { if (e.target.closest("#btnGpsPos")) window._gpsManualClick = true; }, true);
