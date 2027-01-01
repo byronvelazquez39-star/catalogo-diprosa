@@ -405,7 +405,8 @@
           <div id="alertaDupPos" style="display:none;margin-top:8px;padding:10px 12px;border-radius:12px;background:#0F2137;border:1.5px solid #38BDF8"></div>
           <input type="hidden" id="codCliPos"><input type="hidden" id="gpsCliPos">
         </div>
-              <div><label>Dirección / Fachada *</label><input id="ubiCliPos" placeholder="Detecta por GPS o escribe dirección y fachada..."><input type="hidden" id="senaCliPos"></div>
+                  <div><label>Dirección / Fachada * 🔒</label><input id="ubiCliPos" placeholder="Se llena automático al detectar GPS..." readonly style="background:#0F172A;color:#94A3B8"><input type="hidden" id="senaCliPos"></div>
+
 
         <div id="boxAsig" class="hide"><label>Asignar Vendedor</label><select id="vAsig"><option value="ESTUARDO">ESTUARDO</option><option value="JORGE">JORGE</option><option value="LUIS">LUIS</option></select></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
@@ -2521,7 +2522,10 @@ const bQ2 = leerBruto(q("pQuincena2"));
       const tipo = q("tDocPed").value, nit = q("nitPed").value.trim();
       if (tipo === "FACTURA" && !nit) return alert("Ingresa el NIT para Factura.");
           const esCredInit = q("pedEsCred") && q("pedEsCred").checked;
-    if (!q("nCli").value.trim()) return alert("Ingresa el nombre del cliente.");
+          const nomCliVal = q("nCli").value.trim();
+      const tieneGpsOCod = (q("codCliPos") && q("codCliPos").value.trim()) || (q("gpsCliPos") && q("gpsCliPos").value.trim()) || /^CLI-\d+/i.test(nomCliVal);
+      if (!nomCliVal || (!ES_CENTRAL && !tieneGpsOCod)) return alert("⚠️ Obligatorio: Presiona '📍 Detectar Tienda Aquí (GPS)' y selecciona o registra la tienda con su código CLI antes de emitir el pedido.");
+
     if (!carrito.length) {
       if (!esCredInit) return alert("Agrega al menos un producto al pedido.");
       const mDir = parseFloat(prompt("Monto total del crédito sin productos (Q):", "0") || "0");
