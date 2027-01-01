@@ -3986,15 +3986,12 @@ const bQ2 = leerBruto(q("pQuincena2"));
   window._gpsManualClick = false;
   document.addEventListener("pointerdown", e => { if (e.target.closest("#btnGpsPos")) window._gpsManualClick = true; }, true);
     navigator.geolocation.getCurrentPosition = (ok, err, opts) => { if (!window._gpsManualClick) return; _origGetPos(ok, err, Object.assign({}, opts, { enableHighAccuracy: true, maximumAge: 0, timeout: 12000 })); };
-  setInterval(() => {
-    const fSel = document.getElementById("fEnt");
-    if (fSel && fSel.tagName === "SELECT") {
-      const inpF = document.createElement("input"); inpF.type = "date"; inpF.id = "fEnt"; inpF.className = fSel.className;
-      const d3 = new Date(Date.now() + 3 * 86400000); inpF.value = d3.toISOString().slice(0, 10);
-      inpF.onchange = () => { const t = document.getElementById("fEntTxt"); if (t) t.innerHTML = "📅 " + new Date(inpF.value + "T12:00:00").toLocaleDateString("es-GT", { weekday:"long", day:"2-digit", month:"short" }); };
-      fSel.replaceWith(inpF); inpF.onchange();
-    }
+    setInterval(() => {
+    const f = document.getElementById("fEnt"), t = document.getElementById("fEntTxt");
+    if (f) { f.removeAttribute("readonly"); f.disabled = false; f.style.pointerEvents = "auto"; if (!f._ok) { f._ok = true; f.onchange = () => { if (t && f.value) t.innerHTML = "📅 " + new Date(f.value + "T12:00:00").toLocaleDateString("es-GT", { weekday:"long", day:"2-digit", month:"short" }); }; } }
+    if (t && f && !t._ok) { t._ok = true; t.style.cursor = "pointer"; t.onclick = () => { if (f.showPicker) f.showPicker(); else f.click(); }; }
   }, 400);
+
 
 
 
