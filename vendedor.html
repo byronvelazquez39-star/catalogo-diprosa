@@ -3886,7 +3886,8 @@ const bQ2 = leerBruto(q("pQuincena2"));
   };
 
   window._abrirVisorFactoa = function(modo) {
-    _modoVistaF = modo || "TICKET";
+        _modoVistaF = (modo === "CARTA_FORZADA") ? "CARTA" : "TICKET";
+
     document.getElementById("bsFactoaBg").style.display = "none";
     const m = document.getElementById("visFactoaModal");
     const numPad = String(_selF.tk).padStart(7, "0");
