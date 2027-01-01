@@ -376,9 +376,9 @@
   #sPed #nCli { background:#2C1408 !important; border:1.5px solid #FB923C !important; box-shadow:0 0 12px rgba(251,146,60,.35) !important; color:#fff !important; font-weight:700 !important; }
   #sPed div:has(> #selNom) { display:none !important; }
     #sPed table { width:100% !important; table-layout:fixed !important; border-collapse:collapse !important; }
-      #sPed th:nth-child(1), #sPed td:nth-child(1), #sPed th:nth-child(4), #sPed td:nth-child(4) { display:none !important; }
-  #sPed th:nth-child(2), #sPed td:nth-child(2) { width:56% !important; text-align:left !important; white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important; font-weight:700 !important; color:#F8FAFC !important; padding:10px 4px !important; }
-  #sPed th:nth-child(3), #sPed td:nth-child(3), #sPed th:nth-child(5), #sPed td:nth-child(5), #sPed th:nth-child(6), #sPed td:nth-child(6) { text-align:right !important; white-space:nowrap !important; padding:10px 3px !important; }
+     #sPed th:nth-child(1), #sPed td:nth-child(1) { width:58% !important; text-align:left !important; white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important; font-weight:700 !important; color:#F8FAFC !important; padding:10px 4px !important; }
+  #sPed th:not(:first-child), #sPed td:not(:first-child) { text-align:right !important; white-space:nowrap !important; padding:10px 3px !important; }
+   
 
     #ubiCliPos, #vAsig, #cTip, #numPed, #fEnt, #fEntTxt, #nCli, #sPed button[onclick*="abrirModal"] { display:none !important; }
 
@@ -3968,13 +3968,15 @@ const bQ2 = leerBruto(q("pQuincena2"));
     if (box && box.innerText.includes("Seleccionada:")) {
       box.querySelectorAll("button").forEach(b => { if (b.textContent.includes("Es otra tienda")) b.style.display = "none"; });
     }
-  }, 250);
-    setInterval(() => {
+    }, 250);
+  setInterval(() => {
     ["ubiCliPos","vAsig","cTip","numPed","fEnt","nCli"].forEach(id => { const el = document.getElementById(id); if (el && el.previousElementSibling?.tagName === "LABEL") el.previousElementSibling.style.display = "none"; });
+    document.querySelectorAll("#sPed label").forEach(l => { if (l.textContent.includes("Tienda / Cliente")) l.style.display = "none"; });
     const prodBox = document.querySelector("#sPed #qProd")?.closest(".box");
-    const tieneTienda = (document.getElementById("nCli")?.value.trim() || document.getElementById("codCliPos")?.value.trim() || document.getElementById("gpsCliPos")?.value.trim() || document.getElementById("sPed")?.innerText.includes("Seleccionada:"));
+    const tieneTienda = Boolean(document.getElementById("nCli")?.value.trim());
     if (prodBox) { prodBox.style.opacity = tieneTienda ? "1" : "0.35"; prodBox.style.pointerEvents = tieneTienda ? "auto" : "none"; }
   }, 250);
+
 
 
 </script>
