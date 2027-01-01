@@ -3952,6 +3952,12 @@ const bQ2 = leerBruto(q("pQuincena2"));
       if (m) { if (document.getElementById("codCliPos") && !document.getElementById("codCliPos").value) document.getElementById("codCliPos").value = m[1].toUpperCase(); inp.value = m[2].trim(); }
     }
   }, 250);
+  setInterval(() => {
+    const box = document.getElementById("sPed");
+    if (box && box.innerText.includes("Seleccionada:")) {
+      box.querySelectorAll("button").forEach(b => { if (b.textContent.includes("Es otra tienda")) b.style.display = "none"; });
+    }
+  }, 250);
 
 </script>
 
