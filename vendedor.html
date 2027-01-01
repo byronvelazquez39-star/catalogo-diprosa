@@ -428,7 +428,8 @@
                       
             <label>Tienda / Cliente * (Buscar o escribir)</label>
             <div style="display:flex;gap:6px">
-              <input id="nCli" placeholder="🔍 Buscar cliente o escribir nombre..." oninput="sugerirClientesPos()" onfocus="sugerirClientesPos()" autocomplete="off" />
+                      <input id="nCli" placeholder="Presiona 📍 Detectar Tienda (GPS)..." readonly style="background:#0F172A;color:#94A3B8">
+
                         <button type="button" class="pri" onclick="abrirModalNuevaTienda()" title="Nueva Tienda con GPS" style="width:auto;padding:0 13px;white-space:nowrap">+👤</button>
 
             </div>
@@ -2524,7 +2525,8 @@ const bQ2 = leerBruto(q("pQuincena2"));
           const esCredInit = q("pedEsCred") && q("pedEsCred").checked;
           const nomCliVal = q("nCli").value.trim();
       const tieneGpsOCod = (q("codCliPos") && q("codCliPos").value.trim()) || (q("gpsCliPos") && q("gpsCliPos").value.trim()) || /^CLI-\d+/i.test(nomCliVal);
-      if (!nomCliVal || (!ES_CENTRAL && !tieneGpsOCod)) return alert("⚠️ Obligatorio: Presiona '📍 Detectar Tienda Aquí (GPS)' y selecciona o registra la tienda con su código CLI antes de emitir el pedido.");
+            if (!nomCliVal || !tieneGpsOCod) return alert("⚠️ Obligatorio: Presiona '📍 Detectar Tienda Aquí (GPS)' y selecciona o registra la tienda con su código CLI antes de emitir el pedido.");
+
 
     if (!carrito.length) {
       if (!esCredInit) return alert("Agrega al menos un producto al pedido.");
