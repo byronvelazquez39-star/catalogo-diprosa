@@ -3986,19 +3986,19 @@ const bQ2 = leerBruto(q("pQuincena2"));
   window._gpsManualClick = false;
   document.addEventListener("pointerdown", e => { if (e.target.closest("#btnGpsPos")) window._gpsManualClick = true; }, true);
     navigator.geolocation.getCurrentPosition = (ok, err, opts) => { if (!window._gpsManualClick) return; _origGetPos(ok, err, Object.assign({}, opts, { enableHighAccuracy: true, maximumAge: 0, timeout: 12000 })); };
-            setInterval(() => {
+              setInterval(() => {
     const f = document.getElementById("fEnt"), t = document.getElementById("fEntTxt");
     if (!f) return;
-        const hoy = new Date().toLocaleDateString("en-CA"), guardada = localStorage.getItem("fEnt_dia") === hoy ? localStorage.getItem("fEnt_val") : "";
-
+    const guardada = localStorage.getItem("fEnt_val") || "";
     if (!f._nuevo) {
       f._nuevo = true; f.style.cssText += ";pointer-events:auto!important;opacity:1!important;position:relative!important;z-index:50!important;";
-      f.addEventListener("change", () => { if (f.value) { localStorage.setItem("fEnt_dia", hoy); localStorage.setItem("fEnt_val", f.value); } });
+      ["input", "change"].forEach(ev => f.addEventListener(ev, () => { if (f.value) localStorage.setItem("fEnt_val", f.value); }));
       if (t) { t.style.cssText += ";cursor:pointer!important;pointer-events:auto!important;position:relative!important;z-index:50!important;"; t.onclick = () => { try { f.showPicker(); } catch(_) { f.focus(); f.click(); } }; }
     }
     if (guardada && f.value !== guardada && document.activeElement !== f) f.value = guardada;
     if (t && f.value) { const txt = "📅 " + new Date(f.value + "T12:00:00").toLocaleDateString("es-GT", { weekday:"long", day:"2-digit", month:"short" }); if (t.innerHTML !== txt) t.innerHTML = txt; }
   }, 300);
+
 
 
 
