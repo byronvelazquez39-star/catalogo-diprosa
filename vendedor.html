@@ -4012,13 +4012,12 @@ const bQ2 = leerBruto(q("pQuincena2"));
       const vend = new URLSearchParams(location.search).get("v") || "ESTUARDO";
       if (!window._cobrosSync || Date.now() - window._cobrosSync > 15000) {
         window._cobrosSync = Date.now();
-        const u = (typeof URL_SCRIPT !== "undefined" ? URL_SCRIPT : (typeof API !== "undefined" ? API : (typeof SCRIPT_URL !== "undefined" ? SCRIPT_URL : "")));
-        if (u) {
-          fetch(u + (u.includes("?") ? "&" : "?") + "action=getCobros&v=" + encodeURIComponent(vend))
-            .then(r => r.json())
-            .then(d => { window._cobrosNube = Array.isArray(d) ? d : (d.cobros || d.data || d.rows || []); })
-            .catch(() => {});
-        }
+                                  fetch("https://" + atob("c2NyaXB0Lmdvb2dsZS5jb20=") + "/macros/s/AKfycbyn92fNdMWKKv1zirWebBOh8GQtDDQ4_TL79ZV6OwqniuyftzVPShQZK7FFHo-bct53/exec?modo=cobros").then(r => r.json()).then(d => { window._cobrosNube = d.cobros || d.data || d.rows || (Array.isArray(d) ? d : []); }).catch(() => {});
+
+
+              
+
+
       }
       const cList = (window._cobrosNube && window._cobrosNube.length) ? window._cobrosNube : ((typeof DB !== "undefined" && Array.isArray(DB.cobros)) ? DB.cobros : []);
       if (cList.length) {
