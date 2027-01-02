@@ -4008,24 +4008,51 @@ const bQ2 = leerBruto(q("pQuincena2"));
     const mt = document.getElementById("modalTickBody");
     if (mt && mt.innerHTML.includes("Receptor:")) mt.innerHTML = mt.innerHTML.replace("Receptor:", "Negocio:");
     document.querySelectorAll("label").forEach(l => { if (l.textContent.includes("Nombre de la Tienda / Cliente")) l.textContent = "Nombre del Negocio *"; });
-    try {
-      const cList = (typeof cobros !== "undefined" && Array.isArray(cobros)) ? cobros : JSON.parse(localStorage.getItem("cobros") || "[]");
-      const tList = (typeof tickets !== "undefined" && Array.isArray(tickets)) ? tickets : JSON.parse(localStorage.getItem("tickets") || "[]");
-      if (cList.length && tList.length) {
-        const devPorDoc = {};
-        cList.forEach(c => { const doc = String(c.Documento || c.documento || c.doc || "").trim(); const d = parseFloat(c["Desc. Faltante/Dev (Q)"] || c.descuento || c.desc || 0); if (doc && d > 0) devPorDoc[doc] = (devPorDoc[doc] || 0) + d; });
+        try {
+      let cList = [], tList = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i), val = localStorage.getItem(k);
+        if (val && val.startsWith("[")) {
+          try {
+            const arr = JSON.parse(val);
+            if (Array.isArray(arr) && arr.length) {
+              if (arr[0]["Desc. Faltante/Dev (Q)"] !== undefined || arr[0].Documento !== undefined || arr[0].Saldo !== undefined) cList = arr;
+              if (arr[0].numero !== undefined && arr[0].total !== undefined && arr[0].cliente !== undefined) tList = arr;
+            }
+          } catch(_) {}
+        }
+      }
+      if (typeof DB !== "undefined") { if (Array.isArray(DB.cobros)) cList = DB.cobros; if (Array.isArray(DB.tickets)) tList = DB.tickets; }
+      const devPorDoc = {};
+      cList.forEach(c => {
+        const doc = String(c.Documento || c.documento || c.doc || "").replace(/\D/g, "");
+        const d = parseFloat(c["Desc. Faltante/Dev (Q)"] || c.descuento || c.desc || 0);
+        if (doc && d > 0) devPorDoc[doc] = (devPorDoc[doc] || 0) + d;
+      });
+      if (Object.keys(devPorDoc).length) {
         let cambio = false;
-        tList.forEach(tk => { const num = String(tk.numero || tk.doc || "").trim(); if (devPorDoc[num] && !tk._devAplicada) { tk._devAplicada = true; tk.total = Math.max(0, (parseFloat(tk.total) || 0) - devPorDoc[num]); cambio = true; } });
-        if (cambio && typeof renderDash === "function") renderDash();
-        document.querySelectorAll("#ultimosHoy div, #ultPed div, .row-tk").forEach(el => {
+        tList.forEach(tk => {
+          const num = String(tk.numero || tk.doc || "").replace(/\D/g, "");
+          if (devPorDoc[num] && !tk._devAplicada) {
+            tk._devAplicada = true;
+            tk.total = Math.max(0, (parseFloat(tk.total) || 0) - devPorDoc[num]);
+            cambio = true;
+          }
+        });
+        if (cambio && typeof pintarTodo === "function") pintarTodo();
+        document.querySelectorAll("#ultimosHoy > div, #ultPed > div").forEach(el => {
           const m = el.textContent.match(/#0*(\d+)/);
           if (m && devPorDoc[m[1]] && el.dataset.netoOk !== "1") {
             const bruto = parseFloat((el.textContent.match(/Q([\d,.]+)/) || [])[1]?.replace(",", "") || 0);
-            if (bruto > 0) { el.innerHTML = el.innerHTML.replace(/Q[\d,.]+/, "Q" + Math.max(0, bruto - devPorDoc[m[1]]).toFixed(2)); el.dataset.netoOk = "1"; }
+            if (bruto > 0) {
+              el.innerHTML = el.innerHTML.replace(/Q[\d,.]+/, "Q" + Math.max(0, bruto - devPorDoc[m[1]]).toFixed(2));
+              el.dataset.netoOk = "1";
+            }
           }
         });
       }
     } catch(_) {}
+
   }, 300);
 
 
