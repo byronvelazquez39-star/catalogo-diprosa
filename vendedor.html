@@ -4009,7 +4009,13 @@ const bQ2 = leerBruto(q("pQuincena2"));
     if (mt && mt.innerHTML.includes("Receptor:")) mt.innerHTML = mt.innerHTML.replace("Receptor:", "Negocio:");
     document.querySelectorAll("label").forEach(l => { if (l.textContent.includes("Nombre de la Tienda / Cliente")) l.textContent = "Nombre del Negocio *"; });
         try {
-      let cList = [], tList = [];
+            if (!window._cobrosCargados && typeof fetch === "function") {
+        window._cobrosCargados = true;
+        const u = (typeof URL_SCRIPT !== "undefined" ? URL_SCRIPT : (typeof API !== "undefined" ? API : (localStorage.getItem("API_URL") || "")));
+        if (u) fetch(u + (u.includes("?") ? "&" : "?") + "action=getCobros").then(r => r.json()).then(d => { window._cobrosNube = Array.isArray(d) ? d : (d.cobros || d.data || []); }).catch(() => {});
+      }
+      let cList = window._cobrosNube || [], tList = [];
+
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i), val = localStorage.getItem(k);
         if (val && val.startsWith("[")) {
