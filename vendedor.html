@@ -4004,6 +4004,9 @@ const bQ2 = leerBruto(q("pQuincena2"));
     const guardada = localStorage.getItem(key);
     if (guardada && f.value !== guardada && document.activeElement !== f) { f.value = guardada; f._last = guardada; }
     if (t && f.value) { const txt = "📅 " + new Date(f.value + "T12:00:00").toLocaleDateString("es-GT", { weekday:"long", day:"2-digit", month:"short" }); if (t.innerHTML !== txt) t.innerHTML = txt; }
+        const mt = document.getElementById("modalTickBody"); if (mt && mt.innerHTML.includes("Receptor:")) mt.innerHTML = mt.innerHTML.replace("Receptor:", "Negocio:");
+    document.querySelectorAll("label").forEach(l => { if (l.textContent.includes("Nombre de la Tienda / Cliente")) l.textContent = "Nombre del Negocio *"; });
+
   }, 150);
 
 
