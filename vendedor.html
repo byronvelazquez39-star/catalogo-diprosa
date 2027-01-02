@@ -3982,22 +3982,32 @@ const bQ2 = leerBruto(q("pQuincena2"));
     if (prodBox) { prodBox.style.opacity = tieneTienda ? "1" : "0.35"; prodBox.style.pointerEvents = tieneTienda ? "auto" : "none"; }
     }, 250);
 
-  const _origGetPos = navigator.geolocation.getCurrentPosition.bind(navigator.geolocation);
+    const _origGetPos = navigator.geolocation.getCurrentPosition.bind(navigator.geolocation);
   window._gpsManualClick = false;
   document.addEventListener("pointerdown", e => { if (e.target.closest("#btnGpsPos")) window._gpsManualClick = true; }, true);
-    navigator.geolocation.getCurrentPosition = (ok, err, opts) => { if (!window._gpsManualClick) return; _origGetPos(ok, err, Object.assign({}, opts, { enableHighAccuracy: true, maximumAge: 0, timeout: 12000 })); };
-              setInterval(() => {
+  navigator.geolocation.getCurrentPosition = (ok, err, opts) => { if (!window._gpsManualClick) return; _origGetPos(ok, err, Object.assign({}, opts, { enableHighAccuracy: true, maximumAge: 0, timeout: 12000 })); };
+
+  const _origSetItem = localStorage.setItem.bind(localStorage);
+  setInterval(() => {
     const f = document.getElementById("fEnt"), t = document.getElementById("fEntTxt");
     if (!f) return;
-    const guardada = localStorage.getItem("fEnt_val") || "";
-    if (!f._nuevo) {
-      f._nuevo = true; f.style.cssText += ";pointer-events:auto!important;opacity:1!important;position:relative!important;z-index:50!important;";
-      ["input", "change"].forEach(ev => f.addEventListener(ev, () => { if (f.value) localStorage.setItem("fEnt_val", f.value); }));
+    const key = "fEnt_val_" + (new URLSearchParams(location.search).get("v") || "DEFAULT");
+    if (!f._unificado) {
+      f._unificado = true;
+      f.style.cssText += ";pointer-events:auto!important;opacity:1!important;position:relative!important;z-index:50!important;";
+      const guardada = localStorage.getItem(key);
+      if (guardada) f.value = guardada;
+      ["input", "change", "blur"].forEach(ev => f.addEventListener(ev, () => { if (f.value) _origSetItem(key, f.value); }));
       if (t) { t.style.cssText += ";cursor:pointer!important;pointer-events:auto!important;position:relative!important;z-index:50!important;"; t.onclick = () => { try { f.showPicker(); } catch(_) { f.focus(); f.click(); } }; }
     }
+    const guardada = localStorage.getItem(key);
     if (guardada && f.value !== guardada && document.activeElement !== f) f.value = guardada;
-    if (t && f.value) { const txt = "📅 " + new Date(f.value + "T12:00:00").toLocaleDateString("es-GT", { weekday:"long", day:"2-digit", month:"short" }); if (t.innerHTML !== txt) t.innerHTML = txt; }
-  }, 300);
+    if (t && f.value) {
+      const txt = "📅 " + new Date(f.value + "T12:00:00").toLocaleDateString("es-GT", { weekday:"long", day:"2-digit", month:"short" });
+      if (t.innerHTML !== txt) t.innerHTML = txt;
+    }
+  }, 250);
+
 
 
 
