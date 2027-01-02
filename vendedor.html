@@ -3989,7 +3989,8 @@ const bQ2 = leerBruto(q("pQuincena2"));
             setInterval(() => {
     const f = document.getElementById("fEnt"), t = document.getElementById("fEntTxt");
     if (!f) return;
-    const hoy = new Date().toISOString().slice(0,10), guardada = localStorage.getItem("fEnt_dia") === hoy ? localStorage.getItem("fEnt_val") : "";
+        const hoy = new Date().toLocaleDateString("en-CA"), guardada = localStorage.getItem("fEnt_dia") === hoy ? localStorage.getItem("fEnt_val") : "";
+
     if (!f._nuevo) {
       f._nuevo = true; f.style.cssText += ";pointer-events:auto!important;opacity:1!important;position:relative!important;z-index:50!important;";
       f.addEventListener("change", () => { if (f.value) { localStorage.setItem("fEnt_dia", hoy); localStorage.setItem("fEnt_val", f.value); } });
