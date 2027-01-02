@@ -4057,6 +4057,26 @@ const bQ2 = leerBruto(q("pQuincena2"));
 
   }, 300);
 
+  const _origFetchCob = window.fetch;
+  window.fetch = function(url, init) {
+    try {
+      if (init && typeof init.body === "string" && init.body.includes("ItemsJSON")) {
+        const obj = JSON.parse(init.body);
+        const arr = Array.isArray(obj.items) ? obj.items : JSON.parse(obj.ItemsJSON || "[]");
+        const bruto = Number(obj.bruto || obj.dejado || 0);
+        if (arr.length && bruto > 0) {
+          const desc = +arr.reduce((s, it) => s + (it.estado && it.estado !== "Normal" ? Number(it.cantAfect || it.cant || 0) * Number(it.precio || 0) : 0), 0).toFixed(2);
+          const neto = Math.max(0, +(bruto - desc).toFixed(2));
+          const abon = Number(obj.abonado || 0);
+          if ("descuento" in obj) obj.descuento = desc;
+          if ("neto" in obj) obj.neto = neto;
+          if ("saldo" in obj) obj.saldo = Math.max(0, +(neto - abon).toFixed(2));
+          init.body = JSON.stringify(obj);
+        }
+      }
+    } catch(_) {}
+    return _origFetchCob.apply(this, arguments);
+  };
 
 
 
