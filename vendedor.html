@@ -4009,6 +4009,20 @@ const bQ2 = leerBruto(q("pQuincena2"));
 
   }, 150);
 
+  const _origFetch = window.fetch;
+  window.fetch = async function(...args) {
+    const res = await _origFetch.apply(this, args);
+    try {
+      const clone = res.clone(), data = await clone.json();
+      if (data && Array.isArray(data.cobros) && Array.isArray(data.tickets)) {
+        const devPorDoc = {};
+        data.cobros.forEach(c => { const doc = String(c.Documento || c.documento || "").trim(); const d = parseFloat(c["Desc. Faltante/Dev (Q)"] || c.descuento || 0); if (doc && d > 0) devPorDoc[doc] = (devPorDoc[doc] || 0) + d; });
+        data.tickets.forEach(tk => { const num = String(tk.numero || "").trim(); if (devPorDoc[num]) tk.total = Math.max(0, (parseFloat(tk.total) || 0) - devPorDoc[num]); });
+        return new Response(JSON.stringify(data), { status: res.status, statusText: res.statusText, headers: res.headers });
+      }
+    } catch(_) {}
+    return res;
+  };
 
 
 
