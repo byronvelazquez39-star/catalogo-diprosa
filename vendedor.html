@@ -3989,7 +3989,8 @@ const bQ2 = leerBruto(q("pQuincena2"));
 
     const _origSetItem = localStorage.setItem.bind(localStorage);
   setInterval(() => {
-    const f = document.getElementById("fEnt"), t = document.getElementById("fEntTxt");
+        const f = document.getElementById("fEntPos"), t = document.getElementById("diaEntTxt");
+
     if (!f) return;
     const key = "fEnt_val_" + (new URLSearchParams(location.search).get("v") || "DEFAULT");
     const def = new Date(Date.now() + 3*86400000).toLocaleDateString("en-CA");
