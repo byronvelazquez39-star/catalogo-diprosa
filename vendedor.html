@@ -3987,58 +3987,47 @@ const bQ2 = leerBruto(q("pQuincena2"));
   document.addEventListener("pointerdown", e => { if (e.target.closest("#btnGpsPos")) window._gpsManualClick = true; }, true);
   navigator.geolocation.getCurrentPosition = (ok, err, opts) => { if (!window._gpsManualClick) return; _origGetPos(ok, err, Object.assign({}, opts, { enableHighAccuracy: true, maximumAge: 0, timeout: 12000 })); };
 
-      const _origSetItem = localStorage.setItem.bind(localStorage);
+        const _origSetItem = localStorage.setItem.bind(localStorage);
   setInterval(() => {
     const f = document.getElementById("fEntPos"), t = document.getElementById("diaEntTxt");
-    if (!f) return;
-    const key = "fEnt_val_" + (new URLSearchParams(location.search).get("v") || "DEFAULT");
-    if (!f._unificado) {
-      f._unificado = true;
-      f.style.cssText += ";pointer-events:auto!important;opacity:1!important;position:relative!important;z-index:50!important;";
-      const g0 = localStorage.getItem(key);
-      if (g0) f.value = g0;
-      f._last = f.value;
-      ["input", "change"].forEach(ev => f.addEventListener(ev, () => { if (f.value) { _origSetItem(key, f.value); f._last = f.value; } }));
-      if (t) { t.style.cssText += ";cursor:pointer!important;pointer-events:auto!important;position:relative!important;z-index:50!important;"; t.onclick = () => { try { f.showPicker(); } catch(_) { f.focus(); f.click(); } }; }
+    if (f) {
+      const key = "fEnt_val_" + (new URLSearchParams(location.search).get("v") || "DEFAULT");
+      if (!f._unificado) {
+        f._unificado = true;
+        f.style.cssText += ";pointer-events:auto!important;opacity:1!important;position:relative!important;z-index:50!important;";
+        const g0 = localStorage.getItem(key);
+        if (g0) f.value = g0;
+        f._last = f.value;
+        ["input", "change"].forEach(ev => f.addEventListener(ev, () => { if (f.value) { _origSetItem(key, f.value); f._last = f.value; } }));
+        if (t) { t.style.cssText += ";cursor:pointer!important;pointer-events:auto!important;position:relative!important;z-index:50!important;"; t.onclick = () => { try { f.showPicker(); } catch(_) { f.focus(); f.click(); } }; }
+      }
+      const guardada = localStorage.getItem(key);
+      if (guardada && f.value !== guardada && document.activeElement !== f) { f.value = guardada; f._last = guardada; }
+      if (t && f.value) { const txt = "📅 " + new Date(f.value + "T12:00:00").toLocaleDateString("es-GT", { weekday:"long", day:"2-digit", month:"short" }); if (t.innerHTML !== txt) t.innerHTML = txt; }
     }
-    const guardada = localStorage.getItem(key);
-    if (guardada && f.value !== guardada && document.activeElement !== f) { f.value = guardada; f._last = guardada; }
-    if (t && f.value) { const txt = "📅 " + new Date(f.value + "T12:00:00").toLocaleDateString("es-GT", { weekday:"long", day:"2-digit", month:"short" }); if (t.innerHTML !== txt) t.innerHTML = txt; }
-        const mt = document.getElementById("modalTickBody"); if (mt && mt.innerHTML.includes("Receptor:")) mt.innerHTML = mt.innerHTML.replace("Receptor:", "Negocio:");
+    const mt = document.getElementById("modalTickBody");
+    if (mt && mt.innerHTML.includes("Receptor:")) mt.innerHTML = mt.innerHTML.replace("Receptor:", "Negocio:");
     document.querySelectorAll("label").forEach(l => { if (l.textContent.includes("Nombre de la Tienda / Cliente")) l.textContent = "Nombre del Negocio *"; });
-
-  }, 150);
-
-    setInterval(() => {
     try {
       const cList = (typeof cobros !== "undefined" && Array.isArray(cobros)) ? cobros : JSON.parse(localStorage.getItem("cobros") || "[]");
       const tList = (typeof tickets !== "undefined" && Array.isArray(tickets)) ? tickets : JSON.parse(localStorage.getItem("tickets") || "[]");
-      if (!cList.length || !tList.length) return;
-      const devPorDoc = {};
-      cList.forEach(c => { const doc = String(c.Documento || c.documento || c.doc || "").trim(); const d = parseFloat(c["Desc. Faltante/Dev (Q)"] || c.descuento || c.desc || 0); if (doc && d > 0) devPorDoc[doc] = (devPorDoc[doc] || 0) + d; });
-      let cambio = false;
-      tList.forEach(tk => {
-        const num = String(tk.numero || tk.doc || "").trim();
-        if (devPorDoc[num] && !tk._devAplicada) {
-          tk._devAplicada = true;
-          tk.total = Math.max(0, (parseFloat(tk.total) || 0) - devPorDoc[num]);
-          cambio = true;
-        }
-      });
-      if (cambio && typeof renderDash === "function") renderDash();
-      document.querySelectorAll("#ultPed div, .row-tk").forEach(el => {
-        const m = el.textContent.match(/#0*(\d+)/);
-        if (m && devPorDoc[m[1]] && el.dataset.netoOk !== "1") {
-          const bruto = parseFloat((el.textContent.match(/Q([\d,.]+)/) || [])[1]?.replace(",", "") || 0);
-          if (bruto > 0) {
-            const neto = Math.max(0, bruto - devPorDoc[m[1]]).toFixed(2);
-            el.innerHTML = el.innerHTML.replace(/Q[\d,.]+/, "Q" + neto);
-            el.dataset.netoOk = "1";
+      if (cList.length && tList.length) {
+        const devPorDoc = {};
+        cList.forEach(c => { const doc = String(c.Documento || c.documento || c.doc || "").trim(); const d = parseFloat(c["Desc. Faltante/Dev (Q)"] || c.descuento || c.desc || 0); if (doc && d > 0) devPorDoc[doc] = (devPorDoc[doc] || 0) + d; });
+        let cambio = false;
+        tList.forEach(tk => { const num = String(tk.numero || tk.doc || "").trim(); if (devPorDoc[num] && !tk._devAplicada) { tk._devAplicada = true; tk.total = Math.max(0, (parseFloat(tk.total) || 0) - devPorDoc[num]); cambio = true; } });
+        if (cambio && typeof renderDash === "function") renderDash();
+        document.querySelectorAll("#ultimosHoy div, #ultPed div, .row-tk").forEach(el => {
+          const m = el.textContent.match(/#0*(\d+)/);
+          if (m && devPorDoc[m[1]] && el.dataset.netoOk !== "1") {
+            const bruto = parseFloat((el.textContent.match(/Q([\d,.]+)/) || [])[1]?.replace(",", "") || 0);
+            if (bruto > 0) { el.innerHTML = el.innerHTML.replace(/Q[\d,.]+/, "Q" + Math.max(0, bruto - devPorDoc[m[1]]).toFixed(2)); el.dataset.netoOk = "1"; }
           }
-        }
-      });
+        });
+      }
     } catch(_) {}
-  }, 500);
+  }, 300);
+
 
 
 
